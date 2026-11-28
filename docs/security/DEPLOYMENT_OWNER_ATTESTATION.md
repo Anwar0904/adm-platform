@@ -2,7 +2,7 @@
 
 Complete this form using masked identifiers or yes/no comparisons only. Do not enter secret values, cookies, account addresses, full connection strings, Redis keys, or recovery URLs.
 
-**Application code candidate reviewed:** Record the pushed PR #3 head after regression implementation and fresh CI; baseline `ac0d6b4` predates these changes.
+**Application code candidate reviewed:** `1930b995ca1442469ec797188f921996b44eea4d` (GitHub Actions Quality gates run #30 passed; deployed Preview SHA remains separately unverified)
 
 **Preview deployment SHA/ID:** UNVERIFIED for the current PR head. A previous Vercel deployment reported success for an earlier application candidate; that status does not establish the deployed SHA or configuration for `ac0d6b4`.
 

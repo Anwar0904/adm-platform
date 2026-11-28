@@ -13,7 +13,7 @@
 
 ## Current candidate verification (2026-11-28)
 
-PR #3 baseline head `ac0d6b442e0dbd6b153649fd6a306262a36b007a` was open, draft and unmerged; GitHub Actions Quality gates run #29 (`46034023959`) passed for it. The regression-test implementation below requires fresh GitHub checks after push. Earlier run #28 and candidate `f390cd9` are historical evidence only.
+PR #3 remains open, draft and unmerged. Regression implementation commit `1930b995ca1442469ec797188f921996b44eea4d` passed GitHub Actions Quality gates run #30 (`46174277073`). Earlier run #29 and candidate `f390cd9` are historical evidence only.
 
 Focused local security tests ran on Node 22.23.5 with an invocation-only temporary `os.userInfo()` shim after plain execution failed before assertions with `uv_os_get_passwd ENOMEM`. The shim was removed. Seven files passed 35 tests with 0 failures and 0 skips: foreign-Origin route and same-origin policy checks; auth session/refresh behavior; and Users, Roles and Testimonials permission handlers. The new logout/change-password CSRF tests and refresh-route rotation/replay/cookie test use isolated in-memory state and do not write MongoDB.
 

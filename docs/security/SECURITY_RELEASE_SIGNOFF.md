@@ -3,6 +3,7 @@
 **Evidence review date:** 2026-11-28 (Asia/Karachi)
 **Repository / branch / PR:** `Anwar0904/adm-platform` / `security/platform-hardening-review` / [#3](https://github.com/Anwar0904/adm-platform/pull/3)
 **PR head before this regression-test implementation:** `ac0d6b442e0dbd6b153649fd6a306262a36b007a`
+**Regression implementation commit:** `1930b995ca1442469ec797188f921996b44eea4d`
 **Decision:** **NO-GO for merge or Production release**
 
 No Production configuration or data was changed, no Redis state was reset, and PR #3 was not merged. This record separates the operator-reported live results, local automated evidence, source review, and checks that remain unverified.
@@ -11,7 +12,7 @@ No Production configuration or data was changed, no Redis state was reset, and P
 
 | Check | Evidence | Status |
 | --- | --- | --- |
-| PR and prior CI | PR #3 is open, draft, mergeable, and not merged. GitHub Actions Quality gates run #29 (`46034023959`) passed for baseline head `ac0d6b4`; a fresh run is required for this regression-test commit after push. | BASELINE PASS |
+| PR and current CI | PR #3 is open, draft, mergeable, and not merged. GitHub Actions Quality gates run #30 (`46174277073`) completed successfully for regression implementation commit `1930b99`. | PASS |
 | Previously completed Preview checks | Operator reports CI passing; Redis HTTP 429; restricted-user access; unauthorized role creation blocked; session revocation `REVOKED_COUNT=1`, `REMAINING_ACTIVE=0`; fresh staging login successful; and post-logout `/api/auth/me` plus `/api/auth/refresh` returned 401. No tokens or credentials were supplied. These results were not repeated. | OPERATOR-REPORTED PASS |
 | Automated foreign-Origin CSRF | Local focused tests passed: auth route handlers for login, refresh, reset-password and verify-email reject cross-site POSTs before parsing; login rejects a Bearer-header bypass; same-origin policy tests reject cross-site cookie mutations, untrusted/malformed origins, spoofed Host and cross-site Fetch Metadata. | PASS, AUTOMATED |
 | Automated refresh rotation/replay | Local auth service tests passed: a stale rotated token is rejected with 409 without revoking the active session; concurrent rotations yield one success and one 409; access-only renewal checks the session and does not rotate refresh tokens. | PASS, AUTOMATED, PARTIAL POSITIVE-PATH ASSERTION |
@@ -19,7 +20,7 @@ No Production configuration or data was changed, no Redis state was reset, and P
 | Active-session access authentication | Source review confirms an access JWT must contain a valid session ID and matching user ID; MongoDB lookup requires `isRevoked: false` and unexpired `expiresAt` before loading the user. The focused service test rejects a revoked session before user lookup. This test mocks the repository; no new live MongoDB check was made. | PASS, SOURCE + MOCKED TEST |
 | Server-side authorization before writes | Source review confirms protected API write handlers perform server-side `requirePermission`/`requireAuth` checks before invoking mutation services. Focused route tests passed for Users, Roles and Testimonials: insufficient permission returns 403 and mutation service calls stay at zero; user role assignment also requires `ROLE_UPDATE`. Tests use stubs and do not write MongoDB. | PASS, SOURCE + MOCKED ROUTE TESTS |
 | Focused automated run | Seven existing/new test files ran with an invocation-only temporary Node `os.userInfo()` shim: 35 passed, 0 failed, 0 skipped. The shim was removed after the run. Plain Node 22 execution on this Windows host still fails before test discovery/assertions with `uv_os_get_passwd ENOMEM`. | PASS WITH LOCAL RUNNER WORKAROUND |
-| Typecheck, lint, build | `npm.cmd run typecheck` passed; `npm.cmd run lint` exited 0 with 76 warnings and no errors; `npm.cmd run build` completed successfully. These are local checks before the requested push; fresh GitHub checks for the pushed commit remain to be confirmed. | PASS, LOCAL |
+| Typecheck, lint, build | `npm.cmd run typecheck` passed; `npm.cmd run lint` exited 0 with 76 warnings and no errors; `npm.cmd run build` completed successfully. | PASS, LOCAL |
 
 ## Unverified checks and coverage gaps
 

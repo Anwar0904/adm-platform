@@ -2,7 +2,7 @@
 
 ## Decision: NO-GO
 
-PR #3 remains open and draft. Its baseline head before this regression-test implementation, `ac0d6b442e0dbd6b153649fd6a306262a36b007a`, passed GitHub Actions Quality gates run #29 (`46034023959`). The new commit requires fresh GitHub checks after push; CI alone does not close the remaining deployed Preview checks, owner evidence, PR scope decision, or independent review.
+PR #3 remains open and draft. Regression implementation commit `1930b995ca1442469ec797188f921996b44eea4d` passed GitHub Actions Quality gates run #30 (`46174277073`). CI alone does not close the remaining deployed Preview checks, owner evidence, PR scope decision, or independent review.
 
 The latest evidence and exact actions are maintained in [SECURITY_RELEASE_SIGNOFF.md](SECURITY_RELEASE_SIGNOFF.md). The current remaining approval actions are:
 
