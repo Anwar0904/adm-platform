@@ -2,8 +2,7 @@
 
 **Evidence review date:** 2026-11-28 (Asia/Karachi)
 **Repository / branch / PR:** `Anwar0904/adm-platform` / `security/platform-hardening-review` / [#3](https://github.com/Anwar0904/adm-platform/pull/3)
-**PR head before this regression-test implementation:** `ac0d6b442e0dbd6b153649fd6a306262a36b007a`
-**Regression implementation commit:** `1930b995ca1442469ec797188f921996b44eea4d`
+**Current PR head:** `482632b91c870ea038e237009551908f029cc5b1`
 **Decision:** **NO-GO for merge or Production release**
 
 No Production configuration or data was changed, no Redis state was reset, and PR #3 was not merged. This record separates the operator-reported live results, local automated evidence, source review, and checks that remain unverified.
@@ -12,7 +11,7 @@ No Production configuration or data was changed, no Redis state was reset, and P
 
 | Check | Evidence | Status |
 | --- | --- | --- |
-| PR and current CI | PR #3 is open, draft, mergeable, and not merged. GitHub Actions Quality gates run #30 (`46174277073`) completed successfully for regression implementation commit `1930b99`. | PASS |
+| PR and current CI | PR #3 is open, draft, mergeable, and not merged, with no reviewer assigned. All five check runs passed for current head `482632b`: TypeScript/unit tests, ESLint, Production build, dependency advisory audit, and Vercel Preview Comments. Quality gates run #31 (`46174494198`) completed successfully. | PASS |
 | Previously completed Preview checks | Operator reports CI passing; Redis HTTP 429; restricted-user access; unauthorized role creation blocked; session revocation `REVOKED_COUNT=1`, `REMAINING_ACTIVE=0`; fresh staging login successful; and post-logout `/api/auth/me` plus `/api/auth/refresh` returned 401. No tokens or credentials were supplied. These results were not repeated. | OPERATOR-REPORTED PASS |
 | Automated foreign-Origin CSRF | Local focused tests passed: auth route handlers for login, refresh, reset-password and verify-email reject cross-site POSTs before parsing; login rejects a Bearer-header bypass; same-origin policy tests reject cross-site cookie mutations, untrusted/malformed origins, spoofed Host and cross-site Fetch Metadata. | PASS, AUTOMATED |
 | Automated refresh rotation/replay | Local auth service tests passed: a stale rotated token is rejected with 409 without revoking the active session; concurrent rotations yield one success and one 409; access-only renewal checks the session and does not rotate refresh tokens. | PASS, AUTOMATED, PARTIAL POSITIVE-PATH ASSERTION |
@@ -24,7 +23,7 @@ No Production configuration or data was changed, no Redis state was reset, and P
 
 ## Unverified checks and coverage gaps
 
-- **Live CSRF:** no controlled foreign-Origin request reached the deployed Preview. Firefox blocked the required request-header setup and Vercel Deployment Protection prevented the test path. Do not report a live CSRF pass.
+- **Live CSRF:** no controlled foreign-Origin request reached the deployed Preview. The previously attempted Firefox path was blocked by browser header restrictions and Vercel Deployment Protection; no authorized test session/path was available to this task. Do not report a live CSRF pass.
 - **Live refresh replay:** no disposable Preview session was used to rotate once and replay the old refresh cookie. The automated suite now covers a successful route rotation, replacement-cookie attributes, stale replay rejection, and continued validity of the in-memory replacement fixture; live deployed behavior remains unverified.
 - **Live write persistence:** no sanitized before/after Preview record snapshot was captured. Automated handler tests prove denied requests do not call the mutation services; they do not prove a deployed database remained unchanged.
 - **Runner:** the focused local pass required the temporary invocation shim. The CI run for the exact PR head passed; preserve that CI evidence rather than treating plain local `npm test` as successful.
@@ -33,10 +32,10 @@ No Production configuration or data was changed, no Redis state was reset, and P
 
 Each item below needs evidence or a recorded owner decision before final approval:
 
-1. **Complete the remaining safe Preview checks:** use an approved disposable session and a deployment path that permits a foreign-Origin request; verify one refresh succeeds and the prior token replay is rejected; capture sanitized before/after state for an unauthorized write. Record status codes, deployment SHA and timestamp only. If Vercel Protection remains in the way, provide an authorized staging/test path or a bounded approved bypass; do not expose bypass tokens.
-2. **Obtain deployment-owner evidence:** complete [DEPLOYMENT_OWNER_ATTESTATION.md](DEPLOYMENT_OWNER_ATTESTATION.md) with masked comparisons for Preview/Production MongoDB and Redis isolation, secret scopes, Node/runtime settings, trusted proxy IP behavior, cookies/headers, Blob/media controls, backups, monitoring, and rollback ownership. No secret values belong in the document.
+1. **Complete the remaining safe Preview checks:** use an approved disposable session and path to verify foreign-Origin rejection and refresh/replay; capture sanitized before/after state for an unauthorized write. Record status codes, deployment SHA and timestamp only. If these checks cannot be run, keep them unverified until the security owner explicitly decides residual-risk acceptability. Critical unresolved issues are not waived by deadline pressure. Never expose bypass tokens.
+2. **Obtain deployment-owner evidence:** complete [DEPLOYMENT_OWNER_ATTESTATION.md](DEPLOYMENT_OWNER_ATTESTATION.md) with masked comparisons for Preview/Production MongoDB and Redis isolation, secret scopes, Node/runtime settings, trusted proxy IP behavior, cookies/headers, Blob/media controls, backups, monitoring, and rollback ownership. The maintainer reports one Upstash database; the document records a planned separation migration and does not claim existing isolation. No secret values belong in the document.
 3. **Disposition open implementation/configuration findings:** security owner records evidence or explicit accepted risk for the remaining media index/image handling and Blob lifecycle controls, deployed CSP/header plan, and production rate-limit resource/trusted-proxy configuration. Do not represent source controls as deployed verification.
-4. **Resolve PR governance:** maintainer decides whether the mixed PR scope is acceptable or authorizes separation; keep PR #3 in Draft as requested; obtain an eligible independent review of the final head. Codex must not self-approve.
+4. **Resolve PR governance:** scope disposition is to request review of the full current 106-file diff before splitting; no files are separated. Keep PR #3 in Draft. Request an eligible independent reviewer once the maintainer supplies a reviewer identity; none is currently assigned. Codex must not self-approve.
 5. **Final gate:** confirm required checks are green for the pushed head and maintainer records the release decision. Keep PR #3 unmerged until items 1-4 are closed.
 
 The account session revocation, fresh login, and post-logout 401 results are recorded as operator-reported complete and are not required to be repeated unless the relevant code changes or evidence is disputed. No Production change, Redis reset, merge, or independent approval is recorded here.

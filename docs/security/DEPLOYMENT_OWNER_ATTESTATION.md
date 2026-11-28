@@ -2,9 +2,9 @@
 
 Complete this form using masked identifiers or yes/no comparisons only. Do not enter secret values, cookies, account addresses, full connection strings, Redis keys, or recovery URLs.
 
-**Application code candidate reviewed:** `1930b995ca1442469ec797188f921996b44eea4d` (GitHub Actions Quality gates run #30 passed; deployed Preview SHA remains separately unverified)
+**Application code candidate reviewed:** `482632b91c870ea038e237009551908f029cc5b1` (GitHub Actions Quality gates run #31 passed; deployed Preview SHA remains separately unverified)
 
-**Preview deployment SHA/ID:** UNVERIFIED for the current PR head. A previous Vercel deployment reported success for an earlier application candidate; that status does not establish the deployed SHA or configuration for `ac0d6b4`.
+**Preview deployment SHA/ID:** UNVERIFIED for the current PR head. CI success does not establish the deployed SHA or configuration.
 
 **Attesting owner and role:** ____________________
 **Date (UTC):** ____________________
@@ -17,7 +17,7 @@ Status values: `PASSED`, `FAILED`, `BLOCKED`, `UNVERIFIED`, `OPERATOR-REPORTED`.
 | Preview `MONGODB_DB` is explicitly set and its cluster/database target is confirmed isolated from Production | UNVERIFIED | ____________________ |
 | Preview DB credential cannot read/write Production | UNVERIFIED | ____________________ |
 | Production MongoDB target and least-privilege access are correct | UNVERIFIED | ____________________ |
-| Preview and Production Redis are distinct databases/resources | UNVERIFIED | ____________________ |
+| Preview and Production Redis are distinct databases/resources | BLOCKED: maintainer reports one Upstash database is currently available; which Vercel environment uses it is not attested. The separation migration below is a plan, not completed isolation. | ____________________ |
 | Preview and Production Redis tokens and HMAC secrets are separately scoped | UNVERIFIED | ____________________ |
 | Redis variables are present in the intended scopes (presence only) | UNVERIFIED | ____________________ |
 | Trusted Vercel client-IP header is overwritten by the trusted edge | UNVERIFIED | ____________________ |
@@ -46,6 +46,18 @@ Do not test Redis failure against a shared or Production instance. If fault inje
 
 **Owner/date:** ____________________
 **Evidence reference:** ____________________
+
+## Preview-to-Production Redis separation plan
+
+**Current state (operator-reported 2026-11-28):** one Upstash Redis database is available. Preview/Production resource separation and the current Vercel scope assignment are not verified. Do not claim both environments have dedicated Redis resources, and do not redirect Production to an unverified Preview database.
+
+1. Deployment owner inventories the masked Upstash database identity and Vercel variable scope for Preview and Production; record presence and scope only, never values.
+2. Provision a second Upstash database so Preview and Production each have an isolated resource. Keep the existing resource assigned to the environment the owner confirms currently uses it; do not reuse one resource across both environments during cutover.
+3. Create separate environment-scoped Redis credentials and rate-limit HMAC secrets. Set Production variables only after verifying the new Production database identity and access policy; retain the Preview configuration and test state.
+4. Deploy the Production configuration through the normal release process, run one bounded authorized rate-limit check with a disposable identifier, and confirm expected status/monitoring. Do not reset or flush either database.
+5. Record the Production deployment ID, masked resource comparison, verification result, monitoring owner and rollback owner. If verification fails, restore the prior Production variable assignment and redeploy; preserve Preview state.
+
+**Plan status:** PENDING OWNER APPROVAL / IMPLEMENTATION. No Redis resource, token, HMAC secret, Vercel variable, or deployment was changed in this task.
 
 ## Sign-off
 
