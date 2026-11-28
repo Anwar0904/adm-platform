@@ -4,7 +4,7 @@ import {
     clearAuthCookies,
     getRefreshToken,
 } from "@/lib/auth/auth-cookies";
-import { ApiErrorHandler } from "@/lib/api/api-error";
+import { ApiError, ApiErrorHandler } from "@/lib/api/api-error";
 import { connectDB } from "@/lib/db";
 import AuthService from "@/services/auth/auth.service";
 import { NextRequest } from "next/server";
@@ -27,7 +27,9 @@ export async function POST(request: NextRequest) {
             message: "Logged out successfully.",
         }, { headers: { "Cache-Control": "no-store, private" } });
     } catch (error) {
-        await clearAuthCookies();
+        if (!(error instanceof ApiError && error.statusCode === 403)) {
+            await clearAuthCookies();
+        }
         return ApiErrorHandler.handle(error);
     }
 }

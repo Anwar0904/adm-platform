@@ -2,9 +2,9 @@
 
 Complete this form using masked identifiers or yes/no comparisons only. Do not enter secret values, cookies, account addresses, full connection strings, Redis keys, or recovery URLs.
 
-**Application code candidate reviewed:** `f390cd9fcd28aed71f33eb2bb92a5555b90d5e80` (current PR head at evidence review; sign-off-only branch update must receive fresh checks)
+**Application code candidate reviewed:** Record the pushed PR #3 head after regression implementation and fresh CI; baseline `ac0d6b4` predates these changes.
 
-**Preview deployment SHA/ID:** `f390cd9fcd28aed71f33eb2bb92a5555b90d5e80` / Vercel status `success` (status is deployment association only; deployed runtime/configuration is not owner-attested)
+**Preview deployment SHA/ID:** UNVERIFIED for the current PR head. A previous Vercel deployment reported success for an earlier application candidate; that status does not establish the deployed SHA or configuration for `ac0d6b4`.
 
 **Attesting owner and role:** ____________________
 **Date (UTC):** ____________________

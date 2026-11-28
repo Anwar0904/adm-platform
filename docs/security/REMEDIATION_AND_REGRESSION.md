@@ -11,15 +11,17 @@
 - Production DB test route is hidden; media uploads are byte-bounded before form parsing, disallow SVG, cap file count, check file signatures, and no longer alter DB indexes at request time.
 - Media search is literal, bounded, and capped; obsolete XSS header removed.
 
-## Current candidate verification (2026-11-27)
+## Current candidate verification (2026-11-28)
 
-Application code candidate `f390cd9fcd28aed71f33eb2bb92a5555b90d5e80` is the PR head reviewed for this release record. GitHub Actions quality run #28 (`45871257001`) passed all four jobs (TypeScript/unit tests on Node 22, ESLint, Production build, and dependency audit) for that SHA; Vercel reported deployment status `success`. These are CI/deployment signals, not authenticated Preview verification. The current sign-off/procedure commit changes documentation and adds a guarded operator script; it requires fresh checks on its resulting PR head.
+PR #3 baseline head `ac0d6b442e0dbd6b153649fd6a306262a36b007a` was open, draft and unmerged; GitHub Actions Quality gates run #29 (`46034023959`) passed for it. The regression-test implementation below requires fresh GitHub checks after push. Earlier run #28 and candidate `f390cd9` are historical evidence only.
 
-Earlier local checks below apply to their original worktree and are retained as historical evidence; they were not repeated for this sign-off update.
+Focused local security tests ran on Node 22.23.5 with an invocation-only temporary `os.userInfo()` shim after plain execution failed before assertions with `uv_os_get_passwd ENOMEM`. The shim was removed. Seven files passed 35 tests with 0 failures and 0 skips: foreign-Origin route and same-origin policy checks; auth session/refresh behavior; and Users, Roles and Testimonials permission handlers. The new logout/change-password CSRF tests and refresh-route rotation/replay/cookie test use isolated in-memory state and do not write MongoDB.
 
-The earlier local worktree checks passed: typecheck; full lint before the last small auth change (0 errors, 76 warnings) and targeted ESLint afterward (0 errors, one existing export-style warning); tests (111 passed, 0 failed, 1 skipped) plus 3/3 Preview harness policy tests; and a synthetic-config Production build. The skipped test is the optional Upstash integration test, which requires an explicitly confirmed dedicated non-Production Redis fixture. Plain `npm test` failed before assertions on that Windows Node 22.23.5 sandbox because `tsx` called `os.userInfo()` and received `uv_os_get_passwd ENOMEM`; an invocation-only temporary shim allowed the same suite to pass and was removed. This is not a permanent workaround. Earlier CI run #20 passed on Node 22 without that workaround. Live Preview evidence remains outstanding.
+Source and focused tests confirm access-token requests require a matching, active, unexpired MongoDB session; stale refresh replay is rejected with 409; concurrent rotation has one winner; and denied user/role/testimonial handlers do not invoke their mutation services. Live CSRF, refresh replay, and unauthorized-write persistence remain unverified. The operator-reported Preview results and remaining release actions are in [SECURITY_RELEASE_SIGNOFF.md](SECURITY_RELEASE_SIGNOFF.md).
 
-API integration tests use fake sessions/users and stub mutation services; they do not mutate MongoDB. The bounded Preview smoke harness sends at most one anonymous status GET and nine invalid logins, requires exact Preview-origin and isolated-staging confirmations, has no cookie/credential input, suppresses response bodies/errors, and is excluded from Vercel uploads. It was not run because environment isolation was not attested.
+The logout CSRF test exposed that the error path cleared auth cookies for a rejected 403. The route now preserves cookies on 403; the regression test asserts no session mutation or cookie update. Full local typecheck passed; lint exited 0 with 76 warnings and no errors; production build passed. Fresh GitHub checks for the pushed commit remain to be confirmed. The bounded Preview smoke harness was not run because its required exact environment-isolation attestation was not available.
+
+Earlier local worktree checks and CI runs below are retained as historical evidence; they do not replace the evidence for the current head.
 
 ## Historical checks from the initial implementation pass
 
