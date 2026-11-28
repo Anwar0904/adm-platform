@@ -13,13 +13,13 @@
 
 ## Current candidate verification (2026-11-28)
 
-PR #3 remains open, draft and unmerged. Regression implementation commit `1930b995ca1442469ec797188f921996b44eea4d` passed GitHub Actions Quality gates run #30 (`46174277073`). Earlier run #29 and candidate `f390cd9` are historical evidence only.
+PR #3 remains open, draft and unmerged at `482632b91c870ea038e237009551908f029cc5b1`. All five check runs passed for this head, including Quality gates run #31 (`46174494198`). Earlier runs #29-30 and candidate `f390cd9` are historical evidence only.
 
 Focused local security tests ran on Node 22.23.5 with an invocation-only temporary `os.userInfo()` shim after plain execution failed before assertions with `uv_os_get_passwd ENOMEM`. The shim was removed. Seven files passed 35 tests with 0 failures and 0 skips: foreign-Origin route and same-origin policy checks; auth session/refresh behavior; and Users, Roles and Testimonials permission handlers. The new logout/change-password CSRF tests and refresh-route rotation/replay/cookie test use isolated in-memory state and do not write MongoDB.
 
 Source and focused tests confirm access-token requests require a matching, active, unexpired MongoDB session; stale refresh replay is rejected with 409; concurrent rotation has one winner; and denied user/role/testimonial handlers do not invoke their mutation services. Live CSRF, refresh replay, and unauthorized-write persistence remain unverified. The operator-reported Preview results and remaining release actions are in [SECURITY_RELEASE_SIGNOFF.md](SECURITY_RELEASE_SIGNOFF.md).
 
-The logout CSRF test exposed that the error path cleared auth cookies for a rejected 403. The route now preserves cookies on 403; the regression test asserts no session mutation or cookie update. Full local typecheck passed; lint exited 0 with 76 warnings and no errors; production build passed. Fresh GitHub checks for the pushed commit remain to be confirmed. The bounded Preview smoke harness was not run because its required exact environment-isolation attestation was not available.
+The logout CSRF test exposed that the error path cleared auth cookies for a rejected 403. The route now preserves cookies on 403; the regression test asserts no session mutation or cookie update. Full local typecheck passed; lint exited 0 with 76 warnings and no errors; production build passed. Fresh GitHub checks passed on the current head. The bounded Preview smoke harness was not run because its required exact environment-isolation attestation was not available. The maintainer reports one Upstash database; the planned resource separation is recorded in [DEPLOYMENT_OWNER_ATTESTATION.md](DEPLOYMENT_OWNER_ATTESTATION.md) and remains pending.
 
 Earlier local worktree checks and CI runs below are retained as historical evidence; they do not replace the evidence for the current head.
 
