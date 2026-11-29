@@ -2,10 +2,10 @@ import { NextRequest } from "next/server";
 import path from "path";
 import fs from "fs/promises";
 import crypto from "crypto";
-import { put } from "@vercel/blob";
 
 import { connectDB } from "@/lib/db";
 import { Media } from "@/models/media.model";
+import { uploadBlobAndPersist } from "@/lib/storage/blob-upload";
 
 import { requirePermission } from "@/middleware/auth.middleware";
 import { PERMISSIONS } from "@/constants/permissions";
@@ -326,17 +326,33 @@ export async function POST(request: NextRequest) {
                 }
 
                 if (USE_BLOB_STORAGE) {
-                    const blob = await put(
-                        `media/${uniqueName}`,
-                        buffer,
+                    const { blobUrl, record } = await uploadBlobAndPersist(
                         {
-                            access: "public",
-                            addRandomSuffix: false,
+                            pathname: `media/${uniqueName}`,
+                            body: buffer,
                             contentType: file.type,
+                            persist: (url) => Media.create({
+                                name: uniqueName,
+                                originalName: file.name,
+                                // Older deployments have a unique publicId index.
+                                // Give local files an ID too, rather than inserting
+                                // repeated null values into that index.
+                                publicId: uniqueName,
+                                url,
+                                type: getMediaType(file.type),
+                                mimeType: file.type,
+                                size: file.size,
+                                folder: "general",
+                                uploadedBy: currentUser._id,
+                                isDeleted: false,
+                                deletedAt: null,
+                            }),
+                            blobExists: async (url) => Boolean(await Media.exists({ url })),
                         }
                     );
 
-                    publicUrl = blob.url;
+                    publicUrl = blobUrl;
+                    uploaded.push(record);
                 } else {
                     await fs.writeFile(
                         filePath,
@@ -348,8 +364,8 @@ export async function POST(request: NextRequest) {
                         `/uploads/media/${uniqueName}`;
                 }
 
-                const media =
-                    await Media.create({
+                if (!USE_BLOB_STORAGE) {
+                    const media = await Media.create({
                         name: uniqueName,
 
                         originalName:
@@ -384,7 +400,8 @@ export async function POST(request: NextRequest) {
                         deletedAt: null,
                     });
 
-                uploaded.push(media);
+                    uploaded.push(media);
+                }
             } catch (error) {
                 /*
                  * If DB creation fails after the file
