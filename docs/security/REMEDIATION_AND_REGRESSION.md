@@ -29,6 +29,8 @@ The affected handler is `src/app/api/media/route.ts`; production Blob storage us
 
 Verification on the implementation commit: `node --import=tsx --test src/lib/storage/blob-upload.test.ts` passed 4/4 using an invocation-only `os.userInfo()` shim because plain Node 22 execution fails before test discovery with `uv_os_get_passwd ENOMEM`; `npm.cmd run typecheck` passed; `npm.cmd run lint` passed with 0 errors and 76 warnings; `npm.cmd run build` passed; targeted ESLint for the modified handler/helper/test passed with no warnings. The tests cover successful persistence without deletion, failed persistence with exact-Blob cleanup, cleanup failure with sanitized logging and original-error preservation, and an ambiguous persistence failure that leaves a referenced Blob intact. No production or Preview Blob was accessed.
 
+Post-push verification: Quality gates run #34 (`46268578269`) passed all four jobs on commit `6344f12fe69354291530fdeab86da931bff00d29`, including the complete Node 22 test suite, typecheck, lint, Production build/public-route smoke, and high-severity dependency audit. Vercel status is successful. The release docs update that records this result is documentation-only; this CI evidence validates the code implementation and prior evidence update.
+
 Earlier local worktree checks and CI runs below are retained as historical evidence; they do not replace the evidence for the current head.
 
 ## Historical checks from the initial implementation pass

@@ -2,7 +2,7 @@
 
 ## Decision: NO-GO
 
-PR #3 was open and draft at baseline head `533c15d0f1b4d6474d9e378b779bc4338930a9cd`; SEC-020 is fixed in implementation commit `1b8f8ae39fca2c1ffe48872ad0a811ac60141199`. Quality gates run #33 (`46176557776`) passed the baseline head's four jobs. The SEC-020 implementation passed local focused tests, typecheck, lint, and build; GitHub checks for the pushed implementation/doc updates must be confirmed separately. The previously observed Vercel status does not attest the deployed Preview SHA or environment configuration.
+PR #3 is open and draft. SEC-020 is fixed in implementation commit `1b8f8ae39fca2c1ffe48872ad0a811ac60141199`. Quality gates run #34 (`46268578269`) passed all four jobs on pushed implementation/evidence commit `6344f12fe69354291530fdeab86da931bff00d29`; Vercel status is successful. These checks do not attest the deployed Preview SHA or environment configuration.
 
 The latest evidence and exact actions are maintained in [SECURITY_RELEASE_SIGNOFF.md](SECURITY_RELEASE_SIGNOFF.md). The current remaining approval actions are:
 
