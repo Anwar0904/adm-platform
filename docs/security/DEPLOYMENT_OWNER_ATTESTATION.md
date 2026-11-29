@@ -2,7 +2,7 @@
 
 Complete this form using masked identifiers or yes/no comparisons only. Do not enter secret values, cookies, account addresses, full connection strings, Redis keys, or recovery URLs.
 
-**Application code candidate reviewed:** `482632b91c870ea038e237009551908f029cc5b1` (GitHub Actions Quality gates run #31 passed; deployed Preview SHA remains separately unverified)
+**Application code candidate reviewed:** `1b8f8ae39fca2c1ffe48872ad0a811ac60141199` (SEC-020 local verification recorded in `REMEDIATION_AND_REGRESSION.md`; deployed Preview SHA remains separately unverified)
 
 **Preview deployment SHA/ID:** UNVERIFIED for the current PR head. CI success does not establish the deployed SHA or configuration.
 
@@ -28,6 +28,7 @@ Status values: `PASSED`, `FAILED`, `BLOCKED`, `UNVERIFIED`, `OPERATOR-REPORTED`.
 | Preview/Production JWT, Mongo, Redis, mail and origin settings are scoped separately | UNVERIFIED | ____________________ |
 | HTTPS, Secure/HttpOnly/SameSite cookies, deployed response headers and CSP plan checked | UNVERIFIED | ____________________ |
 | Blob token scope, access policy, lifecycle, media edge/body limits and content checks are verified | UNVERIFIED | ____________________ |
+| Any exposed Vercel access credential has been revoked/rotated and credential use audited | UNVERIFIED | ____________________ |
 | Existing MongoDB media index state reviewed on staging/backup; any migration is separately approved | UNVERIFIED | ____________________ |
 | Backup/restore drill, monitoring/alert owner and incident contact are confirmed | UNVERIFIED | ____________________ |
 | Last-known-good Production deployment/SHA and rollback owner recorded | UNVERIFIED | ____________________ |

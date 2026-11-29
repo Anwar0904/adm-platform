@@ -29,6 +29,6 @@
 
 - [ ] Node 22 CI passes typecheck, lint, tests, build, and current dependency audit.
 - [ ] Route-by-route permission regression test passes, including public exceptions.
-- [ ] Staging security/browser review and independent security review complete.
+- [ ] Staging security/browser review complete; independent review complete or a documented exception is approved under the applicable release policy. Automated review is not independent approval.
 - [ ] Record deployed commit SHA, migration IDs, environment configuration evidence, monitoring owner, rollback path, and incident contact.
 - [ ] Obtain explicit release approval after all gates in [FINAL_SECURITY_RELEASE_GATES.md](FINAL_SECURITY_RELEASE_GATES.md) pass.
