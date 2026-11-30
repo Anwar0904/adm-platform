@@ -4,7 +4,7 @@ Complete this form using masked identifiers or yes/no comparisons only. Do not e
 
 **Application code candidate reviewed:** `1b8f8ae39fca2c1ffe48872ad0a811ac60141199` (SEC-020 local verification recorded in `REMEDIATION_AND_REGRESSION.md`; deployed Preview SHA remains separately unverified)
 
-**Preview deployment SHA/ID:** UNVERIFIED for the current PR head. CI success does not establish the deployed SHA or configuration.
+**Preview deployment SHA/ID:** Vercel success reported for PR head `af31e35950458f27d08edd0657b3b92e26285066`, deployment `6n9AcGc322JCLqTJvcL4aBiVm59s`. This deployment status ties the Preview to the commit; it does not establish Production configuration or Preview database isolation.
 
 **Attesting owner and role:** ____________________
 **Date (UTC):** ____________________
@@ -14,7 +14,7 @@ Status values: `PASSED`, `FAILED`, `BLOCKED`, `UNVERIFIED`, `OPERATOR-REPORTED`.
 | Gate | Status | Masked evidence / reference |
 | --- | --- | --- |
 | Preview MongoDB cluster/project is dedicated or access-isolated from Production | OPERATOR-REPORTED (owner statement in 2026-11-27 task instruction; owner identity/evidence reference not supplied) | ____________________ |
-| Preview `MONGODB_DB` is explicitly set and its cluster/database target is confirmed isolated from Production | UNVERIFIED | ____________________ |
+| Preview `MONGODB_DB` is available during build and its cluster/database target is confirmed isolated from Production | OPERATOR-REPORTED build success; target identity and isolation UNVERIFIED | Current Vercel deployment no longer reports the missing-variable build error; no masked database-target evidence supplied |
 | Preview DB credential cannot read/write Production | UNVERIFIED | ____________________ |
 | Production MongoDB target and least-privilege access are correct | UNVERIFIED | ____________________ |
 | Preview and Production Redis are distinct databases/resources | BLOCKED: maintainer reports one Upstash database is currently available; which Vercel environment uses it is not attested. The separation migration below is a plan, not completed isolation. | ____________________ |
@@ -30,8 +30,8 @@ Status values: `PASSED`, `FAILED`, `BLOCKED`, `UNVERIFIED`, `OPERATOR-REPORTED`.
 | Blob token scope, access policy, lifecycle, media edge/body limits and content checks are verified | UNVERIFIED | ____________________ |
 | Any exposed Vercel access credential has been revoked/rotated and credential use audited | UNVERIFIED | ____________________ |
 | Existing MongoDB media index state reviewed on staging/backup; any migration is separately approved | UNVERIFIED | ____________________ |
-| Backup/restore drill, monitoring/alert owner and incident contact are confirmed | OPERATOR-REPORTED (backup and restore reported; monitoring/alert owner and incident contact unverified) | See Production rollback evidence below |
-| Last-known-good Production deployment/SHA and rollback owner recorded | OPERATOR-REPORTED (deployment ID and rollback option recorded; source SHA pending and named owner unverified) | See Production rollback evidence below |
+| Backup/restore drill, monitoring/alert owner and incident contact are confirmed | OPERATOR-REPORTED for archive and separate-database restore; monitoring/alert owner and incident contact unverified | See Production rollback evidence below |
+| Last-known-good Production deployment/SHA and rollback owner recorded | OPERATOR-REPORTED deployment ID/source SHA and rollback option recorded; named rollback owner and tested procedure unverified | See Production rollback evidence below |
 | Rollback procedure and observation window are documented/tested | UNVERIFIED | ____________________ |
 
 ## Production rollback evidence — 29 November 2026
@@ -50,9 +50,10 @@ The following deployment details are **operator-reported from Vercel screenshots
 | Previous Production rollback option | Available | OPERATOR-REPORTED; rollback not executed |
 | Rollback owner | ADM authorized deployment maintainer | OPERATOR-REPORTED; named owner not recorded |
 | Failed deployments before current deployment | Two shown in deployment list | OPERATOR-REPORTED; current deployment is Ready / Current |
-| Database backup | Archive created successfully from `.env.local` database `adm-website` | PASSED for archive creation; Production database identity is unverified |
-| Database restore test | Restored collections and record counts reportedly verified in Atlas | OPERATOR-REPORTED; restore result was not independently observed in this session |
-| Production database identity | Pending confirmation against deployed Production configuration | UNVERIFIED |
+| MongoDB backup archive | `D:\ADM-Secure-Backups\adm-test.archive.gz`; 39,172 bytes | OPERATOR-REPORTED; archive creation reported successful |
+| Separate-database restore | Restored to `adm_restore_test`; owner reports restored collections and records matched source `adm-website` | OPERATOR-REPORTED; restore result and counts not independently observed here |
+| Production database identity | Not confirmed against the deployed Production configuration | UNVERIFIED; the reported source was `adm-website` |
+| Backup encryption and protected storage | No encryption or access-control evidence supplied for the archive location | UNVERIFIED |
 | Release status | `NO-GO` pending remaining security evidence and authorization | Operator decision; no release authorization implied |
 
 **Next evidence needed:** verify and record the current deployment's source commit SHA from its Source tab, then confirm whether the `.env.local` MongoDB target matches the deployed Production database identity. Do not execute rollback as part of this evidence capture. This was the state recorded on 29 November 2026 and is superseded by the later baseline below.
@@ -70,9 +71,12 @@ The following baseline is recorded from Vercel deployment details and the linked
 | Earlier Production rollback option | Available | Screenshot evidence; rollback not executed |
 | Rollback owner | ADM authorized deployment maintainer | Recorded as owner role; named individual not supplied |
 | Actual Production rollback test | Not performed | No rollback execution or test claimed |
-| MongoDB backup and separate-database restore | Successful | OPERATOR-REPORTED; reported successful by operator |
+| MongoDB backup archive | `D:\ADM-Secure-Backups\adm-test.archive.gz`; 39,172 bytes | OPERATOR-REPORTED; archive creation reported successful |
+| Separate-database restore | Restored to `adm_restore_test`; owner reports restored collections and records matched source `adm-website` | OPERATOR-REPORTED; restore result and counts not independently observed here |
+| Production database identity | Not confirmed against the deployed Production configuration | UNVERIFIED; the reported source was `adm-website` |
+| Backup encryption and protected storage | No encryption or access-control evidence supplied for the archive location | UNVERIFIED |
 
-**Remaining evidence:** Production database identity and configuration alignment remain unverified; rollback procedure and observation window remain unverified. Do not treat rollback availability or the reported restore as release authorization.
+**Remaining evidence:** Production database identity/configuration alignment, backup encryption/protected storage, rollback procedure/observation window, named rollback owner, monitoring owner, and incident contact remain unverified. Do not treat rollback availability or the reported restore as release authorization.
 
 ## Redis fault-test authorization
 
@@ -94,7 +98,7 @@ The release owner states that Preview security checks have already been complete
 
 The existing sign-off separately records live foreign-Origin CSRF rejection, refresh rotation followed by stale-token replay, unauthorized-write persistence, and the deployed Preview SHA as UNVERIFIED. No result artifact or status code for those items was supplied with the 30 November completion statement. They remain UNVERIFIED here; do not repeat them solely to fill this record. Attach the existing sanitized result/evidence references and deployment SHA when available.
 
-**Latest Preview deployment verified (30 November 2026):** GitHub reported Vercel `success` for PR head `27a53e25c13bd3b47a5d7acf93ec9b444252c77f`, deployment `C6pqbdh5bWEfL52Va4Y2QAhTHAtf`; Quality gates run #38 (`46459692621`) passed all four jobs. This was a documentation-only commit after the successful application Preview on `5382138` and supersedes the failed Vercel status on `dfe9b07`. The successful build does not attest the Preview database target/isolation or the live security checks above.
+**Latest Preview deployment verified (30 November 2026):** GitHub reported Vercel `success` for PR head `af31e35950458f27d08edd0657b3b92e26285066`, deployment `6n9AcGc322JCLqTJvcL4aBiVm59s`; Quality gates run #39 (`46460653198`) passed all four jobs. This was a documentation-only commit after the successful application Preview on `5382138` and supersedes the failed Vercel status on `dfe9b07`. The successful build does not attest the Preview database target/isolation or the live security checks above.
 
 ## Preview-to-Production Redis separation plan
 
