@@ -30,9 +30,49 @@ Status values: `PASSED`, `FAILED`, `BLOCKED`, `UNVERIFIED`, `OPERATOR-REPORTED`.
 | Blob token scope, access policy, lifecycle, media edge/body limits and content checks are verified | UNVERIFIED | ____________________ |
 | Any exposed Vercel access credential has been revoked/rotated and credential use audited | UNVERIFIED | ____________________ |
 | Existing MongoDB media index state reviewed on staging/backup; any migration is separately approved | UNVERIFIED | ____________________ |
-| Backup/restore drill, monitoring/alert owner and incident contact are confirmed | UNVERIFIED | ____________________ |
-| Last-known-good Production deployment/SHA and rollback owner recorded | UNVERIFIED | ____________________ |
+| Backup/restore drill, monitoring/alert owner and incident contact are confirmed | OPERATOR-REPORTED (backup and restore reported; monitoring/alert owner and incident contact unverified) | See Production rollback evidence below |
+| Last-known-good Production deployment/SHA and rollback owner recorded | OPERATOR-REPORTED (deployment ID and rollback option recorded; source SHA pending and named owner unverified) | See Production rollback evidence below |
 | Rollback procedure and observation window are documented/tested | UNVERIFIED | ____________________ |
+
+## Production rollback evidence — 29 November 2026
+
+The following deployment details are **operator-reported from Vercel screenshots**. The screenshots are not attached here, and the current redeployment's source commit remains unverified. These details do not constitute release authorization.
+
+| Item | Record | Status / evidence |
+| --- | --- | --- |
+| Vercel project | `adm-platform` | OPERATOR-REPORTED; Vercel screenshots reviewed by maintainer |
+| Production domain | `www.arazidigitalmedia.com` | OPERATOR-REPORTED; Vercel screenshots reviewed by maintainer |
+| Current Production deployment | `EXqfrckrs` | OPERATOR-REPORTED; Ready / Current |
+| Environment and source branch | Production; `main` | OPERATOR-REPORTED |
+| Source commit SHA | Pending verification in deployment Source tab | UNVERIFIED; redeployment ID is not a commit SHA |
+| Runtime | Node.js `22.x` | OPERATOR-REPORTED |
+| Deployment protection | Standard Protection | OPERATOR-REPORTED |
+| Previous Production rollback option | Available | OPERATOR-REPORTED; rollback not executed |
+| Rollback owner | ADM authorized deployment maintainer | OPERATOR-REPORTED; named owner not recorded |
+| Failed deployments before current deployment | Two shown in deployment list | OPERATOR-REPORTED; current deployment is Ready / Current |
+| Database backup | Archive created successfully from `.env.local` database `adm-website` | PASSED for archive creation; Production database identity is unverified |
+| Database restore test | Restored collections and record counts reportedly verified in Atlas | OPERATOR-REPORTED; restore result was not independently observed in this session |
+| Production database identity | Pending confirmation against deployed Production configuration | UNVERIFIED |
+| Release status | `NO-GO` pending remaining security evidence and authorization | Operator decision; no release authorization implied |
+
+**Next evidence needed:** verify and record the current deployment's source commit SHA from its Source tab, then confirm whether the `.env.local` MongoDB target matches the deployed Production database identity. Do not execute rollback as part of this evidence capture. This was the state recorded on 29 November 2026 and is superseded by the later baseline below.
+
+## Production rollback baseline — 30 November 2026
+
+The following baseline is recorded from Vercel deployment details and the linked GitHub commit screenshot dated 30 November 2026. MongoDB backup and separate-database restore success are operator-reported. The Production rollback itself was not tested. This evidence does not constitute release authorization.
+
+| Item | Record | Status / evidence |
+| --- | --- | --- |
+| Source branch | `main` | Screenshot evidence; linked GitHub commit |
+| Production source commit | `8b924ef` | Screenshot evidence; linked GitHub commit |
+| Current Vercel Production deployment | `EXgfrckrs` | Ready / Current; screenshot evidence |
+| Production domain | `www.arazidigitalmedia.com` | Screenshot evidence |
+| Earlier Production rollback option | Available | Screenshot evidence; rollback not executed |
+| Rollback owner | ADM authorized deployment maintainer | Recorded as owner role; named individual not supplied |
+| Actual Production rollback test | Not performed | No rollback execution or test claimed |
+| MongoDB backup and separate-database restore | Successful | OPERATOR-REPORTED; reported successful by operator |
+
+**Remaining evidence:** Production database identity and configuration alignment remain unverified; rollback procedure and observation window remain unverified. Do not treat rollback availability or the reported restore as release authorization.
 
 ## Redis fault-test authorization
 
