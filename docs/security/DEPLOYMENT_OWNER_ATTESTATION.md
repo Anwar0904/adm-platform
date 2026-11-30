@@ -88,6 +88,12 @@ Do not test Redis failure against a shared or Production instance. If fault inje
 **Owner/date:** ____________________
 **Evidence reference:** ____________________
 
+## Preview security check status — 30 November 2026
+
+The release owner states that Preview security checks have already been completed and directs that they not be repeated. This statement is recorded as OPERATOR-REPORTED; this update did not rerun Preview checks. The exact results already recorded in `SECURITY_RELEASE_SIGNOFF.md` are: Redis-backed HTTP 429; restricted-user access denied; unauthorized role creation blocked; session revocation `REVOKED_COUNT=1` and `REMAINING_ACTIVE=0`; fresh staging login succeeded; and post-logout `/api/auth/me` and `/api/auth/refresh` returned 401.
+
+The existing sign-off separately records live foreign-Origin CSRF rejection, refresh rotation followed by stale-token replay, unauthorized-write persistence, and the deployed Preview SHA as UNVERIFIED. No result artifact or status code for those items was supplied with the 30 November completion statement. They remain UNVERIFIED here; do not repeat them solely to fill this record. Attach the existing sanitized result/evidence references and deployment SHA when available.
+
 ## Preview-to-Production Redis separation plan
 
 **Current state (operator-reported 2026-11-28):** one Upstash Redis database is available. Preview/Production resource separation and the current Vercel scope assignment are not verified. Do not claim both environments have dedicated Redis resources, and do not redirect Production to an unverified Preview database.
