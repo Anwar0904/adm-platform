@@ -94,6 +94,8 @@ The release owner states that Preview security checks have already been complete
 
 The existing sign-off separately records live foreign-Origin CSRF rejection, refresh rotation followed by stale-token replay, unauthorized-write persistence, and the deployed Preview SHA as UNVERIFIED. No result artifact or status code for those items was supplied with the 30 November completion statement. They remain UNVERIFIED here; do not repeat them solely to fill this record. Attach the existing sanitized result/evidence references and deployment SHA when available.
 
+**Latest Preview deployment status (30 November 2026):** GitHub reports Vercel `success` for PR head `538213802b10573336970958cb8829252c666379`, deployment `33nm8QcqKcewp5JtbDXPAuvPXSk2`; Quality gates run #37 (`46452515376`) passed all four jobs. This supersedes the failed Vercel status on `dfe9b07`. The successful build does not attest the Preview database target/isolation or the live security checks above.
+
 ## Preview-to-Production Redis separation plan
 
 **Current state (operator-reported 2026-11-28):** one Upstash Redis database is available. Preview/Production resource separation and the current Vercel scope assignment are not verified. Do not claim both environments have dedicated Redis resources, and do not redirect Production to an unverified Preview database.
