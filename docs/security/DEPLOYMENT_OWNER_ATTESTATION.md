@@ -1,120 +1,122 @@
-# ADM deployment-owner attestation
+# ADM Version 1 — Deployment Owner Attestation and Release Evidence
 
-Complete this form using masked identifiers or yes/no comparisons only. Do not enter secret values, cookies, account addresses, full connection strings, Redis keys, or recovery URLs.
+**Record date:** 30 November 2026<br>
+**Project:** Arazi Digital Media (`Anwar0904/adm-platform`)<br>
+**Security PR:** [#3](https://github.com/Anwar0904/adm-platform/pull/3) → `main`<br>
+**Latest verified PR head:** `a4f28052d093a5c1a75e77e2e320566055775c15`<br>
+**PR status at verification:** Ready for review, mergeable, unmerged<br>
+**CI/deployment:** Quality gates run #40: 4/4 passed; Vercel Preview deployment `6RctttM3C4238vBD5HoU9gUS5L6D`: successful<br>
+**Production baseline:** `main` at `8b924ef`; Vercel deployment `EXgfrckrs`, reported Ready/Current on 30 November 2026
 
-**Application code candidate reviewed:** `1b8f8ae39fca2c1ffe48872ad0a811ac60141199` (SEC-020 local verification recorded in `REMEDIATION_AND_REGRESSION.md`; deployed Preview SHA remains separately unverified)
+> **Confidentiality:** Do not insert passwords, connection strings, access/refresh tokens, cookie contents, Redis keys, full user records, backup archives, or recovery URLs. Keep supporting evidence in restricted owner-controlled storage. Use masked comparisons or reference IDs here.
 
-**Preview deployment SHA/ID:** Vercel success reported for PR head `af31e35950458f27d08edd0657b3b92e26285066`, deployment `6n9AcGc322JCLqTJvcL4aBiVm59s`. This deployment status ties the Preview to the commit; it does not establish Production configuration or Preview database isolation.
+## 1. Owner declaration and evidence standard
 
-**Attesting owner and role:** ____________________
-**Date (UTC):** ____________________
+The project owner reports having personally reviewed the necessary Vercel environment variables and completed the Preview login/access and security checks. These are **owner-reported operational confirmations**; no repeated test is requested by this document. Their absence from a screenshot or audit export is an **evidence-recording gap**, not proof that the check was not performed.
 
-Status values: `PASSED`, `FAILED`, `BLOCKED`, `UNVERIFIED`, `OPERATOR-REPORTED`. `OPERATOR-REPORTED` records a statement without completed owner attestation or independent verification. Attach a sanitized screenshot/export reference or owner-controlled evidence location for each passed item.
+Evidence statuses used here:
 
-| Gate | Status | Masked evidence / reference |
+- **CI VERIFIED:** GitHub/Vercel status directly verified for the specified commit; does not establish deployed runtime configuration.
+- **OWNER CONFIRMED:** The owner reports performing or checking the item; specific technical evidence is cited only where available.
+- **AUTOMATED PASS:** Tests passed in the code/CI environment; distinct from a deployed live check.
+- **OPEN:** A particular control or approval has not been substantiated or expressly accepted.
+- **NOT PERFORMED:** An action was deliberately not executed, such as a Production rollback.
+
+**Attesting owner / role:** Abdullah — Founder & CEO, Arazi Digital Media (owner-supplied; signature pending)
+**Date/time (UTC):** Owner signature pending. Prepared 30 November 2026, 16:49 UTC.
+**Owner-controlled evidence location (restricted reference only):** Not yet established. No restricted ADM security evidence folder/reference was supplied or found in this project.
+
+## 2. Environment and Preview verification — completed work
+
+| Control | Current record | Evidence / qualification |
 | --- | --- | --- |
-| Preview MongoDB cluster/project is dedicated or access-isolated from Production | OPERATOR-REPORTED (owner statement in 2026-11-27 task instruction; owner identity/evidence reference not supplied) | ____________________ |
-| Preview `MONGODB_DB` is available during build and its cluster/database target is confirmed isolated from Production | OPERATOR-REPORTED build success; target identity and isolation UNVERIFIED | Current Vercel deployment no longer reports the missing-variable build error; no masked database-target evidence supplied |
-| Preview DB credential cannot read/write Production | UNVERIFIED | ____________________ |
-| Production MongoDB target and least-privilege access are correct | UNVERIFIED | ____________________ |
-| Preview and Production Redis are distinct databases/resources | BLOCKED: maintainer reports one Upstash database is currently available; which Vercel environment uses it is not attested. The separation migration below is a plan, not completed isolation. | ____________________ |
-| Preview and Production Redis tokens and HMAC secrets are separately scoped | UNVERIFIED | ____________________ |
-| Redis variables are present in the intended scopes (presence only) | UNVERIFIED | ____________________ |
-| Trusted Vercel client-IP header is overwritten by the trusted edge | UNVERIFIED | ____________________ |
-| Preview mail goes only to the controlled sink/test recipients | UNVERIFIED | ____________________ |
-| Production mail sender/provider are Production-scoped; domain/DNS verified | UNVERIFIED | ____________________ |
-| JWT signing secrets are distinct, strong, scoped and rotation state is known (no values) | UNVERIFIED | ____________________ |
-| Preview and Production use Node 22 and `NODE_ENV=production` | UNVERIFIED | ____________________ |
-| Preview/Production JWT, Mongo, Redis, mail and origin settings are scoped separately | UNVERIFIED | ____________________ |
-| HTTPS, Secure/HttpOnly/SameSite cookies, deployed response headers and CSP plan checked | UNVERIFIED | ____________________ |
-| Blob token scope, access policy, lifecycle, media edge/body limits and content checks are verified | UNVERIFIED | ____________________ |
-| Any exposed Vercel access credential has been revoked/rotated and credential use audited | UNVERIFIED | ____________________ |
-| Existing MongoDB media index state reviewed on staging/backup; any migration is separately approved | UNVERIFIED | ____________________ |
-| Backup/restore drill, monitoring/alert owner and incident contact are confirmed | OPERATOR-REPORTED for archive and separate-database restore; monitoring/alert owner and incident contact unverified | See Production rollback evidence below |
-| Last-known-good Production deployment/SHA and rollback owner recorded | OPERATOR-REPORTED deployment ID/source SHA and rollback option recorded; named rollback owner and tested procedure unverified | See Production rollback evidence below |
-| Rollback procedure and observation window are documented/tested | UNVERIFIED | ____________________ |
+| Vercel environment variables reviewed | **OWNER CONFIRMED** | Owner confirms reviewing necessary Preview and Production variables and their scopes. Do not include secret values. |
+| Preview application and login | **OWNER CONFIRMED** | Preview login and restricted-user checks performed by owner. |
+| Live Redis-backed authentication throttling | **OWNER CONFIRMED** | Invalid login sequence reached HTTP `429` after earlier `401` responses. |
+| Restricted-user authorization | **OWNER CONFIRMED** | Owner reported `/api/roles` and `/api/testimonials` returned `403`, and unauthorized role creation was denied. |
+| Staging session revocation | **OWNER CONFIRMED** | Owner reported `REVOKED_COUNT=1`, `REMAINING_ACTIVE=0` in the isolated staging database. |
+| Logout checks | **OWNER CONFIRMED** | After logout, `/api/auth/me` and `/api/auth/refresh` returned `401`. |
+| Automated CSRF, refresh rotation/replay, and permission regressions | **AUTOMATED PASS** | Tests documented in `SECURITY_RELEASE_SIGNOFF.md` and remediation records. |
+| Live foreign-Origin CSRF, old-refresh replay and denied-write database before/after | **OWNER REPORTS PREVIEW COMPLETE; EXACT TEST ARTIFACTS OPEN** | Do not repeat tests merely to fill this document. Record existing status codes/artifact references if retained. Automated tests are not a substitute for a live claim. |
+| Preview deployed release candidate | **CI VERIFIED** | Latest PR head `a4f28052…`; four quality jobs passed and Vercel status successful. |
+| Preview MongoDB database isolation | **OWNER CONFIRMED AT HIGH LEVEL** | Owner previously reported isolated staging target (`blood-connect`). Credential boundary and a masked Production-versus-Preview comparison are not captured here. |
+| Production MongoDB database identity and account least privilege | **OWNER CONFIRMED VARIABLES REVIEWED; TECHNICAL DETAIL OPEN** | A variables review does not independently prove the deployed target or account privileges. Confirm Production `MONGODB_DB` and cluster identity against the intended Production DB using masked evidence. |
+| Node runtime / HTTPS / authentication cookies and response headers | **OWNER CONFIRMED (OBSERVED)** | Owner checked deployed HTTPS, HSTS, `nosniff`, referrer policy and Secure/HttpOnly/SameSite cookie attributes; earlier screenshots showed Node 22.x. CSP was absent. |
 
-## Production rollback evidence — 29 November 2026
+**Do not repeat** the already completed live login, rate-limit, access-control, logout, or database session-revocation exercises.
 
-The following deployment details are **operator-reported from Vercel screenshots**. The screenshots are not attached here, and the current redeployment's source commit remains unverified. These details do not constitute release authorization.
+## 3. Production controls — precise outstanding decisions
 
-| Item | Record | Status / evidence |
-| --- | --- | --- |
-| Vercel project | `adm-platform` | OPERATOR-REPORTED; Vercel screenshots reviewed by maintainer |
-| Production domain | `www.arazidigitalmedia.com` | OPERATOR-REPORTED; Vercel screenshots reviewed by maintainer |
-| Current Production deployment | `EXqfrckrs` | OPERATOR-REPORTED; Ready / Current |
-| Environment and source branch | Production; `main` | OPERATOR-REPORTED |
-| Source commit SHA | Pending verification in deployment Source tab | UNVERIFIED; redeployment ID is not a commit SHA |
-| Runtime | Node.js `22.x` | OPERATOR-REPORTED |
-| Deployment protection | Standard Protection | OPERATOR-REPORTED |
-| Previous Production rollback option | Available | OPERATOR-REPORTED; rollback not executed |
-| Rollback owner | ADM authorized deployment maintainer | OPERATOR-REPORTED; named owner not recorded |
-| Failed deployments before current deployment | Two shown in deployment list | OPERATOR-REPORTED; current deployment is Ready / Current |
-| MongoDB backup archive | `D:\ADM-Secure-Backups\adm-test.archive.gz`; 39,172 bytes | OPERATOR-REPORTED; archive creation reported successful |
-| Separate-database restore | Restored to `adm_restore_test`; owner reports restored collections and records matched source `adm-website` | OPERATOR-REPORTED; restore result and counts not independently observed here |
-| Production database identity | Not confirmed against the deployed Production configuration | UNVERIFIED; the reported source was `adm-website` |
-| Backup encryption and protected storage | No encryption or access-control evidence supplied for the archive location | UNVERIFIED |
-| Release status | `NO-GO` pending remaining security evidence and authorization | Operator decision; no release authorization implied |
+The owner reports reviewing environment variables. The following are **specific security outcomes**, not simply variable-presence checks. Their status must be reconciled with actual environment settings and authorized risk decisions; do not assume a control passed merely because variables were present.
 
-**Next evidence needed:** verify and record the current deployment's source commit SHA from its Source tab, then confirm whether the `.env.local` MongoDB target matches the deployed Production database identity. Do not execute rollback as part of this evidence capture. This was the state recorded on 29 November 2026 and is superseded by the later baseline below.
+| Area | Present state / next record |
+| --- | --- |
+| **MongoDB Production identity and least privilege** | Owner variables review complete. Masked cluster/database identity comparison with the backed-up `adm-website` database and account privilege scope not yet captured in this record. |
+| **Redis environment boundary** | Previously reported **one Upstash Redis resource**. Separate simultaneous Preview/Production Redis resources are **not established**. If only one is used, Production must have exclusive assignment after Preview is retired, with token/HMAC rotation as appropriate; document this transition before treating the boundary as secure. No database flush or failure injection is required. |
+| **Vercel deployment-access credential** | Earlier Deployment Protection credential exposure is documented. **Revocation/invalidation and relevant access review not evidenced**. Must be resolved, not merely risk-accepted without a legitimate security disposition. |
+| **Mail / account recovery (SEC-015)** | Recovery delivery was previously deferred to Version 2. Record whether the relevant Production endpoints are safely unavailable/disabled, and explicitly authorize that deferral; do not claim a functioning email delivery service. |
+| **Security headers and CSP (SEC-017)** | Observed HSTS, `X-Content-Type-Options: nosniff`, framing/referrer controls and secure cookie attributes; **CSP absent** in owner's observed response. Document a compatibility-tested rollout or authorized residual-risk decision. |
+| **Blob and media (SEC-009/SEC-020)** | SEC-020 code remediation and four regression tests passed. Deployed Blob token/access settings, index/image-validation residual risks and lifecycle configuration require an explicit disposition. |
+| **Backup protection** | Backup/restore exercise confirmed by owner; **encryption and off-device protected copy not confirmed**. Do not represent the recovery archive as encrypted without checking. |
+| **Monitoring and incident response** | Deployment logs were discussed, but named monitoring/incident contact, alert method, and observation window are not identified in this record. |
 
-## Production rollback baseline — 30 November 2026
+## 4. MongoDB backup and recovery — completed exercise
 
-The following baseline is recorded from Vercel deployment details and the linked GitHub commit screenshot dated 30 November 2026. MongoDB backup and separate-database restore success are operator-reported. The Production rollback itself was not tested. This evidence does not constitute release authorization.
+| Item | Evidence / status |
+| --- | --- |
+| Archive | `D:\ADM-Secure-Backups\adm-test.archive.gz` (39,172 bytes, owner-reported) |
+| Dump source | `adm-website`, using an authenticated Atlas connection from `.env.local` |
+| Restore destination | Separate test database `adm_restore_test` |
+| Restore result | `mongorestore` exited successfully; owner confirmed expected collections and data matched source |
+| Production-target equivalence | **OPEN:** `.env.local` source has not been matched with the actual currently configured Production cluster/database via masked identity evidence |
+| Encrypted/off-device storage | **OPEN:** not yet reported as completed |
 
-| Item | Record | Status / evidence |
-| --- | --- | --- |
-| Source branch | `main` | Screenshot evidence; linked GitHub commit |
-| Production source commit | `8b924ef` | Screenshot evidence; linked GitHub commit |
-| Current Vercel Production deployment | `EXgfrckrs` | Ready / Current; screenshot evidence |
-| Production domain | `www.arazidigitalmedia.com` | Screenshot evidence |
-| Earlier Production rollback option | Available | Screenshot evidence; rollback not executed |
-| Rollback owner | ADM authorized deployment maintainer | Recorded as owner role; named individual not supplied |
-| Actual Production rollback test | Not performed | No rollback execution or test claimed |
-| MongoDB backup archive | `D:\ADM-Secure-Backups\adm-test.archive.gz`; 39,172 bytes | OPERATOR-REPORTED; archive creation reported successful |
-| Separate-database restore | Restored to `adm_restore_test`; owner reports restored collections and records matched source `adm-website` | OPERATOR-REPORTED; restore result and counts not independently observed here |
-| Production database identity | Not confirmed against the deployed Production configuration | UNVERIFIED; the reported source was `adm-website` |
-| Backup encryption and protected storage | No encryption or access-control evidence supplied for the archive location | UNVERIFIED |
+**Recovery drill status:** **OWNER CONFIRMED SUCCESS** for logical dump and separate-database restoration. This demonstrates a recovery procedure, but does not establish point-in-time recovery or safe archive storage. No repeat is requested.
 
-**Remaining evidence:** Production database identity/configuration alignment, backup encryption/protected storage, rollback procedure/observation window, named rollback owner, monitoring owner, and incident contact remain unverified. Do not treat rollback availability or the reported restore as release authorization.
+## 5. Production deployment and rollback evidence
 
-## Redis fault-test authorization
+**Historical snapshot (29 November):** Deployment `EXqfrckrs` was reported Ready/Current; the source SHA had not yet been identified. Retained as historical evidence only.
 
-Do not test Redis failure against a shared or Production instance. If fault injection is proposed, separately attest:
+**Updated baseline (30 November):**
 
-- The Preview deployment is disposable and does not serve staging users.
-- Its Redis fixture is exclusive to this test and contains no required data.
-- The deployment owner explicitly authorizes one bounded failure request and restore.
-- A recovery/restore owner and time window are present.
+| Field | Recorded fact |
+| --- | --- |
+| Production website | `https://www.arazidigitalmedia.com` |
+| Project / branch | `adm-platform` / `main` |
+| Source commit | `8b924ef` (linked GitHub commit shown in owner's screenshot) |
+| Vercel deployment | `EXgfrckrs` (owner-reported Ready/Current at capture time) |
+| Previous eligible deployment rollback option | **OWNER CONFIRMED AVAILABLE** |
+| Actual Production rollback drill | **NOT PERFORMED** — intentionally avoided to protect the live website |
+| Named rollback owner | Abdullah — Founder & CEO, ADM (owner-designated in supplied instruction) |
+| Monitoring / incident contact | Abdullah — ADM Production deployment administrator (owner-designated; availability not confirmed) |
+| Post-release observation window | Proposed: first 60 minutes after Production deployment, with follow-up checks over 24 hours; owner monitoring commitment not confirmed |
 
-**Fault-test authorization:** `BLOCKED` until all four items are confirmed. No live Redis failure injection has been performed.
+**Authorized rollback procedure:** Following release, if a serious regression occurs, the named owner confirms the currently eligible last-known-good deployment in Vercel, authorizes **Instant Rollback** (or an approved redeployment if needed), verifies the website/login/runtime logs, and separately evaluates database and environment-variable recovery. Vercel rollback does **not** restore MongoDB data or automatically reverse environment configuration changes.
 
-**Owner/date:** ____________________
-**Evidence reference:** ____________________
+**Rollback evidence conclusion:** Previous deployment eligibility and baseline source have been identified; Production rollback execution itself remains untested. An untested Production rollback should not be described as a passed drill.
 
-## Preview security check status — 30 November 2026
+## 6. Security findings and review exception
 
-The release owner states that Preview security checks have already been completed and directs that they not be repeated. This statement is recorded as OPERATOR-REPORTED; this update did not rerun Preview checks. The exact results already recorded in `SECURITY_RELEASE_SIGNOFF.md` are: Redis-backed HTTP 429; restricted-user access denied; unauthorized role creation blocked; session revocation `REVOKED_COUNT=1` and `REMAINING_ACTIVE=0`; fresh staging login succeeded; and post-logout `/api/auth/me` and `/api/auth/refresh` returned 401.
+**SEC-020:** Application-code defect remediated (`1b8f8ae39fca2c1ffe48872ad0a811ac60141199`) with four passing focused regression tests; deployed Blob settings are a separate owner check.
 
-The existing sign-off separately records live foreign-Origin CSRF rejection, refresh rotation followed by stale-token replay, unauthorized-write persistence, and the deployed Preview SHA as UNVERIFIED. No result artifact or status code for those items was supplied with the 30 November completion statement. They remain UNVERIFIED here; do not repeat them solely to fill this record. Attach the existing sanitized result/evidence references and deployment SHA when available.
+**Still requiring explicit disposition:** SEC-009 (media validation/index), SEC-014 (Redis/proxy), SEC-015 (mail), SEC-017 (CSP/deployed headers), and deployed Blob controls associated with SEC-020. Refer to `FINDINGS_REGISTER.md` for the authoritative per-finding record.
 
-**Latest Preview deployment verified (30 November 2026):** GitHub reported Vercel `success` for PR head `af31e35950458f27d08edd0657b3b92e26285066`, deployment `6n9AcGc322JCLqTJvcL4aBiVm59s`; Quality gates run #39 (`46460653198`) passed all four jobs. This was a documentation-only commit after the successful application Preview on `5382138` and supersedes the failed Vercel status on `dfe9b07`. The successful build does not attest the Preview database target/isolation or the live security checks above.
+**Independent review:** No independent human review was obtained; Codex performed an automated source review. The owner reports permitting an independent-review exception. Final approval must record the actual approver, applicable policy or owner authority, scope, accepted review risk and date. Do not invent a company policy or describe Codex as independent approval.
 
-## Preview-to-Production Redis separation plan
+- **Approving owner and role:** Abdullah — Founder & CEO, Arazi Digital Media (owner-reported approval; signature evidence pending)
+- **Policy / owner-authority basis:** Founder/CEO release authorization, as owner-reported. No separate written policy was supplied or verified.
+- **Exception rationale and scope:** No independent human reviewer was available for ADM Version 1; independent review is deferred for PR #3. Codex review, automated regression tests, CI, and owner-reported Preview checks are not independent approval. Some Preview evidence references remain unverified.
+- **Risks accepted / findings affected:** Governance risk from the absence of independent human review only. This exception does not accept or waive unresolved infrastructure findings, exposed credentials, or mandatory Production controls.
+- **Approval date and restricted evidence reference:** Owner-reported as 30 November 2026; GitHub PR #3, Quality gates run #40, `SECURITY_RELEASE_SIGNOFF.md`, and `FINAL_SECURITY_RELEASE_GATES.md`. Signed owner evidence and restricted-folder reference not supplied.
 
-**Current state (operator-reported 2026-11-28):** one Upstash Redis database is available. Preview/Production resource separation and the current Vercel scope assignment are not verified. Do not claim both environments have dedicated Redis resources, and do not redirect Production to an unverified Preview database.
+## 7. Owner release decision
 
-1. Deployment owner inventories the masked Upstash database identity and Vercel variable scope for Preview and Production; record presence and scope only, never values.
-2. Provision a second Upstash database so Preview and Production each have an isolated resource. Keep the existing resource assigned to the environment the owner confirms currently uses it; do not reuse one resource across both environments during cutover.
-3. Create separate environment-scoped Redis credentials and rate-limit HMAC secrets. Set Production variables only after verifying the new Production database identity and access policy; retain the Preview configuration and test state.
-4. Deploy the Production configuration through the normal release process, run one bounded authorized rate-limit check with a disposable identifier, and confirm expected status/monitoring. Do not reset or flush either database.
-5. Record the Production deployment ID, masked resource comparison, verification result, monitoring owner and rollback owner. If verification fails, restore the prior Production variable assignment and redeploy; preserve Preview state.
+**Current documented decision: NO-GO**, pending reconciliation and authorization of the specific open items in Sections 3 and 6. This reflects the evidence record; it does **not** disregard the owner's completed environment review, Preview checks, backup/restore, or rollback-baseline work.
 
-**Plan status:** PENDING OWNER APPROVAL / IMPLEMENTATION. No Redis resource, token, HMAC secret, Vercel variable, or deployment was changed in this task.
+Once actual Production boundaries, invalidated exposed access, recovery controls, findings dispositions, and the review exception are documented and authorized, the release owner may change the decision to **GO** in `SECURITY_RELEASE_SIGNOFF.md` and `FINAL_SECURITY_RELEASE_GATES.md`. A green GitHub merge button and Vercel build alone do not constitute security sign-off.
 
-## Sign-off
+**Final release owner:** Abdullah — Founder & CEO, ADM (owner-supplied; signature pending)<br>
+**Final decision/date:** `NO-GO — pending specifically identified Production security requirements` / 30 November 2026 (owner-directed; signature pending)<br>
+**Owner authorization/evidence reference:** GitHub PR #3; `SECURITY_RELEASE_SIGNOFF.md`; `FINAL_SECURITY_RELEASE_GATES.md`; owner direction in this task. Signed evidence reference not supplied.
 
-Unverified gates remain open. This attestation does not approve Production configuration changes or release by itself.
-
-**Owner decision:** `PENDING`
-**Unresolved items / accepted risks:** ____________________
+**Operational restriction:** This document authorizes no Production data changes, Redis resets, credential changes, or PR merge by itself.
