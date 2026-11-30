@@ -3,9 +3,9 @@
 **Record date:** 30 November 2026<br>
 **Project:** Arazi Digital Media (`Anwar0904/adm-platform`)<br>
 **Security PR:** [#3](https://github.com/Anwar0904/adm-platform/pull/3) → `main`<br>
-**Latest verified PR head:** `0ac28d2abffc6a1082a0db3778c5c8c071a10f3b`<br>
+**Latest verified PR head:** `c15b9b3357deec25a38683a58c5fc35643df0c02`<br>
 **PR status at verification:** Ready for review, mergeable, unmerged<br>
-**CI/deployment:** Quality gates run #41: 4/4 passed; Vercel Preview deployment `BJM5qPoEojL8T1isf8WQHV2LcBQe`: successful<br>
+**CI/deployment:** Quality gates run #42: 4/4 passed; Vercel Preview deployment `7LjZuGBNQtDhgJxmx7tpmUsbaj4r`: successful<br>
 **Production baseline:** `main` at `8b924ef`; Vercel deployment `EXgfrckrs`, reported Ready/Current on 30 November 2026
 
 > **Confidentiality:** Do not insert passwords, connection strings, access/refresh tokens, cookie contents, Redis keys, full user records, backup archives, or recovery URLs. Keep supporting evidence in restricted owner-controlled storage. Use masked comparisons or reference IDs here.
@@ -38,7 +38,7 @@ Evidence statuses used here:
 | Logout checks | **OWNER CONFIRMED** | After logout, `/api/auth/me` and `/api/auth/refresh` returned `401`. |
 | Automated CSRF, refresh rotation/replay, and permission regressions | **AUTOMATED PASS** | Tests documented in `SECURITY_RELEASE_SIGNOFF.md` and remediation records. |
 | Live foreign-Origin CSRF, old-refresh replay and denied-write database before/after | **OWNER REPORTS PREVIEW COMPLETE; EXACT TEST ARTIFACTS OPEN** | Do not repeat tests merely to fill this document. Record existing status codes/artifact references if retained. Automated tests are not a substitute for a live claim. |
-| Preview deployed release candidate | **CI VERIFIED** | PR head `0ac28d2a…`; four quality jobs passed and Vercel status successful. |
+| Preview deployed release candidate | **CI VERIFIED** | PR head `c15b9b33…`; four quality jobs passed and Vercel status successful. |
 | Preview MongoDB database isolation | **OWNER CONFIRMED AT HIGH LEVEL** | Owner previously reported isolated staging target (`blood-connect`). Credential boundary and a masked Production-versus-Preview comparison are not captured here. |
 | Production MongoDB database identity and account least privilege | **OWNER CONFIRMED VARIABLES REVIEWED; TECHNICAL DETAIL OPEN** | A variables review does not independently prove the deployed target or account privileges. Confirm Production `MONGODB_DB` and cluster identity against the intended Production DB using masked evidence. |
 | Node runtime / HTTPS / authentication cookies and response headers | **OWNER CONFIRMED (OBSERVED)** | Owner checked deployed HTTPS, HSTS, `nosniff`, referrer policy and Secure/HttpOnly/SameSite cookie attributes; earlier screenshots showed Node 22.x. CSP was absent. |
@@ -107,7 +107,7 @@ The owner reports reviewing environment variables. The following are **specific 
 - **Policy / owner-authority basis:** Founder/CEO release authorization, as owner-reported. No separate written policy was supplied or verified.
 - **Exception rationale and scope:** No independent human reviewer was available for ADM Version 1; independent review is deferred for PR #3. Codex review, automated regression tests, CI, and owner-reported Preview checks are not independent approval. Some Preview evidence references remain unverified.
 - **Risks accepted / findings affected:** Governance risk from the absence of independent human review only. This exception does not accept or waive unresolved infrastructure findings, exposed credentials, or mandatory Production controls.
-- **Approval date and restricted evidence reference:** Owner-reported as 30 November 2026; GitHub PR #3, Quality gates run #41, `SECURITY_RELEASE_SIGNOFF.md`, and `FINAL_SECURITY_RELEASE_GATES.md`. Signed owner evidence and restricted-folder reference not supplied.
+- **Approval date and restricted evidence reference:** Owner-reported as 30 November 2026; GitHub PR #3, Quality gates run #42, `SECURITY_RELEASE_SIGNOFF.md`, and `FINAL_SECURITY_RELEASE_GATES.md`. Signed owner evidence and restricted-folder reference not supplied.
 
 ## 7. Owner release decision
 
