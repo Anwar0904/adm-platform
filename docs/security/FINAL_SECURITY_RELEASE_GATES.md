@@ -2,7 +2,7 @@
 
 ## Decision: NO-GO
 
-As of 30 November 2026, PR #3 is open, Ready for review, and unmerged at `c15b9b3357deec25a38683a58c5fc35643df0c02`. GitHub Actions Quality gates run #42 (`46468015607`) passed all four jobs, and the GitHub combined-status endpoint reports Vercel `success` for deployment `7LjZuGBNQtDhgJxmx7tpmUsbaj4r`. This is a documentation-only commit after the successful application Preview on `5382138`; these checks do not attest Production configuration. The earlier Vercel failure on `dfe9b07` is superseded. SEC-020's application-code remediation is in `1b8f8ae39fca2c1ffe48872ad0a811ac60141199`.
+As of 30 November 2026, PR #3 is open, Ready for review, and unmerged at `67e878cd74718d47cc9b6a661e2782082b8b62bc`. GitHub Actions Quality gates run #43 (`46468552413`) passed all four jobs, and the GitHub combined-status endpoint reports Vercel `success` for deployment `HZkJcvQytNt5McXnEiTgGLEpPwhj`. This is a documentation-only commit after the successful application Preview on `5382138`; these checks do not attest Production configuration. The earlier Vercel failure on `dfe9b07` is superseded. SEC-020's application-code remediation is in `1b8f8ae39fca2c1ffe48872ad0a811ac60141199`.
 
 The latest evidence and exact actions are maintained in [SECURITY_RELEASE_SIGNOFF.md](SECURITY_RELEASE_SIGNOFF.md). The current remaining approval actions are:
 
