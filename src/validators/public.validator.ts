@@ -27,29 +27,30 @@ export const PublicSlugSchema = z.object({
     slug: z.string().trim().min(1).max(200),
 });
 
-export const PublicContactSchema = z.object({
-    fullName: z.string().trim().min(2).max(100),
-    email: z.string().trim().email(),
-    phone: z.string().trim().max(50).optional(),
-    company: z.string().trim().max(150).optional(),
-    website: z.string().trim().url().optional(),
-    interestedServices: z.array(z.string().regex(/^[a-f\d]{24}$/i)).default([]),
-    message: z.string().trim().min(10).max(5000),
-});
+const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(""));
+const budgetChoice = z.enum([
+    "<5000", "5000-10000", "10000-25000", "25000+", "custom",
+    "Under $5,000", "$5,000 – $10,000", "$10,000 – $25,000", "$25,000 – $50,000", "$50,000+", "Not decided yet",
+]);
 
-export const PublicConsultationSchema =
-    PublicContactSchema.extend({
-        scheduledAt: z.coerce.date().refine(
-            (date) => date > new Date(),
-            "Scheduled time must be in the future."
-        ),
-        duration: z.number().int().min(15).max(240).default(30),
-        meetingType: z.enum([
-            "google-meet",
-            "zoom",
-            "microsoft-teams",
-            "phone",
-            "in-person",
-        ]),
-        agenda: z.string().trim().max(2000).optional(),
-    });
+const publicInquiryBase = {
+    fullName: z.string().trim().min(2).max(100),
+    email: z.string().trim().email().max(254),
+    phone: optionalText(30),
+    company: optionalText(150),
+    website: z.string().trim().url().max(2048).optional().or(z.literal("")),
+    serviceInterestLabels: z.array(z.string().trim().min(1).max(100)).max(12).default([]),
+    budget: budgetChoice.optional().or(z.literal("")),
+    message: z.string().trim().min(10).max(5000),
+    websiteUrl: optionalText(200),
+};
+
+export const PublicContactSchema = z.object(publicInquiryBase).strict();
+
+export const PublicConsultationSchema = z.object({
+    ...publicInquiryBase,
+    projectTitle: z.string().trim().min(3).max(150),
+    projectType: z.string().trim().min(1).max(100),
+    timeline: z.string().trim().min(1).max(100),
+    preferredContact: z.enum(["email", "phone", "video-call"]),
+}).strict();

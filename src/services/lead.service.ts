@@ -15,8 +15,49 @@ import {
     UpdateLeadInput,
     LeadQuery,
 } from "@/types/lead-management";
+import type { ILead } from "@/types/lead.types";
 
 class LeadService {
+    async createPublicInquiry(data: {
+        fullName: string;
+        email: string;
+        phone?: string;
+        company?: string;
+        website?: string;
+        serviceInterestLabels?: string[];
+        projectTitle?: string;
+        projectType?: string;
+        timeline?: string;
+        preferredContact?: "email" | "phone" | "video-call";
+        budget?: ILead["budget"];
+        message: string;
+    }) {
+        return LeadRepository.create({
+            fullName: data.fullName.trim(),
+            email: data.email.trim().toLowerCase(),
+            phone: data.phone?.trim() ?? "",
+            company: data.company?.trim() ?? "",
+            website: data.website?.trim() ?? "",
+            projectTitle: data.projectTitle?.trim() ?? "",
+            projectType: data.projectType?.trim() ?? "",
+            timeline: data.timeline?.trim() ?? "",
+            preferredContact: data.preferredContact ?? "email",
+            serviceInterestLabels: data.serviceInterestLabels ?? [],
+            interestedServices: [],
+            budget: data.budget ?? null,
+            attachments: [],
+            message: data.message.trim(),
+            source: LEAD_SOURCE.WEBSITE,
+            status: LEAD_STATUS.NEW,
+            assignedTo: null,
+            notes: [],
+            createdBy: null,
+            updatedBy: null,
+            isDeleted: false,
+            deletedAt: null,
+        });
+    }
+
     async getLeads(query: LeadQuery) {
         const page = Math.max(
             1,

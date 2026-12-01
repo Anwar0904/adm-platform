@@ -97,6 +97,11 @@ const LeadSchema =
         },
       ],
 
+      serviceInterestLabels: {
+        type: [String],
+        default: [],
+      },
+
       budget: {
         type: BudgetSchema,
         default: null,

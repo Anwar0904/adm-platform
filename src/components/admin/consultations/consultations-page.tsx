@@ -67,6 +67,7 @@ interface Lead {
     projectType?: string;
     timeline?: string;
     preferredContact?: string;
+    serviceInterestLabels?: string[];
     message?: string;
     budget?: {
         min?: number;
@@ -2365,6 +2366,13 @@ function LeadDrawer({
                             "—"
                         }
                     />
+
+                    {lead.serviceInterestLabels && lead.serviceInterestLabels.length > 0 && (
+                        <Detail
+                            label="Services of Interest"
+                            value={lead.serviceInterestLabels.join(", ")}
+                        />
+                    )}
 
                     <Detail
                         label="Source"

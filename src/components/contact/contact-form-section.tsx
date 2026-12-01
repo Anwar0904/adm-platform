@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -36,50 +36,18 @@ export default function ContactFormSection() {
         ),
 
         defaultValues: {
-            interestedServices: [],
+            serviceInterestLabels: [],
         },
     });
 
     const createLeadMutation =
         useCreateLead();
+    const [submitFeedback, setSubmitFeedback] = useState("");
 
     const onSubmit = async (
         data: ContactFormSchemaType
     ) => {
-        const budgetMap: Record<
-            string,
-            { amount: number; currency: "USD"; type: "fixed" | "range" } | undefined
-        > = {
-            "<5000": {
-                amount: 5000,
-                currency: "USD",
-                type: "fixed",
-            },
-
-            "5000-10000": {
-                amount: 10000,
-                currency: "USD",
-                type: "range",
-            },
-
-            "10000-25000": {
-                amount: 25000,
-                currency: "USD",
-                type: "range",
-            },
-
-            "25000+": {
-                amount: 50000,
-                currency: "USD",
-                type: "range",
-            },
-
-            custom: undefined,
-        };
-
-        const budgetValue = data.budget
-            ? budgetMap[data.budget]
-            : undefined;
+        setSubmitFeedback("");
 
         createLeadMutation.mutate(
             {
@@ -88,8 +56,8 @@ export default function ContactFormSection() {
                 phone: data.phone || undefined,
                 company: data.company || undefined,
                 website: data.website || undefined,
-                interestedServices: data.interestedServices,
-                budget: budgetValue,
+                serviceInterestLabels: data.serviceInterestLabels,
+                budget: data.budget || undefined,
                 message: data.message,
             },
             {
@@ -98,11 +66,12 @@ export default function ContactFormSection() {
                         "lead_created",
                         formatLeadAnalytics({
                             source: "website",
-                            interestedServices: data.interestedServices,
+                            interestedServices: data.serviceInterestLabels,
                             budget: data.budget ?? null,
                             hasFiles: false,
                         })
                     );
+                    setSubmitFeedback("Thanks. Your inquiry has been received.");
                     reset();
                 },
             }
@@ -182,38 +151,46 @@ export default function ContactFormSection() {
                         viewport={{ once: true }}
                         onSubmit={handleSubmit(onSubmit)}
                         className="rounded-[24px] border border-slate-800 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/30 sm:p-6 lg:p-8"
+                        aria-busy={createLeadMutation.isPending}
                     >
                         {/* Row 1 */}
 
                         <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                                <label htmlFor="contact-full-name" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                     Full Name
                                 </label>
 
                                 <input
+                                    id="contact-full-name"
+                                    aria-invalid={Boolean(errors.fullName)}
+                                    aria-describedby={errors.fullName ? "contact-full-name-error" : undefined}
                                     {...register("fullName")}
                                     placeholder="John Doe"
                                     className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
                                 />
                                 {errors.fullName && (
                                     <p className="mt-2 text-xs text-red-400">
-                                        {errors.fullName.message}
+                                        <span id="contact-full-name-error" role="alert">{errors.fullName.message}</span>
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                                <label htmlFor="contact-email" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                     Email
                                 </label>
 
                                 <input
+                                    id="contact-email"
+                                    aria-invalid={Boolean(errors.email)}
+                                    aria-describedby={errors.email ? "contact-email-error" : undefined}
                                     type="email"
                                     {...register("email")}
                                     placeholder="john@example.com"
                                     className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
                                 />
+                                {errors.email && <p id="contact-email-error" className="mt-2 text-xs text-red-400" role="alert">{errors.email.message}</p>}
                             </div>
                         </div>
 
@@ -221,11 +198,12 @@ export default function ContactFormSection() {
 
                         <div className="mt-4 grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                                <label htmlFor="contact-phone" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                     Phone
                                 </label>
 
                                 <input
+                                    id="contact-phone"
                                     {...register("phone")}
                                     placeholder="+92..."
                                     className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
@@ -233,11 +211,12 @@ export default function ContactFormSection() {
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                                <label htmlFor="contact-company" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                     Company
                                 </label>
 
                                 <input
+                                    id="contact-company"
                                     {...register("company")}
                                     placeholder="Company Name"
                                     className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
@@ -248,11 +227,12 @@ export default function ContactFormSection() {
                         {/* Website */}
 
                         <div className="mt-4">
-                            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                            <label htmlFor="contact-website" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                 Website
                             </label>
 
                             <input
+                                id="contact-website"
                                 {...register("website")}
                                 placeholder="https://"
                                 className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
@@ -261,21 +241,21 @@ export default function ContactFormSection() {
 
                         {/* Services */}
 
-                        <div className="mt-5">
-                            <label className="mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                        <fieldset className="mt-5">
+                            <legend className="mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                 Interested Services
-                            </label>
+                            </legend>
 
                             <div className="grid gap-2 sm:grid-cols-2">
                                 {contactServices.map((service) => (
                                     <label
-                                        key={service.id}
+                                        key={service.name}
                                         className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-700 bg-slate-950 p-3 transition hover:border-blue-500"
                                     >
                                         <input
                                             type="checkbox"
-                                            value={service.id}
-                                            {...register("interestedServices")}
+                                            value={service.name}
+                                            {...register("serviceInterestLabels")}
                                             className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500"
                                         />
 
@@ -285,16 +265,22 @@ export default function ContactFormSection() {
                                     </label>
                                 ))}
                             </div>
-                        </div>
+                            {errors.serviceInterestLabels && (
+                                <p className="mt-2 text-xs text-red-400" role="alert">
+                                    {errors.serviceInterestLabels.message}
+                                </p>
+                            )}
+                        </fieldset>
 
                         {/* Budget */}
 
                         <div className="mt-5">
-                            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                            <label htmlFor="contact-budget" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                 Estimated Budget
                             </label>
 
                             <select
+                                id="contact-budget"
                                 {...register("budget")}
                                 className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none transition focus:border-blue-500"
                             >
@@ -310,16 +296,20 @@ export default function ContactFormSection() {
                         {/* Message */}
 
                         <div className="mt-5">
-                            <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
+                            <label htmlFor="contact-message" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
                                 Project Details
                             </label>
 
                             <textarea
+                                id="contact-message"
+                                aria-invalid={Boolean(errors.message)}
+                                aria-describedby={errors.message ? "contact-message-error" : undefined}
                                 rows={5}
                                 {...register("message")}
                                 placeholder="Tell us about your project..."
                                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
                             />
+                            {errors.message && <p id="contact-message-error" className="mt-2 text-xs text-red-400" role="alert">{errors.message.message}</p>}
                         </div>
 
                         {/* Button */}
@@ -340,6 +330,16 @@ export default function ContactFormSection() {
                                 />
                             )}
                         </button>
+                        {submitFeedback && (
+                            <p className="mt-3 text-sm text-emerald-300" role="status" aria-live="polite">
+                                {submitFeedback}
+                            </p>
+                        )}
+                        {createLeadMutation.isError && (
+                            <p className="mt-3 text-sm text-red-300" role="alert" aria-live="assertive">
+                                We couldn&apos;t send your inquiry. Your details are still here; please try again.
+                            </p>
+                        )}
                     </motion.form>
                 </div>
 
