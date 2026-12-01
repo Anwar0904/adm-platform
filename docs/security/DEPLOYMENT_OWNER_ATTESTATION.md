@@ -121,5 +121,5 @@ The owner has not supplied a signed final release decision in this document. Kee
 **Final release owner:** Abdullah — Founder & CEO, ADM (owner-supplied; signature pending)<br>
 **Final decision/date:** `NO-GO — owner-attested controls pass; signed final authorization pending` / 30 November 2026<br>
 **Owner authorization/evidence reference:** Owner's direct statement in this conversation, 30 November 2026; GitHub PR #3; `SECURITY_RELEASE_SIGNOFF.md`; `FINAL_SECURITY_RELEASE_GATES.md`. 
-s
+
 **Operational restriction:** This document authorizes no Production data changes, Redis resets, credential changes, or PR merge by itself.
