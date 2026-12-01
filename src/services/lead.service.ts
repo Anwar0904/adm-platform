@@ -30,6 +30,7 @@ class LeadService {
         timeline?: string;
         preferredContact?: "email" | "phone" | "video-call";
         budget?: ILead["budget"];
+        budgetLabel?: string;
         message: string;
     }) {
         return LeadRepository.create({
@@ -45,6 +46,7 @@ class LeadService {
             serviceInterestLabels: data.serviceInterestLabels ?? [],
             interestedServices: [],
             budget: data.budget ?? null,
+            budgetLabel: data.budgetLabel?.trim() ?? "",
             attachments: [],
             message: data.message.trim(),
             source: LEAD_SOURCE.WEBSITE,

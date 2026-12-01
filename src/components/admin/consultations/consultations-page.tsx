@@ -76,6 +76,7 @@ interface Lead {
         amount?: number;
         type?: string;
     } | null;
+    budgetLabel?: string;
     interestedServices?: Service[];
     assignedTo?: User | null;
     source?: LeadSource;
@@ -2388,14 +2389,12 @@ function LeadDrawer({
                     />
                 </DetailSection>
 
-                {lead.budget && (
+                {(lead.budget || lead.budgetLabel) && (
                     <DetailSection title="Budget">
                         <Detail
-                            label="Amount"
+                            label="Estimate"
                             value={
-                                formatBudget(
-                                    lead.budget
-                                )
+                                lead.budgetLabel || (lead.budget ? formatBudget(lead.budget) : "—")
                             }
                         />
                     </DetailSection>

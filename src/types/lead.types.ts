@@ -18,6 +18,7 @@ export interface ILead {
   interestedServices: Types.ObjectId[];
   serviceInterestLabels?: string[];
   budget?: IBudget | null;
+  budgetLabel?: string;
   message: string;
   source: LeadSource;
   status: LeadStatus;

@@ -107,6 +107,13 @@ const LeadSchema =
         default: null,
       },
 
+      budgetLabel: {
+        type: String,
+        trim: true,
+        maxlength: 100,
+        default: "",
+      },
+
       message: {
         type: String,
         required: [true, "Message is required"],

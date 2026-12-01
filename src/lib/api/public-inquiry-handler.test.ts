@@ -161,6 +161,7 @@ test("public lead persistence assigns safe defaults and keeps repeated emails", 
     projectTitle: "Synthetic project",
     projectType: "Web Application",
     timeline: "1 – 3 months",
+    budgetLabel: "Not decided yet",
     preferredContact: "email" as const,
     message: "A synthetic consultation request with requirements.",
   };
@@ -177,6 +178,7 @@ test("public lead persistence assigns safe defaults and keeps repeated emails", 
   assert.equal(created[0].assignedTo, null);
   assert.equal(created[0].createdBy, null);
   assert.equal(created[0].projectTitle, data.projectTitle);
+  assert.equal(created[0].budgetLabel, data.budgetLabel);
   assert.equal(created[0].timeline, data.timeline);
   assert.equal(created[0].preferredContact, data.preferredContact);
 });

@@ -547,6 +547,7 @@ class PublicContentService {
             website: data.website,
             serviceInterestLabels: data.serviceInterestLabels,
             budget: publicBudget(data.budget),
+            budgetLabel: data.budget,
             message: data.message,
             projectTitle: data.projectTitle,
             projectType: data.projectType,
