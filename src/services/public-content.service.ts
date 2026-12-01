@@ -538,8 +538,17 @@ class PublicContentService {
     }
 
     async submitContact(data: PublicContactInput) {
+        return this.persistPublicInquiry(data, "contact");
+    }
+
+    async submitConsultation(data: PublicContactInput & { projectTitle: string; projectType: string; timeline: string; preferredContact: "email" | "phone" | "video-call" }) {
+        return this.persistPublicInquiry(data, "consultation");
+    }
+
+    private async persistPublicInquiry(data: PublicContactInput, inquiryType: "contact" | "consultation") {
         await connectDB();
         return LeadService.createPublicInquiry({
+            inquiryType,
             fullName: data.fullName,
             email: data.email,
             phone: data.phone,
@@ -554,10 +563,6 @@ class PublicContentService {
             timeline: data.timeline,
             preferredContact: data.preferredContact,
         });
-    }
-
-    async submitConsultation(data: PublicContactInput & { projectTitle: string; projectType: string; timeline: string; preferredContact: "email" | "phone" | "video-call" }) {
-        return this.submitContact(data);
     }
 
 }

@@ -19,6 +19,7 @@ import type { ILead } from "@/types/lead.types";
 
 class LeadService {
     async createPublicInquiry(data: {
+        inquiryType?: "contact" | "consultation";
         fullName: string;
         email: string;
         phone?: string;
@@ -34,6 +35,7 @@ class LeadService {
         message: string;
     }) {
         return LeadRepository.create({
+            inquiryType: data.inquiryType ?? "contact",
             fullName: data.fullName.trim(),
             email: data.email.trim().toLowerCase(),
             phone: data.phone?.trim() ?? "",

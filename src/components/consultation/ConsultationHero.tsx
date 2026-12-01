@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import {
     ArrowRight,
     CalendarCheck2,
-    FileUp,
+    MessageSquareText,
     Sparkles,
     ShieldCheck,
     Clock3,
@@ -17,8 +17,8 @@ const pipeline = [
     {
         step: "01",
         title: "Submit Request",
-        desc: "Share your goals, timeline and files.",
-        icon: FileUp,
+        desc: "Share your project goals, timeline and requirements.",
+        icon: MessageSquareText,
     },
     {
         step: "02",
@@ -70,7 +70,7 @@ export default function ConsultationHeroSection() {
                         </span>
 
                         <h1 className="mt-8 text-5xl font-black leading-tight text-white lg:text-7xl">
-                            Book A
+                            Request A
                             <span className="block bg-gradient-to-r from-cyan-300 via-blue-300 to-white bg-clip-text text-transparent">
                                 Strategy Session
                             </span>
@@ -203,8 +203,8 @@ export default function ConsultationHeroSection() {
                                 <p className="text-sm text-cyan-200">
                                     Trusted by startups, businesses and teams
                                 </p>
-                                <h3 className="mt-2 text-3xl font-black text-white">Free</h3>
-                                <p className="text-sm text-slate-300">Initial Strategy Call</p>
+                                <h3 className="mt-2 text-3xl font-black text-white">Request</h3>
+                                <p className="text-sm text-slate-300">The team will follow up</p>
                             </motion.div>
                         </div>
                     </motion.div>

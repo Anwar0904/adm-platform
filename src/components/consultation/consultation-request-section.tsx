@@ -178,6 +178,8 @@ export default function ConsultationRequestSection() {
     const onSubmit = async (
         values: ConsultationFormValues
     ) => {
+        const fallbackMessage = "We couldn't submit your consultation request. Your details are still here; please try again.";
+
         try {
             setSubmitError("");
 
@@ -199,10 +201,12 @@ export default function ConsultationRequestSection() {
             }
 
             if (!response.ok) {
-                throw new Error(
-                    result?.message ??
-                    "Request failed."
-                );
+                const serverMessage =
+                    result && typeof result === "object" && "message" in result && typeof result.message === "string"
+                        ? result.message
+                        : fallbackMessage;
+                setSubmitError(serverMessage);
+                return;
             }
 
             trackPageView(
@@ -219,12 +223,8 @@ export default function ConsultationRequestSection() {
             setSubmitted(true);
             setCurrentStep(1);
             reset();
-        } catch (error) {
-            setSubmitError(
-                error instanceof Error
-                    ? error.message
-                    : "Something went wrong while submitting your request."
-            );
+        } catch {
+            setSubmitError(fallbackMessage);
         }
     };
 
@@ -784,7 +784,7 @@ export default function ConsultationRequestSection() {
 
                                     {currentStep === 3 && (
                                         <motion.div
-                                            key="upload-step"
+                                            key="review-step"
                                             initial={{
                                                 opacity: 0,
                                                 x: 20,
@@ -1008,10 +1008,7 @@ export default function ConsultationRequestSection() {
 
                                 <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-5">
                                     <p className="text-sm leading-6 text-slate-300">
-                                        Your information and
-                                        documents are used only
-                                        to evaluate your
-                                        consultation request.
+                                        Your contact details and project information are used to review your consultation request.
                                     </p>
                                 </div>
                             </aside>

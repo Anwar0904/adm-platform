@@ -10,6 +10,7 @@ import { IBudget } from "./budget.types";
 import { INote } from "./note.types";
 
 export interface ILead {
+  inquiryType: "contact" | "consultation";
   fullName: string;
   email: string;
   phone?: string;

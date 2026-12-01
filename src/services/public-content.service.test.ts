@@ -1,10 +1,48 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Types } from "mongoose";
+import mongoose from "mongoose";
 
 import { TeamMember } from "@/models/team-member.model";
+import LeadService from "@/services/lead.service";
 import PublicContentService from "./public-content.service";
 import { teamMemberPublicFilter } from "./public-content.service";
+
+test("public consultation submissions are persisted as consultation requests", async (context) => {
+    const captured: Array<Record<string, unknown>> = [];
+    context.mock.method(mongoose, "connect", async (...args: Parameters<typeof mongoose.connect>) => {
+        void args;
+        return mongoose as never;
+    });
+    context.mock.method(LeadService, "createPublicInquiry", async (data: Parameters<typeof LeadService.createPublicInquiry>[0]) => {
+        captured.push(data as unknown as Record<string, unknown>);
+        return {} as never;
+    });
+
+    const inquiry = {
+        fullName: "Amina Example",
+        email: "amina@example.test",
+        serviceInterestLabels: ["Web Development"],
+        budget: "5000-10000",
+        message: "A complete consultation request with project context.",
+        projectTitle: "ADM portal",
+        projectType: "Web Application",
+        timeline: "1-3 months",
+        preferredContact: "email" as const,
+    };
+
+    await PublicContentService.submitConsultation(inquiry);
+
+    assert.equal(captured.length, 1);
+    assert.equal(captured[0].inquiryType, "consultation");
+    assert.equal(captured[0].projectTitle, inquiry.projectTitle);
+    assert.equal(captured[0].projectType, inquiry.projectType);
+    assert.equal(captured[0].timeline, inquiry.timeline);
+    assert.equal(captured[0].budgetLabel, inquiry.budget);
+    assert.equal(captured[0].preferredContact, inquiry.preferredContact);
+    assert.equal(captured[0].message, inquiry.message);
+    assert.equal("scheduledAt" in captured[0], false);
+});
 
 test("public team member filtering requires published, active, non-deleted records", () => {
     assert.deepEqual(teamMemberPublicFilter(), {

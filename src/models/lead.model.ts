@@ -23,6 +23,12 @@ import { NoteSchema } from "@/schemas/note.schema";
 const LeadSchema =
   new Schema<ILead, LeadModel>(
     {
+      inquiryType: {
+        type: String,
+        enum: ["contact", "consultation"],
+        default: "contact",
+      },
+
       fullName: {
         type: String,
         required: [true, "Full name is required"],
