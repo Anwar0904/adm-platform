@@ -108,3 +108,28 @@ test("offers an accessible inline expansion when the biography has more detail",
     assert.match(markup, /id="leadership-biography-member-1" aria-hidden="true"/);
     assert.match(markup, /Read full biography/);
 });
+
+test("shows director classification only for classified Board members", () => {
+    const executiveBoard = renderDirectory(
+        member({
+            governanceGroup: "board",
+            directorClassification: "executive",
+        })
+    );
+    const nonExecutiveBoard = renderDirectory(
+        member({
+            governanceGroup: "board",
+            directorClassification: "non_executive",
+        })
+    );
+    const classifiedCommitteeMember = renderDirectory(
+        member({
+            governanceGroup: "executive",
+            directorClassification: "executive",
+        })
+    );
+
+    assert.match(executiveBoard, /Executive Director/);
+    assert.match(nonExecutiveBoard, /Non-Executive Director/);
+    assert.doesNotMatch(classifiedCommitteeMember, /Executive Director/);
+});

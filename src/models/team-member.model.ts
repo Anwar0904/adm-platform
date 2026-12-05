@@ -10,6 +10,7 @@ import {
 
 import {
     ITeamMember,
+    TEAM_DIRECTOR_CLASSIFICATIONS,
     TEAM_GOVERNANCE_GROUPS,
     TeamMemberModel,
 } from "@/types/team-member.types";
@@ -86,6 +87,12 @@ const TeamMemberSchema = new Schema<
         governanceGroup: {
             type: String,
             enum: TEAM_GOVERNANCE_GROUPS,
+            default: null,
+        },
+
+        directorClassification: {
+            type: String,
+            enum: TEAM_DIRECTOR_CLASSIFICATIONS,
             default: null,
         },
 

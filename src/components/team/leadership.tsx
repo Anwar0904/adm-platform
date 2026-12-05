@@ -103,6 +103,14 @@ export default function LeadershipSection({
                                         <h3 className="mt-5 text-4xl font-black text-white sm:text-5xl">
                                             {member.name}
                                         </h3>
+                                        {member.governanceGroup === "board" &&
+                                            member.directorClassification && (
+                                                <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-cyan-200/80">
+                                                    {member.directorClassification === "executive"
+                                                        ? "Executive Director"
+                                                        : "Non-Executive Director"}
+                                                </p>
+                                            )}
 
                                         {biography && (
                                             <p className="mt-8 text-base leading-8 text-slate-300 sm:text-lg sm:leading-9">

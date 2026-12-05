@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { CreateTeamMemberSchema } from "./team-member.validator";
+import {
+    CreateTeamMemberSchema,
+    UpdateTeamMemberSchema,
+} from "./team-member.validator";
 
 test("CreateTeamMemberSchema accepts a public CV URL or no CV", () => {
     const base = {
@@ -80,5 +83,51 @@ test("governance group is optional but limited to approved groups", () => {
             ...base,
             governanceGroup: "founder",
         })
+    );
+});
+
+test("director classification is optional, nullable, and limited to approved values", () => {
+    const base = {
+        name: "Approved ADM Director",
+        designation: "Director",
+        governanceGroup: "board" as const,
+    };
+
+    assert.equal(
+        CreateTeamMemberSchema.parse(base).directorClassification,
+        undefined
+    );
+    assert.equal(
+        CreateTeamMemberSchema.parse({
+            ...base,
+            directorClassification: null,
+        }).directorClassification,
+        null
+    );
+    assert.equal(
+        CreateTeamMemberSchema.parse({
+            ...base,
+            directorClassification: "executive",
+        }).directorClassification,
+        "executive"
+    );
+    assert.equal(
+        CreateTeamMemberSchema.parse({
+            ...base,
+            directorClassification: "non_executive",
+        }).directorClassification,
+        "non_executive"
+    );
+    assert.throws(() =>
+        CreateTeamMemberSchema.parse({
+            ...base,
+            directorClassification: "chairman",
+        })
+    );
+    assert.equal(
+        UpdateTeamMemberSchema.parse({
+            directorClassification: "non_executive",
+        }).directorClassification,
+        "non_executive"
     );
 });

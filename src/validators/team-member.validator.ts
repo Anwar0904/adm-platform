@@ -8,7 +8,10 @@ import {
 import { SeoSchema } from "./seo.validator";
 import { SocialLinkSchema } from "./social-link.validator";
 import { SkillSchema } from "./skill.validator";
-import { TEAM_GOVERNANCE_GROUPS } from "@/types/team-member.types";
+import {
+    TEAM_DIRECTOR_CLASSIFICATIONS,
+    TEAM_GOVERNANCE_GROUPS,
+} from "@/types/team-member.types";
 
 export const TEAM_MEMBER_EMPLOYMENT_STATUS = {
     ACTIVE: "active",
@@ -35,6 +38,11 @@ export const CreateTeamMemberSchema =
 
         governanceGroup: z
             .enum(TEAM_GOVERNANCE_GROUPS)
+            .nullable()
+            .optional(),
+
+        directorClassification: z
+            .enum(TEAM_DIRECTOR_CLASSIFICATIONS)
             .nullable()
             .optional(),
 

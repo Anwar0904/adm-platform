@@ -18,6 +18,8 @@ type DirectoryMember = Pick<
     | "id"
     | "name"
     | "designation"
+    | "governanceGroup"
+    | "directorClassification"
     | "shortBio"
     | "biography"
     | "avatar"
@@ -237,6 +239,14 @@ function LeadershipMemberRow({ member }: { member: DirectoryMember }) {
                     <p className="mt-2 text-sm font-semibold leading-6 text-brand-200 sm:text-base">
                         {member.designation}
                     </p>
+                    {member.governanceGroup === "board" &&
+                        member.directorClassification && (
+                            <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-cyan-200/80">
+                                {member.directorClassification === "executive"
+                                    ? "Executive Director"
+                                    : "Non-Executive Director"}
+                            </p>
+                        )}
 
                     <Biography member={member} />
 

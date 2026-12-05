@@ -157,6 +157,88 @@ test("public team member mapping tolerates missing optional fields", async (cont
     assert.deepEqual(teamMember.skills, []);
     assert.deepEqual(teamMember.socialLinks, {});
     assert.equal(teamMember.biography, "");
+    assert.equal(teamMember.directorClassification, undefined);
+});
+
+test("getTeamMembers includes director classification in public board records", async (context) => {
+    const record = {
+        _id: new Types.ObjectId(),
+        name: "Board Director",
+        slug: "board-director",
+        designation: "Director",
+        governanceGroup: "board" as const,
+        directorClassification: "executive" as const,
+        shortBio: "",
+        biography: "",
+        avatar: null,
+        skills: [],
+        socialLinks: {},
+    };
+    const query = {
+        select() {
+            return this;
+        },
+        populate() {
+            return this;
+        },
+        sort() {
+            return this;
+        },
+        skip() {
+            return this;
+        },
+        limit() {
+            return this;
+        },
+        then(resolve: (value: typeof record[]) => unknown) {
+            return Promise.resolve([record]).then(resolve);
+        },
+    };
+
+    context.mock.method(TeamMember, "find", () => query as never);
+    context.mock.method(TeamMember, "countDocuments", async () => 1 as never);
+
+    const { teamMembers } = await PublicContentService.getTeamMembers({
+        page: 1,
+        limit: 10,
+        governanceGroup: "board",
+    });
+
+    assert.equal(teamMembers[0].directorClassification, "executive");
+});
+
+test("getTeamMemberBySlug includes director classification", async (context) => {
+    const record = {
+        _id: new Types.ObjectId(),
+        name: "Board Director",
+        slug: "board-director",
+        designation: "Director",
+        governanceGroup: "board" as const,
+        directorClassification: "non_executive" as const,
+        shortBio: "",
+        biography: "",
+        avatar: null,
+        skills: [],
+        socialLinks: {},
+    };
+    const query = {
+        select() {
+            return this;
+        },
+        populate() {
+            return this;
+        },
+        then(resolve: (value: typeof record) => unknown) {
+            return Promise.resolve(record).then(resolve);
+        },
+    };
+
+    context.mock.method(TeamMember, "findOne", () => query as never);
+
+    const teamMember =
+        await PublicContentService.getTeamMemberBySlug(record.slug);
+
+    assert.equal(teamMember.directorClassification, "non_executive");
 });
 
 test("public team member mapping excludes non-string social links", async (context) => {

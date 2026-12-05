@@ -23,7 +23,9 @@ import {
     X,
 } from "lucide-react";
 import {
+    TEAM_DIRECTOR_CLASSIFICATIONS,
     TEAM_GOVERNANCE_GROUPS,
+    type TeamDirectorClassification,
     type TeamGovernanceGroup,
 } from "@/types/team-member.types";
 
@@ -84,6 +86,7 @@ type TeamMember = {
 
     designation: string;
     governanceGroup?: TeamGovernanceGroup | null;
+    directorClassification?: TeamDirectorClassification | null;
 
     shortBio?: string;
     biography?: string;
@@ -136,6 +139,7 @@ type FormState = {
     name: string;
     designation: string;
     governanceGroup: TeamGovernanceGroup | "";
+    directorClassification: TeamDirectorClassification | "";
     shortBio: string;
     biography: string;
     cvUrl: string;
@@ -168,6 +172,7 @@ const EMPTY_FORM: FormState = {
     name: "",
     designation: "",
     governanceGroup: "",
+    directorClassification: "",
     shortBio: "",
     biography: "",
     cvUrl: "",
@@ -271,6 +276,11 @@ function buildPayload(form: FormState) {
 
         governanceGroup:
             form.governanceGroup || null,
+
+        directorClassification:
+            form.governanceGroup === "board"
+                ? form.directorClassification || null
+                : null,
 
         shortBio:
             form.shortBio.trim(),
@@ -682,6 +692,11 @@ export default function TeamManagement() {
 
             governanceGroup:
                 member.governanceGroup ?? "",
+
+            directorClassification:
+                member.governanceGroup === "board"
+                    ? member.directorClassification ?? ""
+                    : "",
 
             shortBio:
                 member.shortBio ?? "",
@@ -1756,6 +1771,9 @@ function TeamFormModal({
                                             ) ?? "";
 
                                         updateForm("governanceGroup", group);
+                                        if (group !== "board") {
+                                            updateForm("directorClassification", "");
+                                        }
                                     }}
                                     className="input"
                                 >
@@ -1774,6 +1792,39 @@ function TeamFormModal({
                                     Assign only after the person’s official role and committee membership are approved.
                                 </p>
                             </Field>
+
+                            {form.governanceGroup === "board" && (
+                                <Field label="Director Classification">
+                                    <select
+                                        value={form.directorClassification}
+                                        onChange={(event) => {
+                                            const classification =
+                                                TEAM_DIRECTOR_CLASSIFICATIONS.find(
+                                                    (value) => value === event.target.value
+                                                ) ?? "";
+
+                                            updateForm(
+                                                "directorClassification",
+                                                classification
+                                            );
+                                        }}
+                                        className="input"
+                                    >
+                                        <option value="">
+                                            Select classification
+                                        </option>
+                                        <option value="executive">
+                                            Executive
+                                        </option>
+                                        <option value="non_executive">
+                                            Non-Executive
+                                        </option>
+                                    </select>
+                                    <p className="mt-1 text-xs text-text-soft">
+                                        Leaving the Board group clears this classification.
+                                    </p>
+                                </Field>
+                            )}
 
                             <Field label="Email">
                                 <input

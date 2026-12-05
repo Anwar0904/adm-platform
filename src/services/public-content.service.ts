@@ -155,7 +155,7 @@ function publicTeamMemberQuery(
     filter: Record<string, unknown>
 ) {
     return TeamMember.find(filter)
-        .select("name slug designation governanceGroup shortBio biography experience avatar skills socialLinks cvUrl")
+        .select("name slug designation governanceGroup directorClassification shortBio biography experience avatar skills socialLinks cvUrl")
         .populate<{
             avatar: Pick<IMedia, "url" | "alt"> | null;
         }>({
@@ -198,6 +198,7 @@ function mapPublicTeamMembers(
         slug: member.slug,
         designation: member.designation,
         governanceGroup: member.governanceGroup ?? undefined,
+        directorClassification: member.directorClassification ?? undefined,
         shortBio: member.shortBio ?? "",
         biography: member.biography ?? "",
         experience: member.experience ?? 0,
@@ -352,7 +353,7 @@ class PublicContentService {
             isDeleted: false,
             employmentStatus: "active",
         })
-            .select("name slug designation governanceGroup shortBio biography experience avatar skills socialLinks cvUrl")
+            .select("name slug designation governanceGroup directorClassification shortBio biography experience avatar skills socialLinks cvUrl")
             .populate<{
                 avatar: Pick<IMedia, "url" | "alt"> | null;
             }>({
@@ -369,6 +370,7 @@ class PublicContentService {
             slug: teamMember.slug,
             designation: teamMember.designation,
             governanceGroup: teamMember.governanceGroup ?? undefined,
+            directorClassification: teamMember.directorClassification ?? undefined,
             shortBio: teamMember.shortBio ?? "",
             biography: teamMember.biography ?? "",
             experience: teamMember.experience ?? 0,
