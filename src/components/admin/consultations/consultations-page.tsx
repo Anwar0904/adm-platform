@@ -7,6 +7,8 @@ import {
     useState,
 } from "react";
 
+import { leadInquiryLabel } from "@/lib/leads/lead-inquiry-label";
+
 type LeadStatus =
     | "new"
     | "contacted"
@@ -58,6 +60,7 @@ interface LeadNote {
 
 interface Lead {
     _id: string;
+    inquiryType?: "contact" | "consultation";
     fullName: string;
     email: string;
     phone?: string;
@@ -67,6 +70,7 @@ interface Lead {
     projectType?: string;
     timeline?: string;
     preferredContact?: string;
+    serviceInterestLabels?: string[];
     message?: string;
     budget?: {
         min?: number;
@@ -75,6 +79,7 @@ interface Lead {
         amount?: number;
         type?: string;
     } | null;
+    budgetLabel?: string;
     interestedServices?: Service[];
     assignedTo?: User | null;
     source?: LeadSource;
@@ -1745,6 +1750,10 @@ function LeadManagement({
                                                 }
                                             </p>
 
+                                            <span className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${lead.inquiryType === "consultation" ? "border-blue-200 bg-blue-50 text-blue-700" : "border-slate-200 bg-slate-50 text-slate-600"}`}>
+                                                {leadInquiryLabel(lead.inquiryType)}
+                                            </span>
+
                                             {lead.company && (
                                                 <p className="mt-1 text-xs text-slate-500">
                                                     {
@@ -2366,6 +2375,13 @@ function LeadDrawer({
                         }
                     />
 
+                    {lead.serviceInterestLabels && lead.serviceInterestLabels.length > 0 && (
+                        <Detail
+                            label="Services of Interest"
+                            value={lead.serviceInterestLabels.join(", ")}
+                        />
+                    )}
+
                     <Detail
                         label="Source"
                         value={
@@ -2380,14 +2396,12 @@ function LeadDrawer({
                     />
                 </DetailSection>
 
-                {lead.budget && (
+                {(lead.budget || lead.budgetLabel) && (
                     <DetailSection title="Budget">
                         <Detail
-                            label="Amount"
+                            label="Estimate"
                             value={
-                                formatBudget(
-                                    lead.budget
-                                )
+                                lead.budgetLabel || (lead.budget ? formatBudget(lead.budget) : "—")
                             }
                         />
                     </DetailSection>

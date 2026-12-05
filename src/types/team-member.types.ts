@@ -16,6 +16,14 @@ export const TEAM_GOVERNANCE_GROUPS = [
 export type TeamGovernanceGroup =
     (typeof TEAM_GOVERNANCE_GROUPS)[number];
 
+export const TEAM_DIRECTOR_CLASSIFICATIONS = [
+    "executive",
+    "non_executive",
+] as const;
+
+export type TeamDirectorClassification =
+    (typeof TEAM_DIRECTOR_CLASSIFICATIONS)[number];
+
 export type TeamMemberEmploymentStatus =
     "active" | "inactive";
 
@@ -41,6 +49,8 @@ export interface ITeamMember {
     designation: string;
 
     governanceGroup?: TeamGovernanceGroup | null;
+
+    directorClassification?: TeamDirectorClassification | null;
 
     shortBio?: string;
 
@@ -90,6 +100,7 @@ export interface IPublicTeamMember {
     slug: string;
     designation: string;
     governanceGroup?: TeamGovernanceGroup;
+    directorClassification?: TeamDirectorClassification | null;
     shortBio: string;
     biography: string;
     experience: number;

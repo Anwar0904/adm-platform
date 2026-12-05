@@ -15,7 +15,7 @@ const steps = [
         id: "01",
         title: "Submit Request",
         description:
-            "Complete the consultation request form with your project goals, business requirements and supporting files.",
+            "Complete the consultation request form with your project goals and business requirements.",
         icon: Send,
     },
     {
@@ -29,7 +29,7 @@ const steps = [
         id: "03",
         title: "Strategy Session",
         description:
-            "We schedule a consultation to discuss architecture, features, timeline and budget recommendations.",
+            "If a session is a fit, the team follows up to arrange a time to discuss your project.",
         icon: Video,
     },
     {

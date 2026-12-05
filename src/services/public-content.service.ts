@@ -1,9 +1,9 @@
 import { Types } from "mongoose";
 
 import { ApiError } from "@/lib/api/api-error";
-import { CONTENT_STATUS, LEAD_SOURCE } from "@/enums";
+import { connectDB } from "@/lib/db";
+import { CONTENT_STATUS, Currency } from "@/enums";
 import { Blog } from "@/models/blog.model";
-import { Consultation } from "@/models/consultation.model";
 import { FAQ } from "@/models/faq.model";
 import { Industry } from "@/models/industry.model";
 import { Page } from "@/models/page.model";
@@ -41,9 +41,31 @@ type PublicContactInput = {
     phone?: string;
     company?: string;
     website?: string;
-    interestedServices: string[];
+    serviceInterestLabels: string[];
+    budget?: string;
     message: string;
+    projectTitle?: string;
+    projectType?: string;
+    timeline?: string;
+    preferredContact?: "email" | "phone" | "video-call";
 };
+
+function publicBudget(value?: string) {
+    if (!value || value === "custom" || value === "Not decided yet") return null;
+    const amounts: Record<string, { min?: number; max?: number }> = {
+        "<5000": { max: 4_999 },
+        "5000-10000": { min: 5_000, max: 10_000 },
+        "10000-25000": { min: 10_000, max: 25_000 },
+        "25000+": { min: 25_000 },
+        "Under $5,000": { max: 4_999 },
+        "$5,000 – $10,000": { min: 5_000, max: 10_000 },
+        "$10,000 – $25,000": { min: 10_000, max: 25_000 },
+        "$25,000 – $50,000": { min: 25_000, max: 50_000 },
+        "$50,000+": { min: 50_000 },
+    };
+    const range = amounts[value];
+    return range ? { ...range, currency: Currency.USD } : null;
+}
 
 type PublicPortfolioSource = {
     _id: { toString(): string };
@@ -133,7 +155,7 @@ function publicTeamMemberQuery(
     filter: Record<string, unknown>
 ) {
     return TeamMember.find(filter)
-        .select("name slug designation governanceGroup shortBio biography experience avatar skills socialLinks cvUrl")
+        .select("name slug designation governanceGroup directorClassification shortBio biography experience avatar skills socialLinks cvUrl")
         .populate<{
             avatar: Pick<IMedia, "url" | "alt"> | null;
         }>({
@@ -176,6 +198,7 @@ function mapPublicTeamMembers(
         slug: member.slug,
         designation: member.designation,
         governanceGroup: member.governanceGroup ?? undefined,
+        directorClassification: member.directorClassification ?? undefined,
         shortBio: member.shortBio ?? "",
         biography: member.biography ?? "",
         experience: member.experience ?? 0,
@@ -330,7 +353,7 @@ class PublicContentService {
             isDeleted: false,
             employmentStatus: "active",
         })
-            .select("name slug designation governanceGroup shortBio biography experience avatar skills socialLinks cvUrl")
+            .select("name slug designation governanceGroup directorClassification shortBio biography experience avatar skills socialLinks cvUrl")
             .populate<{
                 avatar: Pick<IMedia, "url" | "alt"> | null;
             }>({
@@ -347,6 +370,7 @@ class PublicContentService {
             slug: teamMember.slug,
             designation: teamMember.designation,
             governanceGroup: teamMember.governanceGroup ?? undefined,
+            directorClassification: teamMember.directorClassification ?? undefined,
             shortBio: teamMember.shortBio ?? "",
             biography: teamMember.biography ?? "",
             experience: teamMember.experience ?? 0,
@@ -516,34 +540,30 @@ class PublicContentService {
     }
 
     async submitContact(data: PublicContactInput) {
-        return LeadService.createLead({
-            ...data,
-            attachments: [],
-            source: LEAD_SOURCE.WEBSITE,
-            notes: [],
-        });
+        return this.persistPublicInquiry(data, "contact");
     }
 
-    async submitConsultation(data: {
-        fullName: string; email: string; phone?: string; company?: string; website?: string;
-        interestedServices: string[]; message: string; scheduledAt: Date; duration: number;
-        meetingType: "google-meet" | "zoom" | "microsoft-teams" | "phone" | "in-person"; agenda?: string;
-    }) {
-        const settings = await this.getSettings();
-        if (!settings.features.consultationEnabled) {
-            throw new ApiError(403, "Consultation booking is currently unavailable.");
-        }
+    async submitConsultation(data: PublicContactInput & { projectTitle: string; projectType: string; timeline: string; preferredContact: "email" | "phone" | "video-call" }) {
+        return this.persistPublicInquiry(data, "consultation");
+    }
 
-        const lead = await this.submitContact(data);
-        return Consultation.create({
-            lead: lead._id,
-            scheduledAt: data.scheduledAt,
-            duration: data.duration,
-            meetingType: data.meetingType,
-            agenda: data.agenda ?? "",
-            status: "scheduled",
-            isDeleted: false,
-            deletedAt: null,
+    private async persistPublicInquiry(data: PublicContactInput, inquiryType: "contact" | "consultation") {
+        await connectDB();
+        return LeadService.createPublicInquiry({
+            inquiryType,
+            fullName: data.fullName,
+            email: data.email,
+            phone: data.phone,
+            company: data.company,
+            website: data.website,
+            serviceInterestLabels: data.serviceInterestLabels,
+            budget: publicBudget(data.budget),
+            budgetLabel: data.budget,
+            message: data.message,
+            projectTitle: data.projectTitle,
+            projectType: data.projectType,
+            timeline: data.timeline,
+            preferredContact: data.preferredContact,
         });
     }
 

@@ -7,13 +7,9 @@ export interface CreateLeadPayload {
     company?: string;
     website?: string;
 
-    interestedServices: string[];
+    serviceInterestLabels: string[];
 
-    budget?: {
-        min?: number;
-        max?: number;
-        currency: string;
-    } | null;
+    budget?: string;
 
     message: string;
 }
@@ -22,7 +18,7 @@ export async function createLead(
     payload: CreateLeadPayload
 ) {
     const { data } = await axios.post(
-        "/api/leads",
+        "/api/public/contact",
         payload
     );
 

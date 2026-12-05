@@ -20,7 +20,7 @@ export const ContactFormSchema = z.object({
         .or(z.literal(""))
         .optional(),
 
-    interestedServices: z
+    serviceInterestLabels: z
         .array(z.string())
         .min(1, "Select at least one service"),
 

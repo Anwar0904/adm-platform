@@ -13,7 +13,12 @@ import type { IPublicTeamMember } from "@/types/team-member.types";
 
 type GalleryMember = Pick<
     IPublicTeamMember,
-    "id" | "name" | "designation" | "avatar"
+    | "id"
+    | "name"
+    | "designation"
+    | "governanceGroup"
+    | "directorClassification"
+    | "avatar"
 >;
 
 const mod = (value: number, length: number) =>
@@ -249,6 +254,14 @@ export default function TeamGallery({
                                         <p className="mt-2 text-sm text-slate-300">
                                             {member.designation}
                                         </p>
+                                        {member.governanceGroup === "board" &&
+                                            member.directorClassification && (
+                                                <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-cyan-200/80">
+                                                    {member.directorClassification === "executive"
+                                                        ? "Executive Director"
+                                                        : "Non-Executive Director"}
+                                                </p>
+                                            )}
 
                                     </div>
 

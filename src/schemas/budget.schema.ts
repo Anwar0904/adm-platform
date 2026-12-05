@@ -7,9 +7,11 @@ export const BudgetSchema = new Schema<IBudget>(
   {
     amount: {
       type: Number,
-      required: true,
       min: 0,
     },
+
+    min: { type: Number, min: 0 },
+    max: { type: Number, min: 0 },
 
     currency: {
       type: String,

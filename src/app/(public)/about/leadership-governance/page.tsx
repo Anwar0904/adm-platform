@@ -66,10 +66,19 @@ export default async function LeadershipGovernancePage() {
             ) : (
                 <TeamGallery
                     members={(assignedMembers ?? []).map(
-                        ({ id, name, designation, avatar }) => ({
+                        ({
                             id,
                             name,
                             designation,
+                            governanceGroup,
+                            directorClassification,
+                            avatar,
+                        }) => ({
+                            id,
+                            name,
+                            designation,
+                            governanceGroup,
+                            directorClassification,
                             avatar,
                         })
                     )}

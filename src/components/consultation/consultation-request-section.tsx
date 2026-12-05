@@ -1,8 +1,6 @@
 "use client";
 
 import {
-    ChangeEvent,
-    DragEvent,
     useEffect,
     useState,
 } from "react";
@@ -27,12 +25,10 @@ import {
     Check,
     CheckCircle2,
     FileText,
-    FileUp,
     LoaderCircle,
     Mail,
     MessageSquareText,
     Phone,
-    Trash2,
     UserRound,
     Video,
 } from "lucide-react";
@@ -45,23 +41,6 @@ import {
     ConsultationFormSchema,
     ConsultationFormValues,
 } from "@/validators/consultation-form.validator";
-
-const MAX_FILES = 5;
-
-const MAX_FILE_SIZE =
-    10 * 1024 * 1024;
-
-const acceptedFileTypes = [
-    "application/pdf",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/vnd.ms-excel",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "image/png",
-    "image/jpeg",
-    "image/webp",
-    "text/plain",
-];
 
 const projectTypes = [
     "Website Development",
@@ -104,28 +83,9 @@ const steps = [
     },
     {
         number: 3,
-        title: "Files & review",
+        title: "Review & submit",
     },
 ];
-
-function formatFileSize(
-    bytes: number
-) {
-    if (bytes < 1024) {
-        return `${bytes} B`;
-    }
-
-    if (bytes < 1024 * 1024) {
-        return `${(
-            bytes / 1024
-        ).toFixed(1)} KB`;
-    }
-
-    return `${(
-        bytes /
-        (1024 * 1024)
-    ).toFixed(1)} MB`;
-}
 
 export default function ConsultationRequestSection() {
     useEffect(() => {
@@ -134,13 +94,6 @@ export default function ConsultationRequestSection() {
 
     const [currentStep, setCurrentStep] =
         useState(1);
-
-    const [files, setFiles] = useState<
-        File[]
-    >([]);
-
-    const [fileError, setFileError] =
-        useState("");
 
     const [submitError, setSubmitError] =
         useState("");
@@ -179,119 +132,6 @@ export default function ConsultationRequestSection() {
     });
 
     const formValues = watch();
-
-    const validateAndAddFiles = (
-        incomingFiles: File[]
-    ) => {
-        setFileError("");
-
-        const availableSlots =
-            MAX_FILES - files.length;
-
-        if (availableSlots <= 0) {
-            setFileError(
-                `You can upload a maximum of ${MAX_FILES} files.`
-            );
-
-            return;
-        }
-
-        const acceptedFiles =
-            incomingFiles.slice(
-                0,
-                availableSlots
-            );
-
-        for (const file of acceptedFiles) {
-            if (
-                file.size >
-                MAX_FILE_SIZE
-            ) {
-                setFileError(
-                    `${file.name} exceeds the 10 MB limit.`
-                );
-
-                return;
-            }
-
-            if (
-                !acceptedFileTypes.includes(
-                    file.type
-                )
-            ) {
-                setFileError(
-                    `${file.name} is not a supported file type.`
-                );
-
-                return;
-            }
-
-            const alreadyExists =
-                files.some(
-                    (existingFile) =>
-                        existingFile.name ===
-                        file.name &&
-                        existingFile.size ===
-                        file.size
-                );
-
-            if (alreadyExists) {
-                setFileError(
-                    `${file.name} has already been selected.`
-                );
-
-                return;
-            }
-        }
-
-        setFiles((currentFiles) => [
-            ...currentFiles,
-            ...acceptedFiles,
-        ]);
-    };
-
-    const handleFileChange = (
-        event: ChangeEvent<HTMLInputElement>
-    ) => {
-        const selectedFiles =
-            Array.from(
-                event.target.files ?? []
-            );
-
-        validateAndAddFiles(
-            selectedFiles
-        );
-
-        event.target.value = "";
-    };
-
-    const handleDrop = (
-        event: DragEvent<HTMLDivElement>
-    ) => {
-        event.preventDefault();
-
-        const droppedFiles =
-            Array.from(
-                event.dataTransfer.files
-            );
-
-        validateAndAddFiles(
-            droppedFiles
-        );
-    };
-
-    const removeFile = (
-        fileIndex: number
-    ) => {
-        setFiles((currentFiles) =>
-            currentFiles.filter(
-                (_, index) =>
-                    index !== fileIndex
-            )
-        );
-
-        setFileError("");
-    };
 
     const nextStep = async () => {
         const fieldsToValidate: Array<
@@ -338,33 +178,15 @@ export default function ConsultationRequestSection() {
     const onSubmit = async (
         values: ConsultationFormValues
     ) => {
+        const fallbackMessage = "We couldn't submit your consultation request. Your details are still here; please try again.";
+
         try {
             setSubmitError("");
 
-            const formData =
-                new FormData();
-
-            Object.entries(
-                values
-            ).forEach(
-                ([key, value]) => {
-                    formData.append(
-                        key,
-                        value ?? ""
-                    );
-                }
-            );
-
-            files.forEach((file) => {
-                formData.append(
-                    "attachments",
-                    file
-                );
-            });
-
-            const response = await fetch("/api/leads", {
+            const response = await fetch("/api/public/consultation", {
                 method: "POST",
-                body: formData,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(values),
             });
 
             const contentType =
@@ -379,10 +201,12 @@ export default function ConsultationRequestSection() {
             }
 
             if (!response.ok) {
-                throw new Error(
-                    result?.message ??
-                    "Request failed."
-                );
+                const serverMessage =
+                    result && typeof result === "object" && "message" in result && typeof result.message === "string"
+                        ? result.message
+                        : fallbackMessage;
+                setSubmitError(serverMessage);
+                return;
             }
 
             trackPageView(
@@ -392,20 +216,15 @@ export default function ConsultationRequestSection() {
                     budget: values.budget,
                     timeline: values.timeline,
                     preferredContact: values.preferredContact,
-                    hasFiles: files.length > 0,
+                    hasFiles: false,
                 })
             );
 
             setSubmitted(true);
             setCurrentStep(1);
-            setFiles([]);
             reset();
-        } catch (error) {
-            setSubmitError(
-                error instanceof Error
-                    ? error.message
-                    : "Something went wrong while submitting your request."
-            );
+        } catch {
+            setSubmitError(fallbackMessage);
         }
     };
 
@@ -484,10 +303,7 @@ export default function ConsultationRequestSection() {
                     </h2>
 
                     <p className="mt-6 text-lg leading-8 text-slate-600">
-                        Complete the steps below and
-                        provide everything our team
-                        needs to prepare for your
-                        consultation.
+                        Share your project details so the team can review your request and follow up.
                     </p>
                 </div>
 
@@ -587,6 +403,7 @@ export default function ConsultationRequestSection() {
 
                                             <div className="grid gap-6 sm:grid-cols-2">
                                                 <FormField
+                                                    id="consult-full-name"
                                                     label="Full name"
                                                     error={
                                                         errors
@@ -600,6 +417,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <input
+                                                        id="consult-full-name"
                                                         {...register(
                                                             "fullName"
                                                         )}
@@ -609,6 +427,7 @@ export default function ConsultationRequestSection() {
                                                 </FormField>
 
                                                 <FormField
+                                                    id="consult-email"
                                                     label="Email address"
                                                     error={
                                                         errors.email
@@ -621,6 +440,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <input
+                                                        id="consult-email"
                                                         type="email"
                                                         {...register(
                                                             "email"
@@ -631,6 +451,7 @@ export default function ConsultationRequestSection() {
                                                 </FormField>
 
                                                 <FormField
+                                                    id="consult-phone"
                                                     label="Phone number"
                                                     error={
                                                         errors.phone
@@ -643,6 +464,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <input
+                                                        id="consult-phone"
                                                         type="tel"
                                                         {...register(
                                                             "phone"
@@ -653,6 +475,7 @@ export default function ConsultationRequestSection() {
                                                 </FormField>
 
                                                 <FormField
+                                                    id="consult-company"
                                                     label="Company"
                                                     error={
                                                         errors.company
@@ -665,6 +488,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <input
+                                                        id="consult-company"
                                                         {...register(
                                                             "company"
                                                         )}
@@ -674,11 +498,11 @@ export default function ConsultationRequestSection() {
                                                 </FormField>
                                             </div>
 
-                                            <div className="mt-8">
-                                                <label className="font-bold text-slate-900">
+                                            <fieldset className="mt-8">
+                                                <legend className="font-bold text-slate-900">
                                                     Preferred contact
                                                     method
-                                                </label>
+                                                </legend>
 
                                                 <Controller
                                                     name="preferredContact"
@@ -686,7 +510,7 @@ export default function ConsultationRequestSection() {
                                                     render={({
                                                         field,
                                                     }) => (
-                                                        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                                                        <div className="mt-4 grid gap-4 sm:grid-cols-3" role="group" aria-label="Preferred contact method">
                                                             {[
                                                                 {
                                                                     value:
@@ -724,6 +548,7 @@ export default function ConsultationRequestSection() {
                                                                                 option.value
                                                                             }
                                                                             type="button"
+                                                                            aria-pressed={selected}
                                                                             onClick={() =>
                                                                                 field.onChange(
                                                                                     option.value
@@ -750,7 +575,7 @@ export default function ConsultationRequestSection() {
                                                         </div>
                                                     )}
                                                 />
-                                            </div>
+                                            </fieldset>
                                         </motion.div>
                                     )}
 
@@ -785,6 +610,7 @@ export default function ConsultationRequestSection() {
 
                                             <div className="grid gap-6 sm:grid-cols-2">
                                                 <FormField
+                                                    id="consult-project-type"
                                                     label="Project type"
                                                     error={
                                                         errors
@@ -793,6 +619,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <select
+                                                        id="consult-project-type"
                                                         {...register(
                                                             "projectType"
                                                         )}
@@ -821,6 +648,7 @@ export default function ConsultationRequestSection() {
                                                 </FormField>
 
                                                 <FormField
+                                                    id="consult-budget"
                                                     label="Estimated budget"
                                                     error={
                                                         errors.budget
@@ -828,6 +656,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <select
+                                                        id="consult-budget"
                                                         {...register(
                                                             "budget"
                                                         )}
@@ -855,6 +684,7 @@ export default function ConsultationRequestSection() {
                                                 </FormField>
 
                                                 <FormField
+                                                    id="consult-timeline"
                                                     label="Expected timeline"
                                                     error={
                                                         errors
@@ -868,6 +698,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <select
+                                                        id="consult-timeline"
                                                         {...register(
                                                             "timeline"
                                                         )}
@@ -899,6 +730,7 @@ export default function ConsultationRequestSection() {
                                                 </FormField>
 
                                                 <FormField
+                                                    id="consult-project-title"
                                                     label="Project title"
                                                     error={
                                                         errors
@@ -912,6 +744,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <input
+                                                        id="consult-project-title"
                                                         {...register(
                                                             "projectTitle"
                                                         )}
@@ -923,6 +756,7 @@ export default function ConsultationRequestSection() {
 
                                             <div className="mt-6">
                                                 <FormField
+                                                    id="consult-message"
                                                     label="Project description"
                                                     error={
                                                         errors.message
@@ -935,6 +769,7 @@ export default function ConsultationRequestSection() {
                                                     }
                                                 >
                                                     <textarea
+                                                        id="consult-message"
                                                         {...register(
                                                             "message"
                                                         )}
@@ -949,7 +784,7 @@ export default function ConsultationRequestSection() {
 
                                     {currentStep === 3 && (
                                         <motion.div
-                                            key="upload-step"
+                                            key="review-step"
                                             initial={{
                                                 opacity: 0,
                                                 x: 20,
@@ -965,123 +800,17 @@ export default function ConsultationRequestSection() {
                                         >
                                             <div className="mb-8">
                                                 <h3 className="text-3xl font-black text-slate-900">
-                                                    Files & Review
+                                                    Review Your Request
                                                 </h3>
 
                                                 <p className="mt-3 text-slate-600">
-                                                    Upload supporting
-                                                    documents, designs
-                                                    or requirement
-                                                    files.
+                                                    Check your project details before sending a consultation request.
                                                 </p>
                                             </div>
 
-                                            <div
-                                                onDragOver={(
-                                                    event
-                                                ) =>
-                                                    event.preventDefault()
-                                                }
-                                                onDrop={
-                                                    handleDrop
-                                                }
-                                                className="rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center transition hover:border-blue-400 hover:bg-blue-50/50"
-                                            >
-                                                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
-                                                    <FileUp
-                                                        size={30}
-                                                    />
-                                                </div>
-
-                                                <h4 className="mt-5 text-lg font-bold text-slate-900">
-                                                    Drop your files
-                                                    here
-                                                </h4>
-
-                                                <p className="mt-2 text-sm leading-6 text-slate-500">
-                                                    PDF, DOC, DOCX,
-                                                    XLS, XLSX, PNG,
-                                                    JPG, WEBP or TXT.
-                                                    Maximum 10 MB per
-                                                    file.
-                                                </p>
-
-                                                <label className="mt-6 inline-flex cursor-pointer rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700">
-                                                    Browse Files
-
-                                                    <input
-                                                        type="file"
-                                                        multiple
-                                                        accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt"
-                                                        onChange={
-                                                            handleFileChange
-                                                        }
-                                                        className="hidden"
-                                                    />
-                                                </label>
+                                            <div className="rounded-3xl border border-blue-200 bg-blue-50 p-6 text-sm leading-6 text-blue-900">
+                                                Documents cannot be uploaded through this form yet. You can share relevant files with the team after they follow up about your request.
                                             </div>
-
-                                            {fileError && (
-                                                <p className="mt-3 text-sm font-medium text-red-600">
-                                                    {fileError}
-                                                </p>
-                                            )}
-
-                                            {files.length > 0 && (
-                                                <div className="mt-6 space-y-3">
-                                                    {files.map(
-                                                        (
-                                                            file,
-                                                            index
-                                                        ) => (
-                                                            <div
-                                                                key={`${file.name}-${file.size}`}
-                                                                className="flex items-center gap-4 rounded-2xl border border-slate-200 p-4"
-                                                            >
-                                                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                                                                    <FileText
-                                                                        size={
-                                                                            20
-                                                                        }
-                                                                    />
-                                                                </div>
-
-                                                                <div className="min-w-0 flex-1">
-                                                                    <p className="truncate font-semibold text-slate-900">
-                                                                        {
-                                                                            file.name
-                                                                        }
-                                                                    </p>
-
-                                                                    <p className="mt-1 text-sm text-slate-500">
-                                                                        {formatFileSize(
-                                                                            file.size
-                                                                        )}
-                                                                    </p>
-                                                                </div>
-
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        removeFile(
-                                                                            index
-                                                                        )
-                                                                    }
-                                                                    aria-label={`Remove ${file.name}`}
-                                                                    className="rounded-xl p-3 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
-                                                                >
-                                                                    <Trash2
-                                                                        size={
-                                                                            18
-                                                                        }
-                                                                    />
-                                                                </button>
-                                                            </div>
-                                                        )
-                                                    )}
-                                                </div>
-                                            )}
-
                                             <div className="mt-8 rounded-3xl border border-slate-200 bg-slate-50 p-6">
                                                 <h4 className="font-bold text-slate-900">
                                                     Request Summary
@@ -1133,7 +862,7 @@ export default function ConsultationRequestSection() {
                                             </div>
 
                                             {submitError && (
-                                                <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                                                <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700" role="alert" aria-live="assertive">
                                                     {submitError}
                                                 </div>
                                             )}
@@ -1222,10 +951,7 @@ export default function ConsultationRequestSection() {
                                 </h3>
 
                                 <p className="mt-4 leading-7 text-slate-400">
-                                    Your request enters our
-                                    consultation pipeline
-                                    immediately after
-                                    submission.
+                                    The team can review your request and follow up using the contact details you provide.
                                 </p>
 
                                 <div className="mt-9 space-y-7">
@@ -1235,7 +961,7 @@ export default function ConsultationRequestSection() {
                                             title:
                                                 "Request review",
                                             text:
-                                                "Our team checks your requirements and uploaded files.",
+                                                "Our team reviews the project details you shared.",
                                         },
                                         {
                                             number: "02",
@@ -1282,10 +1008,7 @@ export default function ConsultationRequestSection() {
 
                                 <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-5">
                                     <p className="text-sm leading-6 text-slate-300">
-                                        Your information and
-                                        documents are used only
-                                        to evaluate your
-                                        consultation request.
+                                        Your contact details and project information are used to review your consultation request.
                                     </p>
                                 </div>
                             </aside>
@@ -1321,6 +1044,7 @@ export default function ConsultationRequestSection() {
 }
 
 interface FormFieldProps {
+    id: string;
     label: string;
     error?: string;
     icon?: React.ReactNode;
@@ -1328,6 +1052,7 @@ interface FormFieldProps {
 }
 
 function FormField({
+    id,
     label,
     error,
     icon,
@@ -1335,7 +1060,7 @@ function FormField({
 }: FormFieldProps) {
     return (
         <div>
-            <label className="flex items-center gap-2 font-bold text-slate-900">
+            <label htmlFor={id} className="flex items-center gap-2 font-bold text-slate-900">
                 {icon && (
                     <span className="text-blue-600">
                         {icon}
@@ -1350,7 +1075,7 @@ function FormField({
             </div>
 
             {error && (
-                <p className="mt-2 text-sm font-medium text-red-600">
+                <p id={`${id}-error`} className="mt-2 text-sm font-medium text-red-600" role="alert">
                     {error}
                 </p>
             )}

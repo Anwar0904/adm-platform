@@ -13,12 +13,12 @@ const faqs = [
     {
         question: "How long does a consultation usually take?",
         answer:
-            "Most consultations take between 30 and 60 minutes depending on the project scope and complexity.",
+            "When a consultation is arranged, it usually takes between 30 and 60 minutes depending on the project scope and complexity.",
     },
     {
-        question: "What should I prepare before the meeting?",
+        question: "What information should I include in my request?",
         answer:
-            "It's helpful to have your business goals, project idea, preferred features, examples you like, and any existing documents or designs ready to share.",
+            "Share your business goals, project idea, preferred features, and examples that help explain your needs. This form does not accept file uploads; the team can advise you on sharing documents if they are needed.",
     },
     {
         question: "Do you sign NDAs?",
