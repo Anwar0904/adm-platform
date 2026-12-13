@@ -59,22 +59,23 @@ npm install
 
 ### 2. Configure environment variables
 
-Create a local environment file and provide your MongoDB connection string:
+Local development uses `MONGODB_URI` for the database connection. The
+development database name defaults to `adm-website`; set `MONGODB_DB` when you
+want to use a different name. For example:
 
-```bash
-MONGODB_URL=your_mongodb_connection_string
-NODE_ENV=development
+```dotenv
+MONGODB_URI=mongodb://127.0.0.1:27017/adm-website
+MONGODB_DB=adm-website
 ```
 
-For production deployments on Vercel, create a Vercel Blob store and add its
-read/write token to the project environment variables:
+Production must set `MONGODB_URI`, `MONGODB_DB`, `JWT_ACCESS_SECRET`, and
+`JWT_REFRESH_SECRET`. Use strong, unique JWT secrets and a remotely hosted
+MongoDB URI. `NEXT_PUBLIC_SITE_URL` can be set to the canonical public origin;
+the source default is `https://arazidigitalmedia.com`.
 
-```bash
-BLOB_READ_WRITE_TOKEN=your_vercel_blob_read_write_token
-```
-
-Production media files are stored in Vercel Blob. Local development continues
-to use `public/uploads/media`.
+For production media uploads, create a Vercel Blob store and configure its
+`BLOB_READ_WRITE_TOKEN`. Local development continues to use
+`public/uploads/media`.
 
 ### 3. Run the development server
 
@@ -91,6 +92,8 @@ npm run dev      # Start the development server
 npm run build    # Create a production build
 npm run start    # Run the production build locally
 npm run lint     # Run ESLint checks
+npm run typecheck # Run TypeScript checks
+npm test         # Run unit and security smoke tests
 ```
 
 ## Documentation
@@ -105,15 +108,9 @@ The repository includes structured documentation in the docs folder, covering:
 
 The project is organized around a modular architecture that separates concerns across models, services, types, and UI layers. This makes it easier to extend the platform with new features, content types, and admin capabilities.
 
-## Next Steps
-
-Potential areas to expand include:
-
-- authentication and authorization
-- admin dashboard workflows
-- media upload handling
-- SEO and analytics integrations
-- deployment pipelines for production environments
+The project already includes public content, admin workflows, authentication,
+media uploads, SEO, analytics, and a GitHub Actions quality workflow. Consult
+the source routes and components when assessing current behavior.
 
 ## Contributing
 
