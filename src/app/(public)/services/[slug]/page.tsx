@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SITE_URL } from "@/config/site";
 
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 import Hero from "@/components/service-detail/Hero";
 import { RelatedServices } from "@/components/service-detail/related-services";
 import PillarServicePage from "@/components/services/PillarServicePage";
@@ -284,8 +285,14 @@ export default async function ServiceDetailPage({ params }: Props) {
 
             <div className="grid gap-5 md:grid-cols-3">
               {currentService.gallery.slice(0, 6).map((item: string, index: number) => (
-                <div key={`${item}-${index}`} className="overflow-hidden rounded-[24px] border border-white/10 bg-slate-900/70">
-                  <img src={item} alt={`${currentService.title} gallery ${index + 1}`} className="h-72 w-full object-cover transition duration-500 hover:scale-105" />
+                <div key={`${item}-${index}`} className="relative h-72 overflow-hidden rounded-[24px] border border-white/10 bg-slate-900/70">
+                  <CmsMediaImage
+                    src={item}
+                    alt={`${currentService.title} gallery ${index + 1}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                    className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                  />
                 </div>
               ))}
             </div>

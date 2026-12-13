@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 import {
     Edit3,
     Eye,
@@ -452,11 +453,14 @@ export default function BlogsManagement() {
                             className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
                         >
                             <div className="flex gap-4 p-4">
-                                <img
+                                <CmsMediaImage
                                     src={
                                         blog.coverImage
                                     }
                                     alt=""
+                                    width={96}
+                                    height={80}
+                                    sizes="96px"
                                     className="h-20 w-24 shrink-0 rounded-xl object-cover"
                                 />
 
@@ -633,9 +637,12 @@ function BlogRow({
         <tr className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50">
             <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
-                    <img
+                    <CmsMediaImage
                         src={blog.coverImage}
                         alt=""
+                        width={80}
+                        height={56}
+                        sizes="80px"
                         className="h-14 w-20 rounded-xl object-cover"
                     />
 

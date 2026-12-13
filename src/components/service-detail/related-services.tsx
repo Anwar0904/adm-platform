@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 export function RelatedServices({ services = [] }: { services?: Array<{ slug: string; title: string; shortDescription?: string; image?: string | null }> }) {
   if (!services.length) {
@@ -33,7 +34,13 @@ export function RelatedServices({ services = [] }: { services?: Array<{ slug: st
             <Link key={service.slug} href={`/services/${service.slug}`} className="group overflow-hidden rounded-[28px] border border-white/10 bg-slate-900/70 shadow-[0_18px_45px_rgba(2,6,23,0.45)] transition duration-500 hover:-translate-y-2 hover:border-blue-300/30 hover:shadow-[0_20px_50px_rgba(37,99,235,0.2)]">
               <div className="relative aspect-16/10 overflow-hidden">
                 {service.image ? (
-                  <img src={service.image} alt={service.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                  <CmsMediaImage
+                    src={service.image}
+                    alt={service.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 33vw"
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                  />
                 ) : (
                   <div className="flex h-full items-center justify-center bg-linear-to-br from-blue-900 via-slate-800 to-sky-950 text-4xl font-black text-cyan-300">
                     {service.title.charAt(0).toUpperCase()}

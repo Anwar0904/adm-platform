@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowDownToLine, ArrowRight, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 type ServiceHeroData = {
   title?: string;
@@ -152,11 +153,19 @@ export default function Hero({ service }: { service: ServiceHeroData }) {
           <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="relative">
             <div className="absolute inset-0 rounded-[40px] bg-linear-to-br from-blue-500/20 via-cyan-400/20 to-transparent blur-3xl" />
 
-            <div className="relative overflow-hidden rounded-4xl border border-white/10 bg-slate-900/80 shadow-[0_30px_80px_rgba(15,23,42,0.8)]">
+            <div className="relative aspect-4/3 overflow-hidden rounded-4xl border border-white/10 bg-slate-900/80 shadow-[0_30px_80px_rgba(15,23,42,0.8)]">
               {image ? (
-                <img src={image} alt={title} className="aspect-4/3 h-full w-full object-cover" />
+                <CmsMediaImage
+                  src={image}
+                  alt={title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  loading="eager"
+                  fetchPriority="high"
+                  className="h-full w-full object-cover"
+                />
               ) : (
-                <div className="flex aspect-4/3 items-center justify-center bg-linear-to-br from-blue-900/60 via-slate-900 to-sky-950 text-5xl font-black text-cyan-300">
+                <div className="flex h-full items-center justify-center bg-linear-to-br from-blue-900/60 via-slate-900 to-sky-950 text-5xl font-black text-cyan-300">
                   {title.slice(0, 1).toUpperCase()}
                 </div>
               )}

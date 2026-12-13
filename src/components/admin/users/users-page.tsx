@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import { CreateUserSchema } from "@/validators/user.validator";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 type UserStatus =
     | "active"
@@ -1950,9 +1951,12 @@ function UserRow({
             <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
                     {user.avatar ? (
-                        <img
+                        <CmsMediaImage
                             src={user.avatar}
                             alt=""
+                            width={40}
+                            height={40}
+                            sizes="40px"
                             className="h-10 w-10 rounded-full object-cover"
                         />
                     ) : (
@@ -2100,9 +2104,12 @@ function MobileUserCard({
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                     {user.avatar ? (
-                        <img
+                        <CmsMediaImage
                             src={user.avatar}
                             alt=""
+                            width={44}
+                            height={44}
+                            sizes="44px"
                             className="h-11 w-11 shrink-0 rounded-full object-cover"
                         />
                     ) : (
