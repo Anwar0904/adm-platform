@@ -148,12 +148,6 @@ function getCategoryName(
     return category?.name || "";
 }
 
-function getMediaUrl(media?: Media | null) {
-    if (!media) return "";
-
-    return media.url;
-}
-
 function formatFileSize(size: number) {
     if (size < 1024) {
         return `${size} B`;

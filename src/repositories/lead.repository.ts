@@ -104,4 +104,5 @@ class LeadRepository {
     }
 }
 
-export default new LeadRepository();
+const leadRepository = new LeadRepository();
+export default leadRepository;

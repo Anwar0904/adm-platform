@@ -179,4 +179,5 @@ class ServiceRepository {
     }
 }
 
-export default new ServiceRepository();
+const serviceRepository = new ServiceRepository();
+export default serviceRepository;

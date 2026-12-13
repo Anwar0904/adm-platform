@@ -13,7 +13,6 @@ import {
 } from "@/validators/category.validator";
 
 import {
-    requireAuth,
     requirePermission,
 } from "@/middleware/auth.middleware";
 

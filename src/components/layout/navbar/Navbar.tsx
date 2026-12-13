@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -16,9 +17,11 @@ function NavLogo({ compact = false }: { compact?: boolean }) {
                 <div className={`brand-gradient relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-brand transition-all duration-300 group-hover:-translate-y-0.5 ${compact ? "h-6 w-6 sm:h-7 sm:w-7" : "h-7 w-7 sm:h-9 sm:w-9"}`}>
                     <div className="absolute inset-0 bg-white/10" />
 
-                    <img
+                    <Image
                         src="/logo.png"
                         alt="ADM logo"
+                        width={36}
+                        height={36}
                         className={`relative object-contain ${compact ? "h-5 w-5 sm:h-6 sm:w-6" : "h-7 w-7 sm:h-7 sm:w-7"}`}
                     />
                 </div>

@@ -176,4 +176,5 @@ class SessionRepository extends BaseRepository<ISession, typeof Session> {
   }
 }
 
-export default new SessionRepository();
+const sessionRepository = new SessionRepository();
+export default sessionRepository;

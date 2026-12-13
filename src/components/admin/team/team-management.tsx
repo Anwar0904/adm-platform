@@ -999,9 +999,6 @@ export default function TeamManagement() {
             const shortBio =
                 form.shortBio.trim();
 
-            const biography =
-                form.biography.trim();
-
             const email =
                 form.email.trim();
 

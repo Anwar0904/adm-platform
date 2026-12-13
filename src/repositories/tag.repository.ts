@@ -50,4 +50,5 @@ class TagRepository extends BaseRepository<ITag, typeof Tag> {
     }
 }
 
-export default new TagRepository();
+const tagRepository = new TagRepository();
+export default tagRepository;

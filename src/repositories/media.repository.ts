@@ -37,4 +37,5 @@ class MediaRepository extends BaseRepository<IMedia, typeof Media> {
     }
 }
 
-export default new MediaRepository();
+const mediaRepository = new MediaRepository();
+export default mediaRepository;

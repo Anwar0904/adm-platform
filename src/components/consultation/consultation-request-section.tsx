@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
     Controller,
     useForm,
+    useWatch,
 } from "react-hook-form";
 
 import {
@@ -107,7 +108,6 @@ export default function ConsultationRequestSection() {
         handleSubmit,
         trigger,
         reset,
-        watch,
         formState: {
             errors,
             isSubmitting,
@@ -131,7 +131,7 @@ export default function ConsultationRequestSection() {
         },
     });
 
-    const formValues = watch();
+    const formValues = useWatch({ control });
 
     const nextStep = async () => {
         const fieldsToValidate: Array<

@@ -313,11 +313,9 @@ class TeamMemberService {
                 );
         }
 
-        const {
-            avatar,
-            gallery,
-            ...rest
-        } = data;
+        const rest = { ...data };
+        delete rest.avatar;
+        delete rest.gallery;
 
         Object.assign(
             teamMember,
@@ -481,4 +479,5 @@ class TeamMemberService {
     }
 }
 
-export default new TeamMemberService();
+const teamMemberService = new TeamMemberService();
+export default teamMemberService;

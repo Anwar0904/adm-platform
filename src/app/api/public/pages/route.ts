@@ -1,5 +1,3 @@
-import { NextRequest } from "next/server";
-
 import { Page } from "@/models/page.model";
 
 import { CONTENT_STATUS } from "@/enums";
@@ -8,7 +6,7 @@ import { ApiResponse } from "@/lib/api/api-response";
 import { handleApiError } from "@/lib/api/error-handler";
 import { connectDB } from "@/lib/db";
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
     try {
         await connectDB();
 

@@ -209,4 +209,5 @@ class PageRepository {
     }
 }
 
-export default new PageRepository();
+const pageRepository = new PageRepository();
+export default pageRepository;

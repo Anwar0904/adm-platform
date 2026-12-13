@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import {
     ArrowRight,
     CalendarCheck2,
-    MessageSquare,
     Sparkles,
 } from "lucide-react";
 

@@ -433,4 +433,5 @@ class PageService {
 
 }
 
-export default new PageService();
+const pageService = new PageService();
+export default pageService;

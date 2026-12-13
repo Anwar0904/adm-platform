@@ -156,7 +156,7 @@ export default function ConsultationHeroSection() {
                                 </p>
 
                                 <div className="mt-8 space-y-4">
-                                    {pipeline.map((item, index) => {
+                                    {pipeline.map((item) => {
                                         const Icon = item.icon;
 
                                         return (

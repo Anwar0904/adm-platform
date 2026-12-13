@@ -74,4 +74,5 @@ class CategoryRepository extends BaseRepository<ICategory, typeof Category> {
     }
 }
 
-export default new CategoryRepository();
+const categoryRepository = new CategoryRepository();
+export default categoryRepository;

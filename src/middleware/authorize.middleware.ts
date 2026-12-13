@@ -1,6 +1,4 @@
 import { Role } from "@/models/role.model";
-import { roleRepository } from "@/repositories/role.repository";
-
 export async function authorize(
   userRoleId: string,
   ...permissions: string[]

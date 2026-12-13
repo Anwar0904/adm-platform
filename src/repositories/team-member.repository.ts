@@ -197,4 +197,5 @@ class TeamMemberRepository {
     }
 }
 
-export default new TeamMemberRepository();
+const teamMemberRepository = new TeamMemberRepository();
+export default teamMemberRepository;

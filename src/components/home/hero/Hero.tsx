@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -12,8 +11,6 @@ import {
 
 
 export default function Hero() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(135deg,#040d1a_0%,#071a2f_28%,#0a1f3c_52%,#091827_100%)]">
       {/* ambient background glow */}

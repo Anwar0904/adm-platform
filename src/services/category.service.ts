@@ -1,4 +1,4 @@
-import mongoose, { SortOrder, Types } from "mongoose";
+import { SortOrder, Types } from "mongoose";
 
 import { Category } from "@/models/category.model";
 
@@ -276,4 +276,5 @@ class CategoryService {
     }
 }
 
-export default new CategoryService();
+const categoryService = new CategoryService();
+export default categoryService;
