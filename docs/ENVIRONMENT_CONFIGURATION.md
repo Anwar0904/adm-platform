@@ -23,6 +23,8 @@ Use separate credentials and resources for Development, the `fix/adm-003-media-q
 
 The application reads `MONGODB_URI`, `MONGODB_DB`, both JWT secrets, both Upstash values, the rate-limit key, and the Blob token in Preview and Production. The `prebuild` validation and server runtime validation check presence and safe format without printing values. They cannot determine whether two separately stored credentials point to the same service; use the comparison command below after each environment change.
 
+Vercel Secret values may be represented by `[SENSITIVE]` in pulled files. The comparison reports these as in-pull but unreadable, with `null` for length or equality checks; `null` is not proof of isolation. `*InPull: true` and `*Readable: false` identifies a redacted value. `*InPull: false` means no value appeared in that pull; verify Vercel's environment and branch scope before calling it missing because the CLI can omit branch-specific or Secret entries. Confirm each unreadable variable's Preview/Production scope in Vercel and, when equality cannot be checked, replace it with an independently generated environment-specific secret.
+
 ## Vercel environment setup
 
 1. In Vercel, open project `adm-platform` → **Settings** → **Environment Variables**.
@@ -55,7 +57,7 @@ The application reads `MONGODB_URI`, `MONGODB_DB`, both JWT secrets, both Upstas
    Remove-Item .env.adm-preview, .env.adm-production -Force
    ```
 
-   The report contains booleans only. Require `mongoDatabaseNamesDifferent`, `redisUrlsDifferent`, `redisTokensDifferent`, `rateLimitKeysDifferent`, `blobStoreIdsDifferent`, `blobTokensDifferent`, `jwtAccessSecretsDifferent`, and `jwtRefreshSecretsDifferent` to be `true`. A `null` means a value is missing. MongoDB also requires the Atlas user/role restriction above; a different URI string alone does not prove database authorization is restricted.
+   The report contains booleans only. Require `mongoDatabaseNamesDifferent`, `redisUrlsDifferent`, `redisTokensDifferent`, `rateLimitKeysDifferent`, `blobStoreIdsDifferent`, `blobTokensDifferent`, `jwtAccessSecretsDifferent`, and `jwtRefreshSecretsDifferent` to be `true`. A `null` means equality or length could not be checked because a value is absent from that pull or redacted as a Secret; use the `*InPull` and `*Readable` fields to identify `[SENSITIVE]` placeholders. Do not treat a Secret placeholder as short or equal. MongoDB also requires the Atlas user/role restriction above; a different URI string alone does not prove database authorization is restricted.
 
 5. The Redis integration test requires a third, dedicated non-Production test Redis. Set these variables only in the one-shot test process or an approved local ignored file: `AUTH_RATE_LIMIT_TEST_REDIS_URL`, `AUTH_RATE_LIMIT_TEST_REDIS_TOKEN`, `AUTH_RATE_LIMIT_TEST_REDIS_HOST_CONFIRM`, and `AUTH_RATE_LIMIT_TEST_REDIS_ISOLATED`. The last value must equal `I CONFIRM THIS IS A DEDICATED NON-PRODUCTION TEST REDIS INSTANCE`. The URL must be HTTPS on an approved `*.upstash.io` host with no embedded credentials, query, fragment, or custom path. Never use the Production Redis URL or token. The integration test performs concurrent counter writes and expiry checks.
 
