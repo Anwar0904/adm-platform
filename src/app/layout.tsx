@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import QueryClientProviderWrapper from "@/components/QueryClientProviderWrapper";
 import { SITE_URL } from "@/config/site";
+import { getRootRobotsMetadata } from "@/config/deployment-policy";
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -29,19 +30,7 @@ export const metadata: Metadata = {
     verification: {
         google: "2Vrpc5o8xq8NNajUgrM8GFAisW4WdLXtkliSC7Urk70",
     },
-    robots: {
-        index: true,
-        follow: true,
-        nocache: false,
-        googleBot: {
-            index: true,
-            follow: true,
-            noimageindex: false,
-            "max-video-preview": -1,
-            "max-image-preview": "large",
-            "max-snippet": -1,
-        },
-    },
+    robots: getRootRobotsMetadata(process.env.VERCEL_ENV),
     icons: {
         icon: "/favicon.ico",
     },

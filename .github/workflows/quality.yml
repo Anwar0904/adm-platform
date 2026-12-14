@@ -51,6 +51,11 @@ jobs:
       JWT_REFRESH_SECRET: ci-build-only-not-for-production-refresh-fedcba9876543210
       MONGODB_URI: mongodb://ci-db.invalid:27017/adm-build-only
       MONGODB_DB: adm-build-only
+      UPSTASH_REDIS_REST_URL: https://ci-redis.invalid
+      UPSTASH_REDIS_REST_TOKEN: ci-build-only-not-a-redis-token
+      AUTH_RATE_LIMIT_KEY_SECRET: ci-build-only-rate-limit-key-32-bytes-minimum
+      BLOB_READ_WRITE_TOKEN: ci-build-only-not-a-blob-token
+      VERCEL_ENV: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

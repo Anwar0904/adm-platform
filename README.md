@@ -77,6 +77,9 @@ For production media uploads, create a Vercel Blob store and configure its
 `BLOB_READ_WRITE_TOKEN`. Local development continues to use
 `public/uploads/media`.
 
+For the required Development, Preview and Production variables, isolation rules,
+and owner setup steps, see [Environment configuration](docs/ENVIRONMENT_CONFIGURATION.md).
+
 ### 3. Run the development server
 
 ```bash

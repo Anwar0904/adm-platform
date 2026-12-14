@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getDeploymentIndexingHeaders } from "./src/config/deployment-policy";
 import { imageRemotePatterns } from "./src/config/image-remote-patterns";
 
 const nextConfig: NextConfig = {
@@ -35,6 +36,7 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "geolocation=(), microphone=(), camera=()",
           },
+          ...getDeploymentIndexingHeaders(process.env.VERCEL_ENV),
         ],
       },
     ];

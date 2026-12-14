@@ -15,11 +15,12 @@ def fetch(path):
     request = urllib.request.Request(f"{base_url}{path}", headers={"User-Agent": "adm-ci-smoke/1.0"})
     with urllib.request.urlopen(request, timeout=10) as response:
         body = response.read()
-        return response.status, response.headers.get("Content-Type", ""), body, time.monotonic() - start
+        return response.status, response.headers.get("Content-Type", ""), dict(response.headers), body, time.monotonic() - start
 
 
-robots_status, robots_type, robots_body, _ = fetch("/robots.txt")
-sitemap_status, sitemap_type, sitemap_body, sitemap_seconds = fetch("/sitemap.xml")
+robots_status, robots_type, _, robots_body, _ = fetch("/robots.txt")
+sitemap_status, sitemap_type, _, sitemap_body, sitemap_seconds = fetch("/sitemap.xml")
+home_status, _, home_headers, _, _ = fetch("/")
 
 assert robots_status == 200, f"robots status: {robots_status}"
 assert robots_type.lower().startswith("text/plain"), f"robots content type: {robots_type}"
@@ -28,6 +29,8 @@ assert f"Sitemap: {canonical_origin}/sitemap.xml" in robots_text
 assert f"Sitemap: {canonical_origin}/cms-sitemap.xml" in robots_text
 
 assert sitemap_status == 200, f"sitemap status: {sitemap_status}"
+assert home_status == 200, f"home status: {home_status}"
+assert "noindex" not in home_headers.get("X-Robots-Tag", "").lower(), "Production home must remain indexable"
 assert sitemap_type.lower().startswith(("application/xml", "text/xml")), f"sitemap content type: {sitemap_type}"
 assert sitemap_seconds < 2, f"static sitemap took {sitemap_seconds:.3f}s"
 root = ET.fromstring(sitemap_body)
