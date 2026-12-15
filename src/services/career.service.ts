@@ -16,6 +16,7 @@ export type PublicCareerListing = {
   openings: number;
   createdAt: Date;
   updatedAt: Date;
+  seo: Pick<ISeo, "canonicalUrl" | "robots">;
 };
 
 export type PublicCareerDetail = PublicCareerListing & {
@@ -24,7 +25,7 @@ export type PublicCareerDetail = PublicCareerListing & {
   benefits: string[];
   skills: string[];
   expiresAt?: Date | null;
-  seo: Pick<ISeo, "metaTitle" | "metaDescription" | "ogTitle" | "ogDescription">;
+  seo: Pick<ISeo, "metaTitle" | "metaDescription" | "canonicalUrl" | "ogTitle" | "ogDescription" | "ogImage" | "robots">;
 };
 
 function hasSupportedCareerOptions(career: { employmentType: string; workplace: string }) {
@@ -54,6 +55,10 @@ class CareerService {
       openings: career.openings,
       createdAt: career.createdAt,
       updatedAt: career.updatedAt,
+      seo: {
+        canonicalUrl: career.seo.canonicalUrl,
+        robots: career.seo.robots,
+      },
     }));
   }
 
@@ -86,8 +91,11 @@ class CareerService {
       seo: {
         metaTitle: career.seo.metaTitle,
         metaDescription: career.seo.metaDescription,
+        canonicalUrl: career.seo.canonicalUrl,
         ogTitle: career.seo.ogTitle,
         ogDescription: career.seo.ogDescription,
+        ogImage: career.seo.ogImage,
+        robots: career.seo.robots,
       },
     } satisfies PublicCareerDetail;
   }

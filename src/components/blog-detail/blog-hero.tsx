@@ -94,14 +94,16 @@ export default function BlogHero({
                             <div className="hidden h-8 w-px bg-slate-700 lg:block" />
 
                             <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-400 sm:gap-4 sm:text-xs">
-                                <div className="flex items-center gap-1.5">
-                                    <CalendarDays size={12} />
-                                    {new Date(blog.publishedAt).toLocaleDateString("en-US", {
-                                        month: "long",
-                                        day: "numeric",
-                                        year: "numeric",
-                                    })}
-                                </div>
+                                {blog.publishedAt && Number.isFinite(Date.parse(blog.publishedAt)) && (
+                                    <div className="flex items-center gap-1.5">
+                                        <CalendarDays size={12} />
+                                        {new Date(blog.publishedAt).toLocaleDateString("en-US", {
+                                            month: "long",
+                                            day: "numeric",
+                                            year: "numeric",
+                                        })}
+                                    </div>
+                                )}
 
                                 <div className="flex items-center gap-1.5">
                                     <Clock3 size={12} />

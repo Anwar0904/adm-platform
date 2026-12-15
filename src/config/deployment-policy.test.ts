@@ -49,4 +49,6 @@ test("Preview robots omits the Production sitemap and host while Production reta
   const productionFirstRule = firstRobotsRule(production);
   const productionAllow = productionFirstRule?.allow;
   assert.equal(typeof productionAllow === "string" ? productionAllow : productionAllow?.[0], "/");
+  assert.deepEqual(productionFirstRule?.disallow, ["/admin", "/api", "/auth", "/checkout", "/*.json$", "/*?*"]);
+  assert.equal(Array.isArray(production.rules) ? production.rules.length : 1, 1);
 });

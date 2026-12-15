@@ -5,19 +5,12 @@ import IndustryCTA from "@/components/industries/IndustryCTA";
 import IndustryFaq from "@/components/industries/IndustryFaq";
 import TechnologyExpertise from "@/components/industries/TechnologyExpertise";
 
-export const metadata: Metadata = {
-    title: { absolute: "Industries | Arazi Digital Media" },
-    description:
-        "Explore industry perspectives and digital solutions presented by Arazi Digital Media across technology, marketing, AI and data.",
-    alternates: { canonical: `${SITE_URL}/industries` },
-    openGraph: {
-        type: "website",
-        title: "Industries | Arazi Digital Media",
-        description:
-            "Explore the industries and business contexts addressed across ADM's capabilities.",
-        url: `${SITE_URL}/industries`,
-    },
-};
+export const metadata = createPublicMetadata({
+    title: "Industries | Arazi Digital Media",
+    description: "Explore industry perspectives and digital solutions presented by Arazi Digital Media across technology, marketing, AI and data.",
+    pathname: "/industries",
+    openGraphDescription: "Explore the industries and business contexts addressed across ADM's capabilities.",
+});
 
 export default function IndustriesPage() {
     return (
@@ -31,5 +24,4 @@ export default function IndustriesPage() {
         </>
     )
 }
-import type { Metadata } from "next";
-import { SITE_URL } from "@/config/site";
+import { createPublicMetadata } from "@/lib/seo/metadata";

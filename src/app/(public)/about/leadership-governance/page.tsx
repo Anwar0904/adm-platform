@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import TeamFinalCTA from "@/components/team/TeamFinalCTA";
@@ -9,20 +8,14 @@ import { connectDB } from "@/lib/db";
 import PublicContentService from "@/services/public-content.service";
 import LeadershipHero from "@/components/about/leadership/LeadershipHero";
 import type { IPublicTeamMember } from "@/types/team-member.types";
-import { SITE_URL } from "@/config/site";
+import { createPublicMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-    title: "Leadership & Governance",
-    description:
-        "Learn about the governance structure of Arazi Digital Media and view leadership profiles when their details are approved.",
-    alternates: { canonical: `${SITE_URL}/about/leadership-governance` },
-    openGraph: {
-        title: "Leadership & Governance | Arazi Digital Media",
-        description:
-            "Governance information and approved leadership profiles for Arazi Digital Media.",
-        url: `${SITE_URL}/about/leadership-governance`,
-    },
-};
+export const metadata = createPublicMetadata({
+    title: "Leadership & Governance | Arazi Digital Media",
+    description: "Learn about the governance structure of Arazi Digital Media and view leadership profiles when their details are approved.",
+    pathname: "/about/leadership-governance",
+    openGraphDescription: "Governance information and approved leadership profiles for Arazi Digital Media.",
+});
 
 export default async function LeadershipGovernancePage() {
     await connection();

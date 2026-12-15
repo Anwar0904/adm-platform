@@ -1,11 +1,11 @@
 import { cache } from "react";
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
-import { CAREERS_CANONICAL_URL } from "@/config/site";
+import { CANONICAL_SITE_URL } from "@/config/site";
+import { canonicalUrl, createPublicMetadata, isValidPublicSlug, publicRobotsDirective, serializeJsonLd } from "@/lib/seo/metadata";
 import { EMPLOYMENT_TYPE, Workplace } from "@/enums";
 import CareerService from "@/services/career.service";
 
@@ -18,50 +18,46 @@ type RouteProps = {
   params: Promise<{ slug: string }>;
 };
 
-function careerUrl(slug: string) {
-  return `${CAREERS_CANONICAL_URL}/${encodeURIComponent(slug)}`;
+function careerUrl(slug: string, canonicalOverride?: string | null) {
+  return canonicalUrl(`/careers/${encodeURIComponent(slug)}`, canonicalOverride);
 }
 
-export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
+export async function generateMetadata({ params }: RouteProps) {
   const { slug } = await params;
-  const career = await getCareer(slug);
+  const unavailable = createPublicMetadata({
+    title: "Position unavailable | Careers at ADM",
+    description: "This position is currently unavailable.",
+    pathname: "/careers",
+    robots: { index: false, follow: false },
+  });
+  if (!isValidPublicSlug(slug)) return unavailable;
 
-  if (!career) {
-    return {
-      title: "Position unavailable | Careers at ADM",
-      robots: { index: false, follow: false },
-    };
+  let career;
+  try {
+    career = await getCareer(slug);
+  } catch {
+    return unavailable;
   }
 
-  const canonical = careerUrl(career.slug);
+  if (!career) return unavailable;
+
+  const canonical = careerUrl(career.slug, career.seo?.canonicalUrl);
   const title = career.seo?.metaTitle?.trim() || `${career.title} | Careers at ADM`;
   const description = career.seo?.metaDescription?.trim() || career.description.slice(0, 160);
+  const image = career.seo?.ogImage && typeof career.seo.ogImage === "object"
+    ? career.seo.ogImage.url
+    : undefined;
 
-  return {
-    title: { absolute: title },
+  return createPublicMetadata({
+    title,
     description,
-    alternates: { canonical },
-    openGraph: {
-      type: "website",
-      url: canonical,
-      title: career.seo?.ogTitle?.trim() || title,
-      description: career.seo?.ogDescription?.trim() || description,
-      images: [
-        {
-          url: "/home/team.jpeg",
-          alt: "Colleagues collaborating around a table in a bright office",
-        },
-      ],
-      siteName: "Arazi Digital Media",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/home/team.jpeg"],
-    },
-    robots: { index: true, follow: true },
-  };
+    pathname: `/careers/${encodeURIComponent(career.slug)}`,
+    canonicalOverride: canonical,
+    image,
+    openGraphTitle: career.seo?.ogTitle,
+    openGraphDescription: career.seo?.ogDescription,
+    robots: publicRobotsDirective(career.seo?.robots),
+  });
 }
 
 const employmentLabels: Record<string, string> = {
@@ -97,9 +93,10 @@ function getJobPostingSchema(career: NonNullable<Awaited<ReturnType<typeof getCa
     description: career.description,
     hiringOrganization: {
       "@type": "Organization",
+      "@id": `${new URL(CANONICAL_SITE_URL).origin}/#organization`,
       name: "Arazi Digital Media",
     },
-    url: careerUrl(career.slug),
+    url: careerUrl(career.slug, career.seo?.canonicalUrl),
   };
 
   const employmentType = toEmploymentSchema(career.employmentType);
@@ -118,7 +115,7 @@ function getJobPostingSchema(career: NonNullable<Awaited<ReturnType<typeof getCa
     };
   }
 
-  return JSON.stringify(structuredData).replace(/</g, "\\u003c");
+  return serializeJsonLd(structuredData);
 }
 
 function splitParagraphs(value: string) {
@@ -127,6 +124,7 @@ function splitParagraphs(value: string) {
 
 export default async function CareerDetailRoute({ params }: RouteProps) {
   const { slug } = await params;
+  if (!isValidPublicSlug(slug)) notFound();
   const career = await getCareer(slug);
 
   if (!career) notFound();

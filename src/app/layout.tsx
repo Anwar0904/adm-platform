@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import QueryClientProviderWrapper from "@/components/QueryClientProviderWrapper";
-import { SITE_URL } from "@/config/site";
+import { CANONICAL_SITE_URL } from "@/config/site";
 import { getRootRobotsMetadata } from "@/config/deployment-policy";
+import { organizationAndWebsiteJsonLd } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(CANONICAL_SITE_URL),
     title: {
         default: "Arazi Digital Media | Technology, Marketing, AI & Data",
         template: "%s | Arazi Digital Media",
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     openGraph: {
         type: "website",
         locale: "en_US",
-        url: SITE_URL,
+        url: CANONICAL_SITE_URL,
         title: "Arazi Digital Media | Technology, Marketing, AI & Data",
         description:
             "Building What's Next for the Digital Economy. Arazi Digital Media brings together Technology, Marketing, AI and Data.",
@@ -63,6 +64,10 @@ export default function RootLayout({
             data-scroll-behavior="smooth"
         >
             <body className="app-shell">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: organizationAndWebsiteJsonLd() }}
+                />
                 <QueryClientProviderWrapper>
                     {children}
                 </QueryClientProviderWrapper>

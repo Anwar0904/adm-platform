@@ -116,10 +116,12 @@ export default function FeaturedArticlesSection() {
                                             {article.views.toLocaleString()}
                                         </span>
 
-                                        <span className="flex items-center gap-2">
-                                            <CalendarDays size={15} />
-                                            {new Date(article.publishedAt).toLocaleDateString()}
-                                        </span>
+                                        {article.publishedAt && Number.isFinite(Date.parse(article.publishedAt)) && (
+                                            <span className="flex items-center gap-2">
+                                                <CalendarDays size={15} />
+                                                {new Date(article.publishedAt).toLocaleDateString()}
+                                            </span>
+                                        )}
 
                                     </div>
 

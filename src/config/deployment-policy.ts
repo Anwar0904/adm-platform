@@ -57,13 +57,7 @@ export function getRobotsRoute(siteUrl: string, vercelEnv: string | undefined): 
   }
 
   return {
-    rules: [
-      publicRules,
-      {
-        userAgent: "AdsBot-Google",
-        allow: ["/"],
-      },
-    ],
+    rules: [publicRules],
     sitemap: [`${normalizedSiteUrl}/sitemap.xml`, `${normalizedSiteUrl}/cms-sitemap.xml`],
     host: normalizedSiteUrl,
   };

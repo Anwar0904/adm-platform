@@ -61,10 +61,12 @@ export default function RelatedArticles({
                                     <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-300 sm:text-sm">{blog.excerpt}</p>
 
                                     <div className="mt-4 flex items-center gap-3 text-[10px] text-slate-400 sm:text-xs">
-                                        <span className="flex items-center gap-1.5">
-                                            <CalendarDays size={12} />
-                                            {blog.publishedAt}
-                                        </span>
+                                        {blog.publishedAt && Number.isFinite(Date.parse(blog.publishedAt)) && (
+                                            <span className="flex items-center gap-1.5">
+                                                <CalendarDays size={12} />
+                                                {new Date(blog.publishedAt).toLocaleDateString()}
+                                            </span>
+                                        )}
 
                                         <span className="flex items-center gap-1.5">
                                             <Clock3 size={12} />

@@ -1,20 +1,13 @@
-import type { Metadata } from "next";
-import { SITE_URL } from "@/config/site";
+import { createPublicMetadata } from "@/lib/seo/metadata";
 
 import CompanyOverview from "@/components/about/CompanyOverview";
 
-export const metadata: Metadata = {
-    title: "Our Company",
-    description:
-        "Arazi Digital Media brings together Technology, Marketing, AI and Data as connected capabilities.",
-    alternates: { canonical: `${SITE_URL}/about` },
-    openGraph: {
-        title: "Our Company",
-        description:
-            "Explore Arazi Digital Media's connected Technology, Marketing, AI and Data capabilities.",
-        url: `${SITE_URL}/about`,
-    },
-};
+export const metadata = createPublicMetadata({
+    title: "Our Company | Arazi Digital Media",
+    description: "Arazi Digital Media brings together Technology, Marketing, AI and Data as connected capabilities.",
+    pathname: "/about",
+    openGraphDescription: "Explore Arazi Digital Media's connected Technology, Marketing, AI and Data capabilities.",
+});
 
 export default function AboutPage() {
     return <CompanyOverview />;

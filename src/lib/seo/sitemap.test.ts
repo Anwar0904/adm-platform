@@ -51,6 +51,22 @@ test("content sitemap includes unique published slugs with valid source dates", 
   assert.equal(entries[2].lastModified, undefined);
 });
 
+test("CMS sitemap respects noindex and same-origin canonical overrides", () => {
+  const entries = createPublishedContentSitemapEntries(
+    "https://example.com/",
+    "pages",
+    [
+      { slug: "noindex", status: "published", seo: { robots: "noindex,follow" } },
+      { slug: "external", status: "published", seo: { canonicalUrl: "https://publisher.example/page" } },
+      { slug: "local", status: "published", seo: { canonicalUrl: "https://example.com/custom/?campaign=ignored#intro" } },
+    ],
+    "monthly",
+    0.6
+  );
+
+  assert.deepEqual(entries.map(({ url }) => url), ["https://example.com/custom"]);
+});
+
 test("duplicate URLs keep only the first sitemap entry", () => {
   const unique = uniqueSitemapEntries([
     { url: "https://example.com/services/ai" },
@@ -67,14 +83,28 @@ test("dynamic sitemap includes published CMS routes and current open careers", (
       { slug: "draft-post", status: "draft" },
     ],
     [{ slug: "published-service", status: "published" }],
-    [{ slug: "open-role" }]
+    [{ slug: "open-role" }],
+    [{ slug: "published-page", status: "published" }, { slug: "draft-page", status: "draft" }]
   );
   const urls = entries.map(({ url }) => url);
 
   assert.ok(urls.some((url) => url.endsWith("/blogs/published-post")));
   assert.ok(urls.some((url) => url.endsWith("/services/published-service")));
   assert.ok(urls.some((url) => url.endsWith("/careers/open-role")));
+  assert.ok(urls.some((url) => url.endsWith("/pages/published-page")));
+  assert.ok(!urls.some((url) => url.endsWith("/pages/draft-page")));
   assert.ok(!urls.some((url) => url.endsWith("/blogs/draft-post")));
+});
+
+test("dynamic sitemap omits routes already published in the static sitemap", () => {
+  const entries = createDynamicSitemapEntries([], [
+    { slug: "technology", status: "published" },
+    { slug: "custom-service", status: "published" },
+  ], []);
+  const technologyEntries = entries.filter(({ url }) => url.endsWith("/services/technology"));
+
+  assert.equal(technologyEntries.length, 0);
+  assert.equal(entries.filter(({ url }) => url.endsWith("/services/custom-service")).length, 1);
 });
 
 test("career sitemap validates dates and percent-encodes safe slugs", () => {
