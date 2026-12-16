@@ -28,6 +28,7 @@ import {
     type TeamDirectorClassification,
     type TeamGovernanceGroup,
 } from "@/types/team-member.types";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 /* ==========================================================================
    TYPES
@@ -999,9 +1000,6 @@ export default function TeamManagement() {
             const shortBio =
                 form.shortBio.trim();
 
-            const biography =
-                form.biography.trim();
-
             const email =
                 form.email.trim();
 
@@ -1935,7 +1933,7 @@ function TeamFormModal({
                             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                                 <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white">
                                     {form.avatar?.url ? (
-                                        <img
+                                        <CmsMediaImage
                                             src={
                                                 form.avatar.url
                                             }
@@ -1945,6 +1943,9 @@ function TeamFormModal({
                                                     .originalName ||
                                                 "Profile image"
                                             }
+                                            width={112}
+                                            height={112}
+                                            sizes="112px"
                                             className="h-full w-full object-cover"
                                         />
                                     ) : (
@@ -2551,11 +2552,13 @@ function TeamCard({
         <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl">
             <div className="relative h-48 overflow-hidden bg-slate-100">
                 {avatar ? (
-                    <img
+                    <CmsMediaImage
                         src={avatar}
                         alt={
                             member.name
                         }
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         className="h-full w-full object-cover"
                     />
                 ) : (
@@ -2821,7 +2824,7 @@ function MediaPicker({
                                                 }`}
                                         >
                                             <div className="relative aspect-square bg-slate-100">
-                                                <img
+                                                <CmsMediaImage
                                                     src={
                                                         item.url
                                                     }
@@ -2829,6 +2832,8 @@ function MediaPicker({
                                                         item.originalName ||
                                                         item.name
                                                     }
+                                                    fill
+                                                    sizes="(max-width: 640px) 50vw, (max-width: 1280px) 25vw, 200px"
                                                     className="h-full w-full object-cover"
                                                 />
 

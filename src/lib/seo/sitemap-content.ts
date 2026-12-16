@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { CAREERS_CANONICAL_URL, SITE_URL } from "@/config/site";
+import { CANONICAL_SITE_URL } from "@/config/site";
+import { createStaticSitemapEntries } from "@/lib/seo/sitemap";
 import {
   createPublishedContentSitemapEntries,
   type SitemapContentRecord,
@@ -12,6 +13,9 @@ export function getSitemapContentRecords(value: unknown): SitemapContentRecord[]
   return value.filter((item): item is SitemapContentRecord => {
     if (typeof item !== "object" || item === null) return false;
     const record = item as Record<string, unknown>;
+    const seoRecord = record.seo && typeof record.seo === "object"
+      ? record.seo as Record<string, unknown>
+      : undefined;
     const validDate = (date: unknown) =>
       date === undefined || date instanceof Date || typeof date === "string";
 
@@ -19,7 +23,10 @@ export function getSitemapContentRecords(value: unknown): SitemapContentRecord[]
       typeof record.slug === "string" &&
       typeof record.status === "string" &&
       validDate(record.createdAt) &&
-      validDate(record.updatedAt)
+      validDate(record.updatedAt) &&
+      (!seoRecord ||
+        (seoRecord.canonicalUrl === undefined || typeof seoRecord.canonicalUrl === "string") &&
+        (seoRecord.robots === undefined || typeof seoRecord.robots === "string"))
     );
   });
 }
@@ -27,36 +34,50 @@ export function getSitemapContentRecords(value: unknown): SitemapContentRecord[]
 export function createDynamicSitemapEntries(
   blogs: unknown,
   services: unknown,
-  careers: Array<{ slug: string; updatedAt?: Date | string | null }>
+  careers: Array<{
+    slug: string;
+    updatedAt?: Date | string | null;
+    seo?: { canonicalUrl?: string; robots?: string };
+  }>,
+  pages: unknown = [],
 ): MetadataRoute.Sitemap {
   const blogRoutes = createPublishedContentSitemapEntries(
-    SITE_URL,
+    CANONICAL_SITE_URL,
     "blogs",
     getSitemapContentRecords(blogs),
     "weekly",
     0.7
   );
   const serviceRoutes = createPublishedContentSitemapEntries(
-    SITE_URL,
+    CANONICAL_SITE_URL,
     "services",
     getSitemapContentRecords(services),
     "monthly",
     0.8
   );
-  const careerRoutes = careers.flatMap((career) => {
-    const slug = typeof career.slug === "string" ? career.slug.trim() : "";
-    if (!slug || slug.includes("/") || slug.includes("?") || slug.includes("#")) return [];
+  const pageRoutes = createPublishedContentSitemapEntries(
+    CANONICAL_SITE_URL,
+    "pages",
+    getSitemapContentRecords(pages),
+    "monthly",
+    0.6
+  );
+  const careerRoutes = createPublishedContentSitemapEntries(
+    CANONICAL_SITE_URL,
+    "careers",
+    careers.map((career) => ({
+      slug: career.slug,
+      updatedAt: career.updatedAt ?? undefined,
+      status: "published",
+      seo: career.seo,
+    })),
+    "weekly",
+    0.6,
+  );
 
-    const lastModified = parseSitemapDate(career.updatedAt);
-    return [{
-      url: `${CAREERS_CANONICAL_URL}/${encodeURIComponent(slug)}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.6,
-      ...(lastModified ? { lastModified } : {}),
-    }];
-  });
-
-  return uniqueSitemapEntries([...blogRoutes, ...serviceRoutes, ...careerRoutes]);
+  const staticUrls = new Set(createStaticSitemapEntries(CANONICAL_SITE_URL).map((entry) => entry.url));
+  return uniqueSitemapEntries([...blogRoutes, ...serviceRoutes, ...careerRoutes, ...pageRoutes])
+    .filter((entry) => !staticUrls.has(entry.url));
 }
 
 function parseSitemapDate(value: Date | string | null | undefined): Date | undefined {

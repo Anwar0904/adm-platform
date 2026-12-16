@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
+import { requestAdminBlogApi } from "@/lib/admin/blogs-client";
 import {
     Edit3,
     Eye,
@@ -32,77 +34,6 @@ type Blog = {
     publishedAt: string;
 };
 
-const initialBlogs: Blog[] = [
-    {
-        id: "1",
-        title: "Building Enterprise AI Applications in 2026",
-        slug: "building-enterprise-ai-applications",
-        excerpt:
-            "Discover the architecture, tools and best practices behind scalable enterprise AI systems.",
-        category: "Artificial Intelligence",
-        author: "Sarah Johnson",
-        coverImage:
-            "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=900&q=80",
-        status: "Published",
-        featured: true,
-        // trending: false,
-        views: 8250,
-        readingTime: 8,
-        publishedAt: "2026-07-25",
-    },
-    {
-        id: "2",
-        title: "Next.js 16 Best Practices Every Developer Should Know",
-        slug: "nextjs-best-practices",
-        excerpt:
-            "Performance optimization, routing strategy and production deployment tips.",
-        category: "Next.js",
-        author: "Michael Chen",
-        coverImage:
-            "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900&q=80",
-        status: "Published",
-        featured: false,
-        // trending: true,
-        views: 6400,
-        readingTime: 6,
-        publishedAt: "2026-07-20",
-    },
-    {
-        id: "3",
-        title: "Modern UI Design Principles That Increase Conversion",
-        slug: "modern-ui-design-principles",
-        excerpt:
-            "Learn how premium interfaces improve usability and business growth.",
-        category: "UI / UX",
-        author: "Emma Wilson",
-        coverImage:
-            "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80",
-        status: "Published",
-        featured: false,
-        // trending: false,
-        views: 4100,
-        readingTime: 7,
-        publishedAt: "2026-07-15",
-    },
-    {
-        id: "4",
-        title: "Cloud Native Development: The Future of Scalable Software",
-        slug: "future-of-cloud-native-development",
-        excerpt:
-            "Containers, Kubernetes and cloud infrastructure explained in a practical way.",
-        category: "Cloud",
-        author: "David Miller",
-        coverImage:
-            "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=900&q=80",
-        status: "Draft",
-        featured: false,
-        // trending: false,
-        views: 0,
-        readingTime: 9,
-        publishedAt: "2026-07-10",
-    },
-];
-
 export default function BlogsManagement() {
     const router = useRouter();
 
@@ -110,13 +41,15 @@ export default function BlogsManagement() {
         useState<Blog[]>([]);
 
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
+    const [actionError, setActionError] = useState("");
 
     async function loadBlogs() {
+        setLoading(true);
+        setLoadError("");
         try {
-            const response = await fetch("/api/blogs?limit=100", { cache: "no-store" });
-            if (!response.ok) throw new Error("Unable to load blogs.");
-
-            const body = await response.json() as {
+            const body = await requestAdminBlogApi<{
+                success: boolean;
                 data?: {
                     blogs?: Array<{
                         _id: string;
@@ -133,7 +66,7 @@ export default function BlogsManagement() {
                         publishedAt?: string | null;
                     }>
                 };
-            };
+            }>("/api/blogs?limit=100", { cache: "no-store" });
 
             setBlogs((body.data?.blogs ?? []).map((blog) => ({
                 id: blog._id,
@@ -142,20 +75,24 @@ export default function BlogsManagement() {
                 excerpt: blog.excerpt ?? "",
                 category: blog.category?.name ?? "Uncategorized",
                 author: blog.author?.name ?? "ADM Team",
-                coverImage: blog.featuredImage?.url ?? blog.featuredImage?.path ?? "https://images.unsplash.com/photo-1499756823156-0c0c9d8c2c5a?w=900&q=80",
+                coverImage: blog.featuredImage?.url ?? blog.featuredImage?.path ?? "",
                 status: blog.status === "published" ? "Published" : "Draft",
                 featured: blog.featured,
                 views: blog.views,
                 readingTime: blog.readingTime,
                 publishedAt: blog.publishedAt ?? "",
             })));
+            return true;
+        } catch (error) {
+            setLoadError(error instanceof Error ? error.message : "Unable to load blogs.");
+            return false;
         } finally {
             setLoading(false);
         }
     }
 
     useEffect(() => {
-        loadBlogs().catch(() => setBlogs([]));
+        void Promise.resolve().then(loadBlogs);
     }, []);
 
     const [search, setSearch] =
@@ -246,25 +183,40 @@ export default function BlogsManagement() {
         const blog = blogs.find((item) => item.id === id);
         if (!blog) return;
 
-        await fetch(`/api/blogs/${id}/status`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: blog.status === "Published" ? "draft" : "published" }),
-        });
-        await loadBlogs();
+        setActionError("");
+        try {
+            await requestAdminBlogApi(`/api/blogs/${id}/status`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: blog.status === "Published" ? "draft" : "published" }),
+            });
+            if (!await loadBlogs()) setActionError("The status was saved, but the blog list could not refresh.");
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : "Unable to update blog status.");
+        }
     }
 
     async function toggleFeatured(id: string) {
-        await fetch(`/api/blogs/${id}/featured`, { method: "PATCH" });
-        await loadBlogs();
+        setActionError("");
+        try {
+            await requestAdminBlogApi(`/api/blogs/${id}/featured`, { method: "PATCH" });
+            if (!await loadBlogs()) setActionError("The feature setting was saved, but the blog list could not refresh.");
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : "Unable to update the featured setting.");
+        }
     }
 
     async function deleteBlog() {
         if (!deleteId) return;
 
-        await fetch(`/api/blogs/${deleteId}`, { method: "DELETE" });
-        setDeleteId(null);
-        await loadBlogs();
+        setActionError("");
+        try {
+            await requestAdminBlogApi(`/api/blogs/${deleteId}`, { method: "DELETE" });
+            setDeleteId(null);
+            if (!await loadBlogs()) setActionError("The article was deleted, but the blog list could not refresh.");
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : "Unable to delete the article.");
+        }
     }
 
     return (
@@ -305,6 +257,20 @@ export default function BlogsManagement() {
                     New Blog
                 </button>
             </section>
+
+            {loadError && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                    <span>Unable to load blogs: {loadError}</span>
+                    <button type="button" onClick={() => void loadBlogs()} className="rounded-lg border border-red-300 px-3 py-2 font-semibold hover:bg-red-100">
+                        Retry
+                    </button>
+                </div>
+            )}
+            {actionError && (
+                <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                    {actionError}
+                </p>
+            )}
 
             {/* Stats */}
 
@@ -523,11 +489,14 @@ export default function BlogsManagement() {
                             className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
                         >
                             <div className="flex gap-4 p-4">
-                                <img
+                                <CmsMediaImage
                                     src={
                                         blog.coverImage
                                     }
                                     alt=""
+                                    width={96}
+                                    height={80}
+                                    sizes="96px"
                                     className="h-20 w-24 shrink-0 rounded-xl object-cover"
                                 />
 
@@ -621,7 +590,7 @@ export default function BlogsManagement() {
                 )}
             </section>
 
-            {filteredBlogs.length === 0 && (
+            {!loading && !loadError && filteredBlogs.length === 0 && (
                 <div className="rounded-2xl border border-slate-200 bg-white py-20 text-center">
                     <p className="font-black text-slate-900">
                         No blogs found
@@ -704,9 +673,12 @@ function BlogRow({
         <tr className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50">
             <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
-                    <img
+                    <CmsMediaImage
                         src={blog.coverImage}
                         alt=""
+                        width={80}
+                        height={56}
+                        sizes="80px"
                         className="h-14 w-20 rounded-xl object-cover"
                     />
 

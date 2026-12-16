@@ -501,7 +501,8 @@ export default function ServicesSection() {
               gap-5
               sm:grid-cols-2
               sm:gap-6
-              lg:grid-cols-3
+              lg:grid-cols-2
+              xl:grid-cols-4
               lg:gap-8
             "
           >

@@ -1,41 +1,56 @@
-import AuthorSpotlightSection from "@/components/blog/AuthorSpotlightSection";
-import BlogFAQSection from "@/components/blog/BlogFAQSection";
-import BlogFinalCTASection from "@/components/blog/BlogFinalCTASection";
-import type { Metadata } from "next";
-import { SITE_URL } from "@/config/site";
-import BlogHeroSection from "@/components/blog/BlogHeroSection";
-import FeaturedArticlesSection from "@/components/blog/FeaturedArticlesSection";
-import LatestArticlesSection from "@/components/blog/LatestArticlesSection";
-import NewsletterCTASection from "@/components/blog/NewsletterCTASection";
-import ReadingTopicsSection from "@/components/blog/ReadingTopicsSection";
-import TrendingArticlesSection from "@/components/blog/TrendingArticlesSection";
+import { connectDB } from "@/lib/db";
+import publicContentService from "@/services/public-content.service";
+import { createPublicMetadata } from "@/lib/seo/metadata";
+import LatestBlogsSection, { type Blog } from "@/components/home/LatestBlogsSection";
 
-export const metadata: Metadata = {
-    title: "Insights on Technology, Marketing, AI & Data",
-    description:
-        "Read ADM insights on technology, digital marketing, artificial intelligence and data, with practical ideas for digital teams.",
-    alternates: { canonical: `${SITE_URL}/blogs` },
-    openGraph: {
-        type: "website",
-        title: "Insights on Technology, Marketing, AI & Data",
-        description:
-            "Practical perspectives from Arazi Digital Media on technology, marketing, AI and data.",
-        url: `${SITE_URL}/blogs`,
-    },
-};
+export const dynamic = "force-dynamic";
 
-export default function BlogPage() {
+export const metadata = createPublicMetadata({
+    title: "Insights on Technology, Marketing, AI & Data | Arazi Digital Media",
+    description: "Read ADM insights on technology, digital marketing, artificial intelligence and data, with practical ideas for digital teams.",
+    pathname: "/blogs",
+    openGraphDescription: "Practical perspectives from Arazi Digital Media on technology, marketing, AI and data.",
+});
+
+export default async function BlogPage() {
+    let initialBlogs: Blog[] = [];
+    let initialTotalPages = 1;
+    let initialError: string | null = null;
+
+    try {
+        await connectDB();
+        const result = await publicContentService.getBlogs({ page: 1, limit: 12 });
+        initialBlogs = result.blogs.map((record) => {
+            const blog = record as typeof record & {
+                featuredImage?: { url?: string } | null;
+                category?: { name?: string; title?: string } | null;
+            };
+
+            return {
+                _id: blog._id.toString(),
+                title: blog.title,
+                slug: blog.slug,
+                excerpt: blog.excerpt ?? "",
+                featuredImage: blog.featuredImage?.url ?? null,
+                category: blog.category?.name ?? blog.category?.title ?? "Insights",
+                publishedAt: blog.publishedAt?.toISOString(),
+                createdAt: blog.createdAt?.toISOString(),
+            };
+        });
+
+        initialTotalPages = result.pagination.totalPages;
+    } catch {
+        initialError = "Insights are temporarily unavailable. Please try again later.";
+    }
+
     return (
-        <>
-            <BlogHeroSection />
-            <FeaturedArticlesSection />
-            <TrendingArticlesSection />
-            <LatestArticlesSection />
-            <NewsletterCTASection />
-            <ReadingTopicsSection />
-            <AuthorSpotlightSection />
-            <BlogFAQSection />
-            <BlogFinalCTASection />
-        </>
-    )
+        <main>
+            <LatestBlogsSection
+                variant="page"
+                initialBlogs={initialBlogs}
+                initialTotalPages={initialTotalPages}
+                initialError={initialError}
+            />
+        </main>
+    );
 }

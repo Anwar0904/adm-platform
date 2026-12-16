@@ -138,4 +138,5 @@ class ConsultationRepository {
     }
 }
 
-export default new ConsultationRepository();
+const consultationRepository = new ConsultationRepository();
+export default consultationRepository;

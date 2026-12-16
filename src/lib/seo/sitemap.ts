@@ -5,6 +5,10 @@ export type SitemapContentRecord = {
   status: string;
   createdAt?: Date | string;
   updatedAt?: Date | string;
+  seo?: {
+    canonicalUrl?: string;
+    robots?: string;
+  };
 };
 
 const publicStaticPaths = [
@@ -50,7 +54,9 @@ export function createStaticSitemapEntries(
 function parseDate(value: Date | string | undefined): Date | undefined {
   if (value === undefined) return undefined;
   const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+  if (Number.isNaN(date.getTime())) return undefined;
+  const year = date.getUTCFullYear();
+  return year >= 1970 && year <= 9999 ? date : undefined;
 }
 
 export function createPublishedContentSitemapEntries(
@@ -66,17 +72,34 @@ export function createPublishedContentSitemapEntries(
 
   for (const record of records) {
     const slug = record.slug.trim();
+    const robots = (record.seo?.robots ?? "index,follow").toLowerCase().split(/[\s,]+/);
     if (
       record.status !== "published" ||
       !slug ||
       slug.includes("/") ||
       slug.includes("?") ||
-      slug.includes("#")
+      slug.includes("#") ||
+      robots.includes("noindex") ||
+      robots.includes("none")
     ) {
       continue;
     }
 
-    const url = `${normalizedBaseUrl}${normalizedPrefix}/${encodeURIComponent(slug)}`;
+    const routeUrl = `${normalizedBaseUrl}${normalizedPrefix}/${encodeURIComponent(slug)}`;
+    let url = routeUrl;
+    if (record.seo?.canonicalUrl?.trim()) {
+      try {
+        const canonical = new URL(record.seo.canonicalUrl.trim(), `${normalizedBaseUrl}/`);
+        if (canonical.protocol !== "https:" || canonical.username || canonical.password) continue;
+        if (canonical.origin !== new URL(normalizedBaseUrl).origin) continue;
+        canonical.search = "";
+        canonical.hash = "";
+        if (canonical.pathname !== "/") canonical.pathname = canonical.pathname.replace(/\/+$/, "");
+        url = canonical.toString();
+      } catch {
+        continue;
+      }
+    }
     if (entries.has(url)) continue;
 
     // `createdAt` describes publication/creation, not the last content edit.

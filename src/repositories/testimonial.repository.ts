@@ -1,6 +1,5 @@
 import {
     SortOrder,
-    Types,
 } from "mongoose";
 
 import { Testimonial } from "@/models/testimonial.model";
@@ -185,4 +184,5 @@ class TestimonialRepository {
     }
 }
 
-export default new TestimonialRepository();
+const testimonialRepository = new TestimonialRepository();
+export default testimonialRepository;

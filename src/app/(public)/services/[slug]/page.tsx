@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SITE_URL } from "@/config/site";
+import { canonicalUrl, createPublicMetadata, isValidPublicSlug, publicRobotsDirective, serializeJsonLd } from "@/lib/seo/metadata";
 
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 import Hero from "@/components/service-detail/Hero";
 import { RelatedServices } from "@/components/service-detail/related-services";
 import PillarServicePage from "@/components/services/PillarServicePage";
@@ -69,7 +69,16 @@ type ServiceView = {
   title: string;
   shortDescription: string;
   content: string;
-  seo?: { metaTitle?: string; metaDescription?: string; keywords?: string[] };
+  seo?: {
+    metaTitle?: string;
+    metaDescription?: string;
+    keywords?: string[];
+    canonicalUrl?: string;
+    ogTitle?: string;
+    ogDescription?: string;
+    ogImage?: string | null;
+    robots?: string;
+  };
   featuredImage?: string | null;
   image: string | null;
   featureList: Array<{ title: string; description?: string }>;
@@ -117,6 +126,11 @@ function normalizeService(service: unknown): ServiceView | null {
       metaTitle: typeof seoRecord.metaTitle === "string" ? seoRecord.metaTitle : undefined,
       metaDescription: typeof seoRecord.metaDescription === "string" ? seoRecord.metaDescription : undefined,
       keywords: Array.isArray(seoRecord.keywords) ? seoRecord.keywords.filter((item): item is string => typeof item === "string") : undefined,
+      canonicalUrl: typeof seoRecord.canonicalUrl === "string" ? seoRecord.canonicalUrl : undefined,
+      ogTitle: typeof seoRecord.ogTitle === "string" ? seoRecord.ogTitle : undefined,
+      ogDescription: typeof seoRecord.ogDescription === "string" ? seoRecord.ogDescription : undefined,
+      ogImage: resolveMediaUrl(seoRecord.ogImage),
+      robots: typeof seoRecord.robots === "string" ? seoRecord.robots : undefined,
     },
     featuredImage: resolveMediaUrl(plain.featuredImage),
     image: firstImage,
@@ -126,78 +140,52 @@ function normalizeService(service: unknown): ServiceView | null {
   };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
+  const unavailable = createPublicMetadata({
+    title: "Service unavailable | Arazi Digital Media",
+    description: "This service is currently unavailable.",
+    pathname: "/services",
+    robots: { index: false, follow: true },
+  });
+  if (!isValidPublicSlug(slug)) return unavailable;
 
   if (isPillarSlug(slug)) {
     const service = pillarServices[slug];
-    const url = `${SITE_URL}/services/${service.slug}`;
-
-    return {
-      title: { absolute: service.seo.metaTitle },
+    return createPublicMetadata({
+      title: service.seo.metaTitle,
       description: service.seo.metaDescription,
+      pathname: `/services/${encodeURIComponent(service.slug)}`,
       keywords: [...service.seo.keywords],
-      alternates: { canonical: url },
-      openGraph: {
-        type: "website",
-        title: service.seo.metaTitle,
-        description: service.seo.metaDescription,
-        url,
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: service.seo.metaTitle,
-        description: service.seo.metaDescription,
-      },
-    };
+    });
   }
 
-  await connectDB();
-
   try {
+    await connectDB();
     const record = await PublicContentService.getServiceBySlug(slug);
     const service = normalizeService(record);
 
-    if (!service) {
-      return { title: "Service Not Found" };
-    }
+    if (!service) return unavailable;
 
-    const url = `${SITE_URL}/services/${service.slug}`;
-
-    return {
-      title: service.seo?.metaTitle || service.title || "Service",
-      description: service.seo?.metaDescription || service.shortDescription || "Service details",
-      keywords: service.seo?.keywords || [],
-      alternates: { canonical: url },
-      robots: { index: true, follow: true },
-      openGraph: {
-        type: "website",
-        title: service.title,
-        description: service.seo?.metaDescription || service.shortDescription || "Service details",
-        url: url,
-        images: service.image ? [
-          {
-            url: service.image,
-            width: 1200,
-            height: 630,
-            alt: service.title,
-          }
-        ] : [],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: service.title,
-        description: service.seo?.metaDescription || service.shortDescription || "Service details",
-        images: service.image ? [service.image] : [],
-      },
-    };
+    return createPublicMetadata({
+      title: service.seo?.metaTitle || service.title,
+      description: service.seo?.metaDescription || service.shortDescription,
+      pathname: `/services/${encodeURIComponent(service.slug)}`,
+      canonicalOverride: service.seo?.canonicalUrl,
+      image: service.seo?.ogImage || service.image,
+      openGraphTitle: service.seo?.ogTitle || service.seo?.metaTitle || service.title,
+      openGraphDescription: service.seo?.ogDescription || service.seo?.metaDescription || service.shortDescription,
+      keywords: service.seo?.keywords,
+      robots: publicRobotsDirective(service.seo?.robots),
+    });
   } catch {
-    return { title: "Service Not Found" };
+    return unavailable;
   }
 }
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
+  if (!isValidPublicSlug(slug)) notFound();
 
   if (isPillarSlug(slug)) {
     return <PillarServicePage service={pillarServices[slug]} />;
@@ -224,9 +212,20 @@ export default async function ServiceDetailPage({ params }: Props) {
     .map((item) => normalizeService(item))
     .filter((item) => item && item.slug !== slug)
     .slice(0, 3) as Array<{ slug: string; title: string; shortDescription?: string; featuredImage?: unknown; image?: string | null }>;
+  const serviceUrl = canonicalUrl(`/services/${encodeURIComponent(currentService.slug)}`);
+  const serviceJsonLd = serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${serviceUrl}#service`,
+    name: currentService.title,
+    description: currentService.shortDescription,
+    url: serviceUrl,
+    provider: { "@id": `${new URL(serviceUrl).origin}/#organization` },
+  });
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serviceJsonLd }} />
       <Hero service={currentService} />
 
       <section className="relative px-4 py-20 sm:px-6 lg:px-8">
@@ -284,8 +283,14 @@ export default async function ServiceDetailPage({ params }: Props) {
 
             <div className="grid gap-5 md:grid-cols-3">
               {currentService.gallery.slice(0, 6).map((item: string, index: number) => (
-                <div key={`${item}-${index}`} className="overflow-hidden rounded-[24px] border border-white/10 bg-slate-900/70">
-                  <img src={item} alt={`${currentService.title} gallery ${index + 1}`} className="h-72 w-full object-cover transition duration-500 hover:scale-105" />
+                <div key={`${item}-${index}`} className="relative h-72 overflow-hidden rounded-[24px] border border-white/10 bg-slate-900/70">
+                  <CmsMediaImage
+                    src={item}
+                    alt={`${currentService.title} gallery ${index + 1}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                    className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                  />
                 </div>
               ))}
             </div>

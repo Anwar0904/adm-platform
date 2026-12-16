@@ -39,6 +39,11 @@ export type ApiBlog = {
     seo?: {
         metaTitle?: string;
         metaDescription?: string;
+        canonicalUrl?: string;
+        ogTitle?: string;
+        ogDescription?: string;
+        ogImage?: PopulatedValue | string | null;
+        robots?: string;
     };
     featured?: boolean;
     readingTime?: number;
@@ -63,7 +68,13 @@ function valueName(value: PopulatedValue | string | null | undefined, fallback: 
 
 function imageUrl(value: PopulatedValue | string | null | undefined) {
     if (typeof value === "string") return value;
-    return value?.url ?? value?.path ?? "https://images.unsplash.com/photo-1499756823156-0c0c9d8c2c5a?w=1600&q=80";
+    return value?.url ?? value?.path ?? "/home/team.jpeg";
+}
+
+function toIsoDate(value: string | Date | null | undefined) {
+    if (!value) return "";
+    const date = value instanceof Date ? value : new Date(value);
+    return Number.isFinite(date.getTime()) ? date.toISOString() : "";
 }
 
 function headings(content: string): TableOfContentsItem[] {
@@ -93,7 +104,7 @@ export function normalizeBlog(input: ApiBlog): BlogPost {
     const category = valueName(input.category, "Uncategorized");
     const tags = (input.tags ?? []).map((tag) => valueName(tag, "Tag"));
     const image = imageUrl(input.featuredImage);
-    const publishedAt = input.publishedAt ? new Date(input.publishedAt).toISOString() : new Date().toISOString();
+    const publishedAt = toIsoDate(input.publishedAt);
 
     return {
         id: toPlainString(input._id ?? input.id ?? input.slug),
@@ -112,7 +123,7 @@ export function normalizeBlog(input: ApiBlog): BlogPost {
         tableOfContents: headings(content),
         readingTime: input.readingTime ?? 1,
         publishedAt,
-        updatedAt: input.updatedAt ? new Date(input.updatedAt).toISOString() : publishedAt,
+        updatedAt: toIsoDate(input.updatedAt),
         author,
         views: input.views ?? 0,
         likes: 0,

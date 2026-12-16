@@ -240,7 +240,7 @@ class PublicContentService {
         return { blogs, pagination: pagination(query.page, query.limit, total) };
     }
 
-    async getBlogBySlug(slug: string) {
+    async getBlogBySlug(slug: string, options: { trackView?: boolean } = {}) {
         const blog = await Blog.findOne({ slug, status: CONTENT_STATUS.PUBLISHED, isDeleted: false })
             .select(publicFields)
             .populate("category", "name slug")
@@ -251,8 +251,10 @@ class PublicContentService {
 
         if (!blog) throw new ApiError(404, "Blog not found.");
 
-        await Blog.updateOne({ _id: blog._id }, { $inc: { views: 1 } });
-        blog.views += 1;
+        if (options.trackView !== false) {
+            await Blog.updateOne({ _id: blog._id }, { $inc: { views: 1 } });
+            blog.views += 1;
+        }
         return blog;
     }
 
@@ -409,8 +411,32 @@ class PublicContentService {
         return { faqs, pagination: pagination(query.page, query.limit, total) };
     }
 
+    async getPages(query: Pagination) {
+        const filter = {
+            status: CONTENT_STATUS.PUBLISHED,
+            isDeleted: false,
+            isHomePage: { $ne: true },
+        };
+        const [pages, total] = await Promise.all([
+            Page.find(filter)
+                .select(publicFields)
+                .populate("featuredImage")
+                .sort({ publishedAt: -1, createdAt: -1 })
+                .skip((query.page - 1) * query.limit)
+                .limit(query.limit),
+            Page.countDocuments(filter),
+        ]);
+
+        return { pages, pagination: pagination(query.page, query.limit, total) };
+    }
+
     async getPageBySlug(slug: string) {
-        const page = await Page.findOne({ slug, status: CONTENT_STATUS.PUBLISHED, isDeleted: false }).select(publicFields).populate("featuredImage");
+        const page = await Page.findOne({
+            slug,
+            status: CONTENT_STATUS.PUBLISHED,
+            isDeleted: false,
+            isHomePage: { $ne: true },
+        }).select(publicFields).populate("featuredImage");
         if (!page) throw new ApiError(404, "Page not found.");
         return page;
     }

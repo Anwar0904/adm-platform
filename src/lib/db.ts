@@ -37,8 +37,6 @@ export async function connectDB(): Promise<typeof mongoose> {
     );
 
     globalCache.promise = (async () => {
-      let lastError: unknown;
-
       for (const uri of candidates) {
         try {
           const connection = await mongoose.connect(uri, {
@@ -48,8 +46,8 @@ export async function connectDB(): Promise<typeof mongoose> {
           });
 
           return connection;
-        } catch (error) {
-          lastError = error;
+        } catch {
+          // Try the next configured URI.
         }
       }
 

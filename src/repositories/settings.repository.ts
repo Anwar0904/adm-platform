@@ -41,4 +41,5 @@ class SettingsRepository {
     }
 }
 
-export default new SettingsRepository();
+const settingsRepository = new SettingsRepository();
+export default settingsRepository;

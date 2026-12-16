@@ -191,4 +191,5 @@ class IndustryRepository {
     }
 }
 
-export default new IndustryRepository();
+const industryRepository = new IndustryRepository();
+export default industryRepository;

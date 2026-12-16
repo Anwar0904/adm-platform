@@ -6,7 +6,6 @@ import { ApiResponse } from "@/lib/api/api-response";
 import { handleApiError } from "@/lib/api/error-handler";
 
 import {
-    requireAuth,
     requirePermission,
 } from "@/lib/auth/require-auth";
 

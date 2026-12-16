@@ -5,7 +5,6 @@ import CompanyVideo from "@/components/about/CompanyVideo";
 import {
     companyCapabilities,
     companyContent,
-    companyMedia,
     companyMediaPoster,
 } from "@/components/about/company-content";
 
@@ -26,7 +25,6 @@ export default function CompanyOverview() {
 
                     <div className="mt-10 sm:mt-14 lg:mt-16">
                         <CompanyVideo
-                            src={companyMedia.companyHero}
                             poster={companyMediaPoster}
                             label="Company introduction"
                         />
@@ -53,7 +51,6 @@ export default function CompanyOverview() {
 
                     <div className="mt-10 grid items-center gap-8 sm:mt-14 lg:grid-cols-[1.45fr_0.75fr] lg:gap-16">
                         <CompanyVideo
-                            src={companyMedia.companyOverview}
                             poster={companyMediaPoster}
                             label="Company overview"
                         />
@@ -138,7 +135,6 @@ export default function CompanyOverview() {
                                 }`}
                             >
                                 <CompanyVideo
-                                    src={capability.media}
                                     poster={companyMediaPoster}
                                     label={`${capability.title} capability`}
                                 />
@@ -170,68 +166,6 @@ export default function CompanyOverview() {
             })}
 
             <section
-                id="our-story"
-                aria-labelledby="story-heading"
-                className="bg-surface-alt py-16 sm:py-20 lg:py-28"
-            >
-                <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-                    <div className="grid gap-7 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
-                        <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-text-soft">
-                                Company story
-                            </p>
-                            <h2
-                                id="story-heading"
-                                className="mt-3 text-3xl font-medium tracking-[-0.035em] sm:text-4xl"
-                            >
-                                Our Story
-                            </h2>
-                            <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-300">
-                                {companyContent.story.status}
-                            </p>
-                        </div>
-                        <p className="max-w-4xl text-2xl font-medium leading-snug tracking-[-0.025em] text-text sm:text-3xl lg:text-[2.6rem]">
-                            {companyContent.story.text}
-                        </p>
-                    </div>
-
-                    <div className="mt-14 grid gap-10 border-t border-border pt-9 sm:mt-20 sm:grid-cols-2 sm:gap-14 lg:mt-24">
-                        <article aria-labelledby="vision-heading">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-300">
-                                {companyContent.vision.status}
-                            </p>
-                            <h3
-                                id="vision-heading"
-                                className="mt-4 text-2xl font-medium tracking-tight sm:text-3xl"
-                            >
-                                Our Vision
-                            </h3>
-                            <p className="mt-4 max-w-xl text-base leading-7 text-text-muted sm:text-lg sm:leading-8">
-                                {companyContent.vision.text}
-                            </p>
-                        </article>
-                        <article
-                            aria-labelledby="mission-heading"
-                            className="border-t border-border pt-8 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0 lg:pl-14"
-                        >
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-300">
-                                {companyContent.mission.status}
-                            </p>
-                            <h3
-                                id="mission-heading"
-                                className="mt-4 text-2xl font-medium tracking-tight sm:text-3xl"
-                            >
-                                Our Mission
-                            </h3>
-                            <p className="mt-4 max-w-xl text-base leading-7 text-text-muted sm:text-lg sm:leading-8">
-                                {companyContent.mission.text}
-                            </p>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            <section
                 id="selected-work"
                 aria-labelledby="selected-work-heading"
                 className="bg-surface py-16 text-text sm:py-20 lg:py-28"
@@ -260,7 +194,6 @@ export default function CompanyOverview() {
                     </div>
 
                     <CompanyVideo
-                        src={companyMedia.selectedWork}
                         poster={companyMediaPoster}
                         label="Selected work media preview"
                     />
@@ -272,7 +205,6 @@ export default function CompanyOverview() {
                 className="relative isolate min-h-[34rem] overflow-hidden bg-surface sm:min-h-[42rem] lg:min-h-[50rem]"
             >
                 <CompanyVideo
-                    src={companyMedia.closingCampaign}
                     poster={companyMediaPoster}
                     label="Closing campaign"
                     cover

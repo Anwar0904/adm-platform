@@ -5,6 +5,7 @@ import { Edit3, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { PERMISSIONS } from "@/constants/permissions";
 import { canAccessAdminPermission } from "@/lib/permissions/admin-access";
 import { requestTestimonialWrite } from "@/lib/admin/testimonials-api";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 type Status = "published" | "draft" | "archived";
 type Media = { _id?: string; url?: string; secureUrl?: string; secure_url?: string };
@@ -253,7 +254,7 @@ export default function TestimonialsManagement() {
             {loading ? <p role="status" className="rounded-2xl bg-white py-16 text-center text-slate-500">Loading testimonials…</p> : filtered.length ? (
                 <section className="grid gap-5 lg:grid-cols-2">{filtered.map((item) => <article key={item._id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                     <div className="flex items-start justify-between gap-4">
-                        <div className="flex min-w-0 items-center gap-4">{mediaUrl(item.avatar) ? <img src={mediaUrl(item.avatar) ?? undefined} alt="" className="h-14 w-14 rounded-2xl object-cover" /> : <div aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 font-bold text-blue-700">{item.clientName.charAt(0).toUpperCase()}</div>}
+                        <div className="flex min-w-0 items-center gap-4">{mediaUrl(item.avatar) ? <CmsMediaImage src={mediaUrl(item.avatar) ?? ""} alt="" width={56} height={56} sizes="56px" className="h-14 w-14 rounded-2xl object-cover" /> : <div aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 font-bold text-blue-700">{item.clientName.charAt(0).toUpperCase()}</div>}
                             <div className="min-w-0"><h2 className="truncate font-black text-slate-900">{item.clientName}</h2><p className="mt-0.5 truncate text-sm font-semibold text-blue-600">{item.designation || "Client"}</p><p className="mt-0.5 truncate text-xs text-slate-400">{item.company}</p></div>
                         </div>
                         <div className="flex gap-1">{canUpdate && <button aria-label={`Edit ${item.clientName}`} onClick={() => openEdit(item)} className="rounded-xl p-2.5 text-slate-400 hover:bg-blue-50 hover:text-blue-600"><Edit3 size={17} /></button>}{canDelete && <button aria-label={`Delete ${item.clientName}`} onClick={() => setDeleting(item)} className="rounded-xl p-2.5 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={17} /></button>}</div>

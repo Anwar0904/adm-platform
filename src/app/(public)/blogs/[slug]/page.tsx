@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { SITE_URL } from "@/config/site";
+import { CANONICAL_SITE_URL } from "@/config/site";
+import { canonicalUrl, createPublicMetadata, isValidPublicSlug, publicRobotsDirective, serializeJsonLd } from "@/lib/seo/metadata";
 
 import { connectDB } from "@/lib/db";
 import PublicContentService from "@/services/public-content.service";
@@ -23,85 +23,51 @@ interface Props {
 
 export async function generateMetadata({
     params,
-}: Props): Promise<Metadata> {
+}: Props) {
     const { slug } = await params;
+    const unavailableMetadata = createPublicMetadata({
+        title: "Article unavailable | Arazi Digital Media",
+        description: "This article is currently unavailable.",
+        pathname: "/blogs",
+        robots: { index: false, follow: true },
+    });
+    if (!isValidPublicSlug(slug)) return unavailableMetadata;
 
-    await connectDB();
     let record;
 
     try {
-        record = await PublicContentService.getBlogBySlug(slug);
+        await connectDB();
+        record = await PublicContentService.getBlogBySlug(slug, { trackView: false });
     } catch {
-        return {
-            title: "Article unavailable | Arazi Digital Media",
-            robots: { index: false, follow: true },
-        };
+        return unavailableMetadata;
     }
 
-    if (!record) {
-        return {
-            title: "Article unavailable | Arazi Digital Media",
-            robots: { index: false, follow: true },
-        };
-    }
+    if (!record) return unavailableMetadata;
 
-    const blog = normalizeBlog(record.toJSON() as unknown as ApiBlog);
+    const source = record.toJSON() as unknown as ApiBlog;
+    const blog = normalizeBlog(source);
 
-    if (!blog) {
-        return {
-            title: "Blog Not Found",
-        };
-    }
+    if (!blog) return unavailableMetadata;
 
-    const url = `${SITE_URL}/blogs/${blog.slug}`;
-    const authorName = blog.author.name;
-    const tagNames = blog.tags;
-
-    return {
+    const authorName = typeof source.author === "object" && source.author ? source.author.name : undefined;
+    const sourceImage = typeof source.seo?.ogImage === "object" && source.seo.ogImage
+        ? source.seo.ogImage.url ?? source.seo.ogImage.path
+        : undefined;
+    return createPublicMetadata({
         title: blog.seoTitle || blog.title,
-
-        alternates: { canonical: url },
-
-        robots: { index: true, follow: true },
-
-        description:
-            blog.metaDescription || blog.excerpt,
-
-        keywords: tagNames,
-
+        description: blog.metaDescription || blog.excerpt,
+        pathname: `/blogs/${encodeURIComponent(blog.slug)}`,
+        canonicalOverride: source.seo?.canonicalUrl,
+        image: sourceImage || blog.featuredImage,
+        openGraphTitle: source.seo?.ogTitle || blog.title,
+        openGraphDescription: source.seo?.ogDescription || blog.metaDescription || blog.excerpt,
+        type: "article",
+        robots: publicRobotsDirective(source.seo?.robots),
         authors: authorName ? [{ name: authorName }] : undefined,
-
-        openGraph: {
-            type: "article",
-            title: blog.title,
-
-            description:
-                blog.metaDescription || blog.excerpt,
-
-            url: url,
-
-            images: blog.featuredImage ? [
-                {
-                    url: blog.featuredImage,
-                    width: 1200,
-                    height: 630,
-                    alt: blog.title,
-                }
-            ] : [],
-
-            publishedTime: blog.publishedAt ? new Date(blog.publishedAt).toISOString() : undefined,
-
-            tags: tagNames,
-        },
-
-        twitter: {
-            card: "summary_large_image",
-            title: blog.title,
-            description: blog.metaDescription || blog.excerpt,
-            images: blog.featuredImage ? [blog.featuredImage] : [],
-            creator: authorName ? `@${authorName.replace(/\s+/g, '')}` : undefined,
-        },
-    };
+        publishedTime: blog.publishedAt || undefined,
+        updatedTime: blog.updatedAt || undefined,
+        tags: blog.tags,
+    });
 }
 
 export default async function BlogDetailsPage({
@@ -109,6 +75,8 @@ export default async function BlogDetailsPage({
 }: Props) {
     const { slug } =
         await params;
+
+    if (!isValidPublicSlug(slug)) notFound();
 
     await connectDB();
     let record;
@@ -120,6 +88,26 @@ export default async function BlogDetailsPage({
 
     const blog = normalizeBlog(record.toJSON() as unknown as ApiBlog);
 
+    const source = record.toJSON() as unknown as ApiBlog;
+    const authorName = typeof source.author === "object" && source.author ? source.author.name : undefined;
+    const articleUrl = canonicalUrl(`/blogs/${encodeURIComponent(blog.slug)}`, source.seo?.canonicalUrl);
+    const articleJsonLd: Record<string, unknown> = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "@id": `${articleUrl}#article`,
+        headline: blog.title,
+        description: blog.metaDescription || blog.excerpt,
+        image: blog.featuredImage,
+        mainEntityOfPage: {
+            "@type": "WebPage",
+            "@id": articleUrl,
+        },
+        publisher: { "@id": `${new URL(CANONICAL_SITE_URL).origin}/#organization` },
+    };
+    if (blog.publishedAt) articleJsonLd.datePublished = blog.publishedAt;
+    if (blog.updatedAt) articleJsonLd.dateModified = blog.updatedAt;
+    if (authorName) articleJsonLd.author = { "@type": "Person", name: authorName };
+
     const relatedResult = await PublicContentService.getBlogs({
         page: 1,
         limit: 4,
@@ -130,6 +118,7 @@ export default async function BlogDetailsPage({
 
     return (
         <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }} />
             <BlogHero
                 blog={blog}
             />

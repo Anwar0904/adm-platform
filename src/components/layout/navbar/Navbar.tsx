@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -16,9 +17,11 @@ function NavLogo({ compact = false }: { compact?: boolean }) {
                 <div className={`brand-gradient relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-brand transition-all duration-300 group-hover:-translate-y-0.5 ${compact ? "h-6 w-6 sm:h-7 sm:w-7" : "h-7 w-7 sm:h-9 sm:w-9"}`}>
                     <div className="absolute inset-0 bg-white/10" />
 
-                    <img
+                    <Image
                         src="/logo.png"
                         alt="ADM logo"
+                        width={36}
+                        height={36}
                         className={`relative object-contain ${compact ? "h-5 w-5 sm:h-6 sm:w-6" : "h-7 w-7 sm:h-7 sm:w-7"}`}
                     />
                 </div>
@@ -95,7 +98,10 @@ export default function Navbar() {
     const [desktopOpenMenu, setDesktopOpenMenu] = useState<string | null>(null);
     const [scrolled, setScrolled] = useState(false);
     const desktopTriggerRefs = useRef<Record<string, HTMLElement | null>>({});
+    const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+    const mobilePanelRef = useRef<HTMLDivElement>(null);
     const suppressDesktopFocusOpen = useRef(false);
+    const previousBodyOverflow = useRef("");
     const primaryNavigationItem = navigation.find(
         (item) => "primary" in item && item.primary
     );
@@ -114,23 +120,73 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    useEffect(() => {
-        if (open) {
-            document.body.style.overflow = "hidden";
-        } else {
-            document.body.style.overflow = "";
-        }
-
-        return () => {
-            document.body.style.overflow = "";
-        };
-    }, [open]);
-
     const closeMenu = () => {
         setOpen(false);
         setAboutOpen(false);
         setServicesOpen(false);
     };
+
+    const closeMobileMenu = () => {
+        closeMenu();
+        mobileTriggerRef.current?.focus();
+    };
+
+    useEffect(() => {
+        if (!open) return;
+
+        previousBodyOverflow.current = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        return () => {
+            document.body.style.overflow = previousBodyOverflow.current;
+        };
+    }, [open]);
+
+    useEffect(() => {
+        if (!open) return;
+
+        const panel = mobilePanelRef.current;
+        if (!panel) return;
+
+        const getFocusableElements = () =>
+            Array.from(
+                panel.querySelectorAll<HTMLElement>(
+                    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                )
+            ).filter((element) => element.getClientRects().length > 0);
+
+        const focusableElements = getFocusableElements();
+        focusableElements[0]?.focus();
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                setOpen(false);
+                setAboutOpen(false);
+                setServicesOpen(false);
+                mobileTriggerRef.current?.focus();
+                return;
+            }
+
+            if (event.key !== "Tab") return;
+
+            const elements = getFocusableElements();
+            const first = elements[0];
+            const last = elements.at(-1);
+            if (!first || !last) return;
+
+            if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+    }, [open]);
 
     return (
         <header className={`site-nav sticky top-0 z-50 w-full bg-slate-950/60 transition-all duration-300 ${scrolled ? "shadow-[0_20px_50px_rgba(8,15,30,0.45)] backdrop-blur-md" : "shadow-none"}`}>
@@ -302,6 +358,7 @@ export default function Navbar() {
                     )}
 
                     <button
+                        ref={mobileTriggerRef}
                         type="button"
                         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
                         aria-expanded={open}
@@ -318,11 +375,17 @@ export default function Navbar() {
                     <button
                         type="button"
                         aria-label="Close menu"
-                        onClick={closeMenu}
+                        onClick={closeMobileMenu}
                         className="absolute inset-0 bg-slate-950/30"
                     />
 
-                    <div className="absolute inset-x-0 top-0 flex h-screen flex-col bg-surface shadow-2xl">
+                    <div
+                        ref={mobilePanelRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Mobile navigation"
+                        className="absolute inset-x-0 top-0 flex h-screen flex-col bg-surface shadow-2xl"
+                    >
                         <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-5 sm:px-6">
                             <Link href="/" onClick={closeMenu} className="text-lg font-bold text-text">
                                 ADM
@@ -331,7 +394,7 @@ export default function Navbar() {
                             <button
                                 type="button"
                                 aria-label="Close navigation"
-                                onClick={closeMenu}
+                                onClick={closeMobileMenu}
                                 className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-text-muted transition hover:bg-surface-alt"
                             >
                                 <X size={21} />

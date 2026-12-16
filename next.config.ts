@@ -1,31 +1,12 @@
 import type { NextConfig } from "next";
+import { getDeploymentIndexingHeaders } from "./src/config/deployment-policy";
+import { imageRemotePatterns } from "./src/config/image-remote-patterns";
 
 const nextConfig: NextConfig = {
   // Allows validation builds to avoid colliding with an active .next dev server.
   distDir: process.env.ADM_NEXT_DIST_DIR || ".next",
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "encrypted-tbn0.gstatic.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "randomuser.me",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "**.public.blob.vercel-storage.com",
-        pathname: "/**",
-      },
-    ],
+    remotePatterns: imageRemotePatterns,
   },
   turbopack: {
     root: process.cwd(),
@@ -55,6 +36,7 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "geolocation=(), microphone=(), camera=()",
           },
+          ...getDeploymentIndexingHeaders(process.env.VERCEL_ENV),
         ],
       },
     ];

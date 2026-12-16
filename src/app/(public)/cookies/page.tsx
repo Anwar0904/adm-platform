@@ -1,12 +1,11 @@
-import type { Metadata } from "next";
+import { createPublicMetadata } from "@/lib/seo/metadata";
 import LegalPage, { legalIcons, type LegalSection } from "@/components/legal/LegalPage";
-import { SITE_URL } from "@/config/site";
 
-export const metadata: Metadata = {
-    title: "Cookie Policy",
+export const metadata = createPublicMetadata({
+    title: "Cookie Policy | Arazi Digital Media",
     description: "Understand how Arazi Digital Media uses cookies and similar technologies.",
-    alternates: { canonical: `${SITE_URL}/cookies` },
-};
+    pathname: "/cookies",
+});
 
 const sections: LegalSection[] = [
     {

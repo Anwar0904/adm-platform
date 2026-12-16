@@ -28,8 +28,8 @@ export default function LatestArticlesSection() {
         () =>
             [...blogPosts].sort(
                 (a, b) =>
-                    new Date(b.publishedAt).getTime() -
-                    new Date(a.publishedAt).getTime()
+                    (Date.parse(b.publishedAt) || 0) -
+                    (Date.parse(a.publishedAt) || 0)
             ),
         [blogPosts]
     );
@@ -147,13 +147,12 @@ export default function LatestArticlesSection() {
                                 {/* Stats */}
 
                                 <div className="mt-8 flex flex-wrap gap-5 text-sm text-slate-500">
-                                    <span className="flex items-center gap-2">
-                                        <CalendarDays size={15} />
-
-                                        {new Date(
-                                            article.publishedAt
-                                        ).toLocaleDateString()}
-                                    </span>
+                                    {article.publishedAt && Number.isFinite(Date.parse(article.publishedAt)) && (
+                                        <span className="flex items-center gap-2">
+                                            <CalendarDays size={15} />
+                                            {new Date(article.publishedAt).toLocaleDateString()}
+                                        </span>
+                                    )}
 
                                     <span className="flex items-center gap-2">
                                         <Clock3 size={15} />

@@ -1,5 +1,4 @@
 type Props = {
-    src: string;
     poster: string;
     label: string;
     className?: string;

@@ -328,4 +328,5 @@ class ServiceService {
     }
 }
 
-export default new ServiceService();
+const serviceService = new ServiceService();
+export default serviceService;

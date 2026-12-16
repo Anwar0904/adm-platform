@@ -1,4 +1,4 @@
-import mongoose, {
+import {
     SortOrder,
     Types,
 } from "mongoose";
@@ -10,8 +10,6 @@ import { ApiError } from "@/lib/api/api-error";
 import MediaRepository from "@/repositories/media.repository";
 
 import { ContentStatus } from "@/enums";
-
-import { IMedia } from "@/types/media.types";
 
 import {
     CreateMediaInput,
@@ -236,4 +234,5 @@ class MediaService {
     }
 }
 
-export default new MediaService();
+const mediaService = new MediaService();
+export default mediaService;

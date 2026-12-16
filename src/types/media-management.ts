@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-    CreateMediaSchema,
     UpdateMediaSchema,
     MediaQuerySchema,
 } from "@/validators/media.validator";

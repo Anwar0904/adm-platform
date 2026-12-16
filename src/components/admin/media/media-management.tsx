@@ -22,6 +22,7 @@ import {
     Video,
     X,
 } from "lucide-react";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 type MediaItem = {
     id: string;
@@ -492,13 +493,15 @@ export default function MediaManagement() {
                                             {item.type ===
                                                 "image" &&
                                                 item.url ? (
-                                                <img
+                                                <CmsMediaImage
                                                     src={
                                                         item.url
                                                     }
                                                     alt={
                                                         item.name
                                                     }
+                                                    fill
+                                                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
                                                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                                 />
                                             ) : (
@@ -582,13 +585,16 @@ export default function MediaManagement() {
                                             {item.type ===
                                                 "image" &&
                                                 item.url ? (
-                                                <img
+                                                <CmsMediaImage
                                                     src={
                                                         item.url
                                                     }
                                                     alt={
                                                         item.name
                                                     }
+                                                    width={56}
+                                                    height={56}
+                                                    sizes="56px"
                                                     className="h-full w-full object-cover"
                                                 />
                                             ) : (
@@ -702,19 +708,19 @@ export default function MediaManagement() {
                         </button>
 
                         <div className="flex max-h-[90vh] flex-col lg:flex-row">
-                            <div className="flex min-h-[300px] flex-1 items-center justify-center bg-slate-100 p-6">
+                            <div className="relative flex min-h-[300px] flex-1 items-center justify-center bg-slate-100 p-6">
                                 {selected.type ===
                                     "image" &&
                                     selected.url ? (
-                                    <img
-                                        src={
-                                            selected.url
-                                        }
-                                        alt={
-                                            selected.name
-                                        }
-                                        className="max-h-[65vh] max-w-full rounded-xl object-contain"
-                                    />
+                                    <div className="absolute inset-6">
+                                        <CmsMediaImage
+                                            src={selected.url}
+                                            alt={selected.name}
+                                            fill
+                                            sizes="(max-width: 1024px) 100vw, 65vw"
+                                            className="rounded-xl object-contain"
+                                        />
+                                    </div>
                                 ) : (
                                     <FileText
                                         size={

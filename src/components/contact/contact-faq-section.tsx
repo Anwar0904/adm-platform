@@ -27,25 +27,25 @@ const faqs = [
         category: "Pricing",
         question: "Do you provide fixed-price quotations?",
         answer:
-            "Yes. After understanding your requirements, we prepare a transparent proposal with estimated cost, timeline and deliverables.",
+            "Cost and timing depend on the project scope and constraints. Share the requirements you know so these can be discussed in context.",
     },
     {
         category: "Development",
         question: "Which technologies do you specialize in?",
         answer:
-            "We build solutions using Next.js, React, AI, Node.js, Cloud, DevOps, Blockchain, Mobile Apps and modern enterprise technologies.",
+            "ADM's public capabilities are Technology, Marketing, AI and Data. Specific tools and platforms depend on the needs and constraints of each project.",
     },
     {
         category: "Support",
         question: "Do you provide post-launch support?",
         answer:
-            "Yes. We provide maintenance, monitoring, feature enhancements and long-term technical support after deployment.",
+            "If ongoing support is relevant, include it in your inquiry so scope and options can be discussed.",
     },
     {
         category: "Consultation",
-        question: "Is the initial consultation free?",
+        question: "How do I request a consultation?",
         answer:
-            "Share your goals and questions; the team can discuss whether an initial conversation is useful.",
+            "Use the consultation request form to share your goals and questions. You can ask about scope, scheduling and any applicable fees before confirming.",
     },
 ];
 

@@ -6,19 +6,12 @@ import TrustSection from "@/components/testimonials/trust-section";
 import Link from "next/link";
 import { publicProofVisibility } from "@/config/public-proof-visibility";
 
-export const metadata: Metadata = {
-    title: { absolute: "Testimonials | Arazi Digital Media" },
-    description:
-        "Read testimonials and perspectives published by Arazi Digital Media about client experiences and project work.",
-    alternates: { canonical: `${SITE_URL}/testimonials` },
-    openGraph: {
-        type: "website",
-        title: "Testimonials | Arazi Digital Media",
-        description:
-            "Testimonials and perspectives published by Arazi Digital Media.",
-        url: `${SITE_URL}/testimonials`,
-    },
-};
+export const metadata = createPublicMetadata({
+    title: "Testimonials | Arazi Digital Media",
+    description: "Read testimonials and perspectives published by Arazi Digital Media about client experiences and project work.",
+    pathname: "/testimonials",
+    openGraphDescription: "Testimonials and perspectives published by Arazi Digital Media.",
+});
 
 
 export default function TestimonialsPage() {
@@ -45,5 +38,4 @@ export default function TestimonialsPage() {
         )
     );
 }
-import type { Metadata } from "next";
-import { SITE_URL } from "@/config/site";
+import { createPublicMetadata } from "@/lib/seo/metadata";

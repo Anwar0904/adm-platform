@@ -406,4 +406,5 @@ class IndustryService {
     }
 }
 
-export default new IndustryService();
+const industryService = new IndustryService();
+export default industryService;

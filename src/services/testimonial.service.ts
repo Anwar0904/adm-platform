@@ -422,4 +422,5 @@ class TestimonialService {
     }
 }
 
-export default new TestimonialService();
+const testimonialService = new TestimonialService();
+export default testimonialService;

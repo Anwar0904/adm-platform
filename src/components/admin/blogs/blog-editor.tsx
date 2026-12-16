@@ -25,6 +25,7 @@ import {
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 type BlogStatus =
     | "draft"
@@ -2290,19 +2291,21 @@ export default function BlogEditor({
                         <div className="mt-5">
                             {selectedMedia ? (
                                 <div className="overflow-hidden rounded-xl border border-slate-200">
-                                    <div className="aspect-video bg-slate-100">
+                                    <div className="relative aspect-video bg-slate-100">
                                         {getMediaUrl(
                                             selectedMedia
                                         ) && (
-                                                <img
+                                                <CmsMediaImage
                                                     src={getMediaUrl(
                                                         selectedMedia
-                                                    )}
+                                                    )!}
                                                     alt={
                                                         selectedMedia.alt ??
                                                         selectedMedia.title ??
                                                         ""
                                                     }
+                                                    fill
+                                                    sizes="(max-width: 640px) 100vw, 640px"
                                                     className="h-full w-full object-cover"
                                                 />
                                             )}
@@ -2491,9 +2494,11 @@ function Avatar({
 }) {
     if (user?.avatar) {
         return (
-            <img
+            <CmsMediaImage
                 src={user.avatar}
                 alt={user.name}
+                width={40}
+                height={40}
                 className="h-10 w-10 shrink-0 rounded-full object-cover"
             />
         );
@@ -2705,7 +2710,7 @@ function MediaPicker({
                                         >
                                             <div className="relative aspect-video bg-slate-100">
                                                 {url && (
-                                                    <img
+                                                    <CmsMediaImage
                                                         src={
                                                             url
                                                         }
@@ -2714,6 +2719,8 @@ function MediaPicker({
                                                             item.title ??
                                                             ""
                                                         }
+                                                        fill
+                                                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
                                                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                                                     />
                                                 )}
@@ -2794,12 +2801,14 @@ function Preview({
 
             <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 {image && (
-                    <div className="aspect-[21/9] bg-slate-100">
-                        <img
+                    <div className="relative aspect-[21/9] bg-slate-100">
+                        <CmsMediaImage
                             src={image}
                             alt={
                                 form.title
                             }
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 900px"
                             className="h-full w-full object-cover"
                         />
                     </div>

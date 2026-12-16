@@ -47,7 +47,7 @@ export const faqs: FAQ[] = [
         category: "general",
         question: "Who do you work with?",
         answer:
-            "We work with startups, SMEs, enterprises, government organizations, and international clients across multiple industries.",
+            "Share the organization, audience and constraints involved in your inquiry so ADM can understand the context and discuss fit.",
     },
 
     {
@@ -63,7 +63,7 @@ export const faqs: FAQ[] = [
         category: "development",
         question: "How long does a project usually take?",
         answer:
-            "Project timelines depend on complexity. Small projects may take 2–4 weeks, while enterprise solutions typically require several months.",
+            "Timing depends on scope, dependencies and constraints. These can be discussed after the project context is understood.",
     },
 
     {
@@ -79,7 +79,7 @@ export const faqs: FAQ[] = [
         category: "support",
         question: "Do you provide maintenance after delivery?",
         answer:
-            "Yes. We provide continuous maintenance, monitoring, updates, security patches, and long-term technical support.",
+            "If ongoing support is relevant, include it in the inquiry so its scope and availability can be discussed.",
     },
 
     {
@@ -87,14 +87,14 @@ export const faqs: FAQ[] = [
         category: "support",
         question: "Can I request future enhancements?",
         answer:
-            "Absolutely. Every solution is built to scale, making future improvements and feature additions straightforward.",
+            "Future enhancements can be discussed as part of project scope and technical planning.",
     },
 
     {
         id: "8",
         category: "pricing",
-        question: "Do you offer free consultation?",
+        question: "How do I ask about a consultation?",
         answer:
-            "Yes. Every client receives an initial consultation to discuss requirements, goals, timelines, and the best technical approach.",
+            "Use the consultation request form to share your goals and ask about scope, scheduling and any applicable fees before confirming.",
     },
 ];

@@ -3,6 +3,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -88,9 +89,11 @@ export default function ServicesHeroSection() {
             className="relative"
           >
             <div className="overflow-hidden rounded-[32px] border border-white/10 bg-slate-900/70 shadow-[0_30px_80px_rgba(2,6,23,0.7)] backdrop-blur-xl">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80"
                 alt="ADM Services"
+                width={1200}
+                height={800}
                 className="h-[320px] w-full object-cover sm:h-[420px] lg:h-[580px]"
               />
             </div>

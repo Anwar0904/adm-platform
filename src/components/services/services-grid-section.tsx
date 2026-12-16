@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -82,9 +83,11 @@ export default function ServicesGridSection() {
               className="group scroll-mt-28 overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70 shadow-[0_22px_60px_rgba(15,23,42,0.45)] transition-all duration-500 hover:-translate-y-2 hover:border-blue-400/50 hover:shadow-[0_25px_80px_rgba(37,99,235,0.25)]"
             >
               <div className="relative overflow-hidden">
-                <img
+                <Image
                   src={service.image}
                   alt={service.title}
+                  width={900}
+                  height={600}
                   className="h-64 w-full object-cover transition duration-700 group-hover:scale-110"
                 />
 

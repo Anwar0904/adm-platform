@@ -22,6 +22,7 @@ import {
     X,
 } from "lucide-react";
 import { portfolioStatusLabel } from "@/utils/portfolio-admin-status";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 
 /* =========================================================
    TYPES
@@ -146,12 +147,6 @@ function getCategoryName(
     }
 
     return category?.name || "";
-}
-
-function getMediaUrl(media?: Media | null) {
-    if (!media) return "";
-
-    return media.url;
 }
 
 function formatFileSize(size: number) {
@@ -1100,7 +1095,7 @@ export default function PortfolioManagement() {
 
                                     <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                                         {image ? (
-                                            <img
+                                            <CmsMediaImage
                                                 src={
                                                     image
                                                 }
@@ -1113,6 +1108,8 @@ export default function PortfolioManagement() {
                                                         project.title
                                                         : project.title
                                                 }
+                                                fill
+                                                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                                                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                                             />
                                         ) : (
@@ -1445,7 +1442,7 @@ export default function PortfolioManagement() {
                                             <div className="relative h-32 w-full overflow-hidden rounded-xl bg-slate-200 sm:w-52">
                                                 {featuredImage.type ===
                                                     "image" ? (
-                                                    <img
+                                                    <CmsMediaImage
                                                         src={
                                                             featuredImage.url
                                                         }
@@ -1453,6 +1450,8 @@ export default function PortfolioManagement() {
                                                             featuredImage.alt ||
                                                             featuredImage.originalName
                                                         }
+                                                        fill
+                                                        sizes="(max-width: 640px) 100vw, 208px"
                                                         className="h-full w-full object-cover"
                                                     />
                                                 ) : (
@@ -1833,10 +1832,10 @@ export default function PortfolioManagement() {
                                                 }
                                                 className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition hover:border-blue-500 hover:shadow-lg"
                                             >
-                                                <div className="aspect-square overflow-hidden bg-slate-100">
+                                                <div className="relative aspect-square overflow-hidden bg-slate-100">
                                                     {item.type ===
                                                         "image" ? (
-                                                        <img
+                                                        <CmsMediaImage
                                                             src={
                                                                 item.url
                                                             }
@@ -1844,6 +1843,8 @@ export default function PortfolioManagement() {
                                                                 item.alt ||
                                                                 item.originalName
                                                             }
+                                                            fill
+                                                            sizes="(max-width: 640px) 50vw, (max-width: 1280px) 25vw, 200px"
                                                             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                                                         />
                                                     ) : item.type ===
