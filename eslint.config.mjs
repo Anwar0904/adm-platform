@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Allow ADM_NEXT_DIST_DIR validation builds without linting generated output.
+    ".next-*/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
