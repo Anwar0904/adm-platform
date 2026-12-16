@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
+import { requestAdminBlogApi } from "@/lib/admin/blogs-client";
 import {
     Edit3,
     Eye,
@@ -40,13 +41,15 @@ export default function BlogsManagement() {
         useState<Blog[]>([]);
 
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState("");
+    const [actionError, setActionError] = useState("");
 
     async function loadBlogs() {
+        setLoading(true);
+        setLoadError("");
         try {
-            const response = await fetch("/api/blogs?limit=100", { cache: "no-store" });
-            if (!response.ok) throw new Error("Unable to load blogs.");
-
-            const body = await response.json() as {
+            const body = await requestAdminBlogApi<{
+                success: boolean;
                 data?: {
                     blogs?: Array<{
                         _id: string;
@@ -63,7 +66,7 @@ export default function BlogsManagement() {
                         publishedAt?: string | null;
                     }>
                 };
-            };
+            }>("/api/blogs?limit=100", { cache: "no-store" });
 
             setBlogs((body.data?.blogs ?? []).map((blog) => ({
                 id: blog._id,
@@ -72,20 +75,24 @@ export default function BlogsManagement() {
                 excerpt: blog.excerpt ?? "",
                 category: blog.category?.name ?? "Uncategorized",
                 author: blog.author?.name ?? "ADM Team",
-                coverImage: blog.featuredImage?.url ?? blog.featuredImage?.path ?? "https://images.unsplash.com/photo-1499756823156-0c0c9d8c2c5a?w=900&q=80",
+                coverImage: blog.featuredImage?.url ?? blog.featuredImage?.path ?? "",
                 status: blog.status === "published" ? "Published" : "Draft",
                 featured: blog.featured,
                 views: blog.views,
                 readingTime: blog.readingTime,
                 publishedAt: blog.publishedAt ?? "",
             })));
+            return true;
+        } catch (error) {
+            setLoadError(error instanceof Error ? error.message : "Unable to load blogs.");
+            return false;
         } finally {
             setLoading(false);
         }
     }
 
     useEffect(() => {
-        loadBlogs().catch(() => setBlogs([]));
+        void Promise.resolve().then(loadBlogs);
     }, []);
 
     const [search, setSearch] =
@@ -176,25 +183,40 @@ export default function BlogsManagement() {
         const blog = blogs.find((item) => item.id === id);
         if (!blog) return;
 
-        await fetch(`/api/blogs/${id}/status`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: blog.status === "Published" ? "draft" : "published" }),
-        });
-        await loadBlogs();
+        setActionError("");
+        try {
+            await requestAdminBlogApi(`/api/blogs/${id}/status`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: blog.status === "Published" ? "draft" : "published" }),
+            });
+            if (!await loadBlogs()) setActionError("The status was saved, but the blog list could not refresh.");
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : "Unable to update blog status.");
+        }
     }
 
     async function toggleFeatured(id: string) {
-        await fetch(`/api/blogs/${id}/featured`, { method: "PATCH" });
-        await loadBlogs();
+        setActionError("");
+        try {
+            await requestAdminBlogApi(`/api/blogs/${id}/featured`, { method: "PATCH" });
+            if (!await loadBlogs()) setActionError("The feature setting was saved, but the blog list could not refresh.");
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : "Unable to update the featured setting.");
+        }
     }
 
     async function deleteBlog() {
         if (!deleteId) return;
 
-        await fetch(`/api/blogs/${deleteId}`, { method: "DELETE" });
-        setDeleteId(null);
-        await loadBlogs();
+        setActionError("");
+        try {
+            await requestAdminBlogApi(`/api/blogs/${deleteId}`, { method: "DELETE" });
+            setDeleteId(null);
+            if (!await loadBlogs()) setActionError("The article was deleted, but the blog list could not refresh.");
+        } catch (error) {
+            setActionError(error instanceof Error ? error.message : "Unable to delete the article.");
+        }
     }
 
     return (
@@ -235,6 +257,20 @@ export default function BlogsManagement() {
                     New Blog
                 </button>
             </section>
+
+            {loadError && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                    <span>Unable to load blogs: {loadError}</span>
+                    <button type="button" onClick={() => void loadBlogs()} className="rounded-lg border border-red-300 px-3 py-2 font-semibold hover:bg-red-100">
+                        Retry
+                    </button>
+                </div>
+            )}
+            {actionError && (
+                <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                    {actionError}
+                </p>
+            )}
 
             {/* Stats */}
 
@@ -554,7 +590,7 @@ export default function BlogsManagement() {
                 )}
             </section>
 
-            {filteredBlogs.length === 0 && (
+            {!loading && !loadError && filteredBlogs.length === 0 && (
                 <div className="rounded-2xl border border-slate-200 bg-white py-20 text-center">
                     <p className="font-black text-slate-900">
                         No blogs found
