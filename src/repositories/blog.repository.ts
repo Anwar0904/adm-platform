@@ -174,7 +174,7 @@ class BlogRepository {
         data: Partial<IBlog>
     ) {
         return this.populateQuery(
-            Blog.findByIdAndUpdate(
+            Blog.findByIdAndUpdate<BlogDocument>(
                 id,
                 data,
                 {
