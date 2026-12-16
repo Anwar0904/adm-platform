@@ -39,7 +39,7 @@ export default function ServicesCTASection() {
             style={{"color":"#1D4ED8"}}
             className="inline-flex items-center justify-center rounded-xl bg-white px-8 py-4 font-bold transition hover:scale-105"
           >
-            Book Free Consultation
+            Request a Consultation
 
             <ArrowRight className="ml-2 h-5 w-5" />
           </Link>

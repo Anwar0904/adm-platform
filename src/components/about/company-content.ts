@@ -1,17 +1,4 @@
-const sampleVideoUrl = "https://www.w3schools.com/html/mov_bbb.mp4";
-
 export const companyMediaPoster = "/about/company-media-poster.svg";
-
-export const companyMedia = {
-    companyHero: sampleVideoUrl,
-    companyOverview: sampleVideoUrl,
-    technology: sampleVideoUrl,
-    marketing: sampleVideoUrl,
-    artificialIntelligence: sampleVideoUrl,
-    data: sampleVideoUrl,
-    selectedWork: sampleVideoUrl,
-    closingCampaign: sampleVideoUrl,
-} as const;
 
 export const companyContent = {
     introduction:
@@ -21,18 +8,6 @@ export const companyContent = {
         "We bring technology, marketing, artificial intelligence and data together as connected capabilities to address evolving digital challenges.",
     overviewCompanyDescription:
         "Arazi Digital Media brings together Technology, Marketing, AI and Data as connected capabilities.",
-    story: {
-        status: "Draft copy - pending approval",
-        text: "Our story is shaped by the ideas, people and work behind Arazi Digital Media.",
-    },
-    vision: {
-        status: "Proposed statement - pending approval",
-        text: "To contribute to a more connected and intelligent digital economy through the responsible advancement of technology, marketing, artificial intelligence and data.",
-    },
-    mission: {
-        status: "Proposed statement - pending approval",
-        text: "To bring technology, marketing, AI and data together to help businesses address evolving digital challenges and develop meaningful, practical solutions.",
-    },
     selectedWorkHeading: "IDEAS INTO ACTION",
     selectedWork:
         "Explore work published in ADM's portfolio. No unverified project outcomes, client claims or performance statistics are presented here.",
@@ -51,7 +26,6 @@ export const companyCapabilities = [
         title: "Technology",
         description:
             "Building digital foundations and technology-driven solutions.",
-        media: companyMedia.technology,
         mediaPosition: "left",
     },
     {
@@ -61,7 +35,6 @@ export const companyCapabilities = [
         title: "Marketing",
         description:
             "Connecting businesses with audiences through meaningful digital experiences.",
-        media: companyMedia.marketing,
         mediaPosition: "right",
     },
     {
@@ -71,7 +44,6 @@ export const companyCapabilities = [
         title: "Artificial Intelligence",
         description:
             "Exploring intelligent systems and practical applications of artificial intelligence.",
-        media: companyMedia.artificialIntelligence,
         mediaPosition: "left",
     },
     {
@@ -81,7 +53,6 @@ export const companyCapabilities = [
         title: "Data",
         description:
             "Supporting informed thinking and data-driven business opportunities.",
-        media: companyMedia.data,
         mediaPosition: "right",
     },
 ] as const;

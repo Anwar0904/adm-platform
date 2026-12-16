@@ -50,9 +50,8 @@ export default function FAQCTA() {
 
                             <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-300">
                                 Didn&apos;t find the answer you were looking for?
-                                Schedule a free consultation with our experts
-                                or send us your requirements and we&apos;ll respond
-                                within one business day.
+                                Share your questions or project context with ADM
+                                and the team can discuss a suitable next step.
                             </p>
 
                             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
@@ -62,7 +61,7 @@ export default function FAQCTA() {
                                 >
                                     <CalendarDays size={20} />
 
-                                    Book Free Consultation
+                                    Request a Consultation
 
                                     <ArrowRight size={18} />
                                 </Link>
@@ -83,29 +82,29 @@ export default function FAQCTA() {
                         <div className="grid gap-5">
                             <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
                                 <p className="text-sm uppercase tracking-[0.25em] text-blue-400">
-                                    Response Time
+                                    Start with context
                                 </p>
 
-                                <h3 className="mt-3 text-4xl font-black text-white">
-                                    &lt; 24 Hours
+                                <h3 className="mt-3 text-2xl font-black text-white">
+                                    What are you working through?
                                 </h3>
 
                                 <p className="mt-2 text-slate-400">
-                                    Average business response.
+                                    Share the goals, constraints and questions that will help frame the conversation.
                                 </p>
                             </div>
 
                             <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur">
                                 <p className="text-sm uppercase tracking-[0.25em] text-blue-400">
-                                    Consultation
+                                    ADM capabilities
                                 </p>
 
-                                <h3 className="mt-3 text-4xl font-black text-white">
-                                    100% Free
+                                <h3 className="mt-3 text-2xl font-black text-white">
+                                    Technology · Marketing · AI · Data
                                 </h3>
 
                                 <p className="mt-2 text-slate-400">
-                                    No obligations. Just expert advice.
+                                    Explore the capabilities or contact ADM about a specific need.
                                 </p>
                             </div>
                         </div>

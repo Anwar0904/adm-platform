@@ -73,11 +73,11 @@ export default function BlogFinalCTASection() {
                             />
 
                             <h3 className="text-base font-bold text-white">
-                                300+ Articles
+                                Published Articles
                             </h3>
 
                             <p className="mt-2 text-xs leading-5 text-slate-300">
-                                Practical guides written by industry experts.
+                                Articles and perspectives from ADM.
                             </p>
                         </div>
 
@@ -88,11 +88,11 @@ export default function BlogFinalCTASection() {
                             />
 
                             <h3 className="text-base font-bold text-white">
-                                Weekly Insights
+                                Explore Insights
                             </h3>
 
                             <p className="mt-2 text-xs leading-5 text-slate-300">
-                                Fresh AI, Cloud and Software Engineering content.
+                                Browse published perspectives across digital capabilities.
                             </p>
                         </div>
 
@@ -103,11 +103,11 @@ export default function BlogFinalCTASection() {
                             />
 
                             <h3 className="text-base font-bold text-white">
-                                Free Newsletter
+                                Insights Library
                             </h3>
 
                             <p className="mt-2 text-xs leading-5 text-slate-300">
-                                Receive the latest articles directly in your inbox.
+                                Visit the insights library to browse published articles.
                             </p>
                         </div>
                     </div>
@@ -139,8 +139,7 @@ export default function BlogFinalCTASection() {
 
                     <div className="mt-8 border-t border-slate-700 pt-5 text-center">
                         <p className="text-xs text-slate-400 sm:text-sm">
-                            Trusted by developers, founders and technology
-                            leaders worldwide.
+                            Explore perspectives across Technology, Marketing, AI and Data.
                         </p>
                     </div>
                 </motion.div>

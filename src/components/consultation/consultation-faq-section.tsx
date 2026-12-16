@@ -6,14 +6,14 @@ import { ChevronDown } from "lucide-react";
 
 const faqs = [
     {
-        question: "Is the consultation free?",
+        question: "How do I ask about consultation terms?",
         answer:
-            "Yes. Your initial consultation with ADM is completely free. We discuss your project goals, challenges, and recommend the best technical approach without any obligation.",
+            "Use the request form to share your goals and questions. You can ask about scope, scheduling and any applicable fees before confirming a consultation.",
     },
     {
         question: "How long does a consultation usually take?",
         answer:
-            "When a consultation is arranged, it usually takes between 30 and 60 minutes depending on the project scope and complexity.",
+            "Timing depends on the discussion scope and availability. Include your scheduling preferences in the request form.",
     },
     {
         question: "What information should I include in my request?",
@@ -23,7 +23,7 @@ const faqs = [
     {
         question: "Do you sign NDAs?",
         answer:
-            "Absolutely. We respect client confidentiality and are happy to sign a Non-Disclosure Agreement before discussing sensitive ideas.",
+            "If an NDA is needed, mention it in your inquiry so ADM can confirm the appropriate process before you share sensitive material.",
     },
     {
         question: "Can ADM handle both design and development?",
@@ -33,7 +33,7 @@ const faqs = [
     {
         question: "Will I receive a project estimate?",
         answer:
-            "Yes. After understanding your requirements, we prepare a detailed proposal including timeline, milestones, recommended technologies, and estimated budget.",
+            "Include the requirements and constraints you know. ADM can discuss what estimation or proposal information is appropriate for the scope.",
     },
 ];
 
@@ -76,10 +76,13 @@ export default function ConsultationFaqSection() {
                                 className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80 shadow-sm transition-all duration-300 hover:shadow-xl"
                             >
                                 <button
+                                    type="button"
+                                    aria-expanded={open}
+                                    aria-controls={`consultation-faq-answer-${index}`}
                                     onClick={() =>
                                         setOpenIndex(open ? null : index)
                                     }
-                                    className="flex w-full items-center justify-between gap-5 px-8 py-7 text-left"
+                                    className="flex w-full items-center justify-between gap-5 px-8 py-7 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
                                 >
                                     <h3 className="text-lg font-bold text-white lg:text-xl">{faq.question}</h3>
 
@@ -91,6 +94,7 @@ export default function ConsultationFaqSection() {
                                 <AnimatePresence initial={false}>
                                     {open && (
                                         <motion.div
+                                            id={`consultation-faq-answer-${index}`}
                                             initial={{
                                                 height: 0,
                                                 opacity: 0,
