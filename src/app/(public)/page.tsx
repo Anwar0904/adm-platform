@@ -26,7 +26,7 @@ export default function HomePage() {
       <ServicesSection />
       {publicProofVisibility.homepageMetrics && <StatsSection />}
       <ProcessSection />
-      {publicProofVisibility.homepagePortfolioProof && <PortfolioSection />}
+      <PortfolioSection />
       {publicProofVisibility.homepageTestimonials && <TestimonialsSection />}
       <FaqSection />
       <LatestBlogsSection />
