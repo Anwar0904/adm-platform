@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import QueryClientProviderWrapper from "@/components/QueryClientProviderWrapper";
 import { CANONICAL_SITE_URL } from "@/config/site";
 import { getRootRobotsMetadata } from "@/config/deployment-policy";
 import { organizationAndWebsiteJsonLd } from "@/lib/seo/metadata";
@@ -68,9 +67,7 @@ export default function RootLayout({
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: organizationAndWebsiteJsonLd() }}
                 />
-                <QueryClientProviderWrapper>
-                    {children}
-                </QueryClientProviderWrapper>
+                {children}
                 <Analytics />
             </body>
         </html>

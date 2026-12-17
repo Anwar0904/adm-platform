@@ -1,5 +1,6 @@
 import ContactFAQSection from "@/components/contact/contact-faq-section";
 import ContactFormSection from "@/components/contact/contact-form-section";
+import QueryClientProviderWrapper from "@/components/QueryClientProviderWrapper";
 import ContactFinalCTASection from "@/components/contact/ContactFinalCTASection";
 import ContactHeroSection from "@/components/contact/ContactHeroSection";
 import WhyChooseADMSection from "@/components/contact/WhyChooseADMSection";
@@ -16,7 +17,9 @@ export default function ContactPage() {
     return (
         <>
             <ContactHeroSection />
-            <ContactFormSection />
+            <QueryClientProviderWrapper>
+                <ContactFormSection />
+            </QueryClientProviderWrapper>
             <WhyChooseADMSection />
             <ContactFinalCTASection />
             <ContactFAQSection />
