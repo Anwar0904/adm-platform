@@ -8,6 +8,7 @@ test("publication checks reject incomplete publish transitions while allowing dr
   const blog = { title: "An article", slug: "an-article", excerpt: "An approved excerpt", content: "A draft article with enough characters.", category: "category", seo: { metaTitle: "Article", metaDescription: "Description" }, status: "published", publishedAt: "2026-12-17T00:00:00.000Z" };
   assert.equal(CreateBlogSchema.safeParse({ ...blog, status: "draft" }).success, true);
   assert.equal(CreateBlogSchema.safeParse(blog).success, false);
+  assert.equal(CreateBlogSchema.safeParse({ ...blog, content: "A verified article body with more than one hundred characters ".repeat(2), publishedAt: undefined }).success, false);
   assert.equal(UpdateBlogSchema.safeParse({ status: "published" }).success, true);
 });
 
