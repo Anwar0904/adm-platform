@@ -32,7 +32,7 @@ export function canonicalUrl(pathname: string, override?: string | null) {
   if (override?.trim()) {
     try {
       const candidate = new URL(override.trim(), `${siteOrigin()}/`);
-      if (candidate.protocol === "https:" && !candidate.username && !candidate.password) {
+      if (candidate.protocol === "https:" && !candidate.username && !candidate.password && candidate.origin !== siteOrigin() && candidate.hostname.includes(".")) {
         candidate.search = "";
         candidate.hash = "";
         if (candidate.pathname !== "/") candidate.pathname = candidate.pathname.replace(/\/+$/, "");

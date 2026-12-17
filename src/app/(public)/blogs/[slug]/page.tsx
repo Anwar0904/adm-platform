@@ -10,9 +10,9 @@ import BlogHero from "@/components/blog-detail/blog-hero";
 import ArticleLayout from "@/components/blog-detail/article-layout";
 import AuthorCard from "@/components/blog-detail/author-card";
 import ShareSection from "@/components/blog-detail/share-section";
-import NewsletterCTASection from "@/components/blog/NewsletterCTASection";
 import BlogFinalCTASection from "@/components/blog/BlogFinalCTASection";
 import RelatedArticles from "@/components/blog-detail/related-articles";
+import { articleHeadings } from "@/lib/content/sanitize-html";
 
 
 interface Props {
@@ -87,6 +87,9 @@ export default async function BlogDetailsPage({
     }
 
     const blog = normalizeBlog(record.toJSON() as unknown as ApiBlog);
+    const article = articleHeadings(blog.content);
+    blog.content = article.html;
+    blog.tableOfContents = article.tableOfContents;
 
     const source = record.toJSON() as unknown as ApiBlog;
     const authorName = typeof source.author === "object" && source.author ? source.author.name : undefined;
@@ -140,8 +143,6 @@ export default async function BlogDetailsPage({
             <RelatedArticles
                 blogs={related}
             />
-
-            <NewsletterCTASection />
 
             <BlogFinalCTASection />
         </>
