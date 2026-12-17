@@ -14,9 +14,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // The Insights archive contains public CMS content and is safe to keep
-        // in a private browser cache as long as every reuse revalidates it.
-        // This preserves CMS freshness while avoiding `no-store`'s BFCache cost.
+        // Keep the CMS-backed Insights response private and require revalidation.
+        // The force-dynamic route still receives Next.js's no-store policy.
         source: "/blogs",
         headers: [
           { key: "Cache-Control", value: "private, no-cache, must-revalidate" },

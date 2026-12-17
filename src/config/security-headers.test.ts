@@ -18,7 +18,7 @@ test("security headers include host-only HSTS without changing CSP behavior", as
     );
 });
 
-test("public Insights HTML revalidates from a private cache without enabling shared caching", async () => {
+test("Insights cache header remains private and does not enable shared caching", async () => {
     const rules = await nextConfig.headers?.();
     const blogsRule = rules?.find((rule) => rule.source === "/blogs");
     const cacheControl = blogsRule?.headers.find((header) => header.key.toLowerCase() === "cache-control")?.value;
