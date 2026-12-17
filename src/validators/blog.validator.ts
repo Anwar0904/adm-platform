@@ -38,7 +38,7 @@ const BlogFaqSchema = z.object({
         .min(1),
 });
 
-export const CreateBlogSchema =
+const CreateBlogBase =
     z.object({
         title: z
             .string()
@@ -110,8 +110,14 @@ export const CreateBlogSchema =
             .nullable(),
     });
 
-export const UpdateBlogSchema =
-    CreateBlogSchema.partial();
+export const CreateBlogSchema = CreateBlogBase.superRefine((blog, context) => {
+        if (blog.status !== CONTENT_STATUS.PUBLISHED) return;
+        if (blog.excerpt !== undefined && !blog.excerpt.trim()) context.addIssue({ code: "custom", path: ["excerpt"], message: "Published blogs require an approved excerpt." });
+        if (blog.content !== undefined && blog.content.replace(/<[^>]*>/g, " ").trim().length < 100) context.addIssue({ code: "custom", path: ["content"], message: "Published blogs require at least 100 characters of article text." });
+        if (blog.publishedAt === null) context.addIssue({ code: "custom", path: ["publishedAt"], message: "Published blogs require a publication date." });
+    });
+
+export const UpdateBlogSchema = CreateBlogBase.partial();
 
 export const ChangeBlogStatusSchema =
     z.object({

@@ -23,7 +23,7 @@ export type TeamMemberEmploymentStatus =
     keyof typeof TEAM_MEMBER_EMPLOYMENT_STATUS
     ];
 
-export const CreateTeamMemberSchema =
+const CreateTeamMemberBase =
     z.object({
         name: z
             .string()
@@ -156,8 +156,14 @@ export const CreateTeamMemberSchema =
             .default(0),
     });
 
-export const UpdateTeamMemberSchema =
-    CreateTeamMemberSchema.partial();
+export const CreateTeamMemberSchema = CreateTeamMemberBase.superRefine((profile, context) => {
+        if (profile.status !== CONTENT_STATUS.PUBLISHED) return;
+        if (profile.shortBio !== undefined && !profile.shortBio.trim()) context.addIssue({ code: "custom", path: ["shortBio"], message: "Published profiles require an approved short biography." });
+        if (profile.biography !== undefined && profile.biography.trim().length < 100) context.addIssue({ code: "custom", path: ["biography"], message: "Published profiles require at least 100 characters of biography." });
+        if (!profile.governanceGroup) context.addIssue({ code: "custom", path: ["governanceGroup"], message: "Published leadership profiles require a governance group." });
+    });
+
+export const UpdateTeamMemberSchema = CreateTeamMemberBase.partial();
 
 export const TeamMemberQuerySchema =
     z.object({

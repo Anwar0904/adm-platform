@@ -32,7 +32,9 @@ export function canonicalUrl(pathname: string, override?: string | null) {
   if (override?.trim()) {
     try {
       const candidate = new URL(override.trim(), `${siteOrigin()}/`);
-      if (candidate.protocol === "https:" && !candidate.username && !candidate.password && candidate.origin !== siteOrigin() && candidate.hostname.includes(".")) {
+      const hostname = candidate.hostname.toLowerCase();
+      const isPublicHostname = hostname.includes(".") && !hostname.endsWith(".local") && !hostname.endsWith(".invalid");
+      if (candidate.protocol === "https:" && !candidate.username && !candidate.password && isPublicHostname) {
         candidate.search = "";
         candidate.hash = "";
         if (candidate.pathname !== "/") candidate.pathname = candidate.pathname.replace(/\/+$/, "");

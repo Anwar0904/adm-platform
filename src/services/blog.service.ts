@@ -602,6 +602,10 @@ class BlogService {
             status ===
             CONTENT_STATUS.PUBLISHED
         ) {
+            const articleText = String(blog.content ?? "").replace(/<[^>]*>/g, " ").trim();
+            if (!blog.title?.trim() || !blog.excerpt?.trim() || articleText.length < 100 || !blog.publishedAt || !blog.seo?.metaTitle?.trim() || !blog.seo?.metaDescription?.trim()) {
+                throw new ApiError(400, "Blog is not publication-ready. Complete the title, excerpt, article text, publication date, and SEO title and description.");
+            }
             return BlogRepository.changeStatus(
                 id,
                 status

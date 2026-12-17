@@ -407,6 +407,13 @@ class TeamMemberService {
             );
         }
 
+        if (status === CONTENT_STATUS.PUBLISHED) {
+            const biography = String(teamMember.biography ?? "").trim();
+            if (!teamMember.name?.trim() || !teamMember.designation?.trim() || !teamMember.shortBio?.trim() || biography.length < 100 || !teamMember.governanceGroup || teamMember.employmentStatus !== "active") {
+                throw new ApiError(400, "Leadership profile is not publication-ready. Complete the name, designation, short and full biography, active status, and governance group.");
+            }
+        }
+
         teamMember.status = status;
 
         await teamMember.save();
