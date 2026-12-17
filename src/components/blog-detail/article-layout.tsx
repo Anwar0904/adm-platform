@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 
 import type { BlogPost } from "@/lib/dummy/blog";
+import { sanitizeArticleHtml } from "@/lib/content/sanitize-html";
 
 interface Props {
     blog: BlogPost;
@@ -181,9 +182,9 @@ export default function ArticleLayout({
                             <div
                                 dangerouslySetInnerHTML={{
                                     __html:
-                                        getRenderableContent(
+                                        sanitizeArticleHtml(getRenderableContent(
                                             blog.content
-                                        ),
+                                        )),
                                 }}
                             />
                         </div>

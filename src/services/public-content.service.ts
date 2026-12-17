@@ -252,7 +252,7 @@ class PublicContentService {
         if (!blog) throw new ApiError(404, "Blog not found.");
 
         if (options.trackView !== false) {
-            await Blog.updateOne({ _id: blog._id }, { $inc: { views: 1 } });
+            await Blog.collection.updateOne({ _id: blog._id }, { $inc: { views: 1 } });
             blog.views += 1;
         }
         return blog;

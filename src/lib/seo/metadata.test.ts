@@ -22,6 +22,8 @@ test("valid HTTPS editorial canonicals retain path while dropping query and frag
     "https://publisher.example/story",
   );
   assert.equal(canonicalUrl("/blogs/example", "javascript:alert(1)"), "https://arazidigitalmedia.com/blogs/example");
+  assert.equal(canonicalUrl("/blogs/example", "https://arazidigitalmedia.com/editorial-approved-path"), "https://arazidigitalmedia.com/editorial-approved-path");
+  assert.equal(canonicalUrl("/blogs/example", "https://adm.invalid/spam"), "https://arazidigitalmedia.com/blogs/example");
 });
 
 test("public metadata supplies unique canonical, Open Graph and Twitter values with a fallback image", () => {

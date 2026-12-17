@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { canonicalUrl, createPublicMetadata, isValidPublicSlug, publicRobotsDirective, serializeJsonLd } from "@/lib/seo/metadata";
+import { sanitizeArticleHtml } from "@/lib/content/sanitize-html";
 
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 import Hero from "@/components/service-detail/Hero";
@@ -238,7 +239,7 @@ export default async function ServiceDetailPage({ params }: Props) {
 
               <div
                 className="service-rich-content mt-8 min-w-0 space-y-5 text-base leading-8 text-slate-300"
-                dangerouslySetInnerHTML={{ __html: currentService.content || "<p>We deliver tailored digital solutions designed for growth and performance.</p>" }}
+                dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(currentService.content || "<p>We deliver tailored digital solutions designed for growth and performance.</p>") }}
               />
             </div>
 

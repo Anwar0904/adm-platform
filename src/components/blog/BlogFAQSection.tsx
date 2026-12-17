@@ -14,9 +14,9 @@ const faqs = [
             "We publish fresh insights every week covering AI, technology engineering, digital platforms, cloud computing, cybersecurity, blockchain, UI/UX and digital transformation.",
     },
     {
-        question: "Can I subscribe to receive new articles?",
+        question: "How can I follow new articles?",
         answer:
-            "Absolutely. Subscribe to our newsletter and you'll receive our latest articles, tutorials, case studies and industry insights directly in your inbox.",
+            "Visit the blog to read the articles currently published by Arazi Digital Media.",
     },
     {
         question: "Who writes the articles on ADM Blog?",
@@ -71,7 +71,7 @@ export default function BlogFAQSection() {
                     </h2>
 
                     <p className="mx-auto mt-6 max-w-2xl text-lg leading-9 text-slate-300">
-                        Answers to the questions we receive most often from our readers and subscribers.
+                        Answers to common questions about the articles published here.
                     </p>
                 </motion.div>
 

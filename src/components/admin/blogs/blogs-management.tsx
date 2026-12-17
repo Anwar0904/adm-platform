@@ -185,7 +185,7 @@ export default function BlogsManagement() {
 
         setActionError("");
         try {
-            await requestAdminBlogApi(`/api/blogs/${id}/status`, {
+            await requestAdminBlogApi(`/api/blogs/status/${id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: blog.status === "Published" ? "draft" : "published" }),
