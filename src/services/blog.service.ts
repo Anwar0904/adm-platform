@@ -517,6 +517,14 @@ class BlogService {
                 userId
             );
 
+        const candidate = { ...blog.toObject(), ...update };
+        if (candidate.status === CONTENT_STATUS.PUBLISHED) {
+            const articleText = String(candidate.content ?? "").replace(/<[^>]*>/g, " ").trim();
+            if (!candidate.title?.trim() || !candidate.excerpt?.trim() || articleText.length < 100 || !candidate.publishedAt || !candidate.seo?.metaTitle?.trim() || !candidate.seo?.metaDescription?.trim()) {
+                throw new ApiError(400, "Published blog is not publication-ready. Complete the title, excerpt, article text, publication date, and SEO title and description.");
+            }
+        }
+
         return BlogRepository.update(
             id,
             update

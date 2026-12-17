@@ -26,6 +26,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
+import { sanitizeArticleHtml } from "@/lib/content/sanitize-html";
 
 type BlogStatus =
     | "draft"
@@ -2862,9 +2863,9 @@ function Preview({
                         className="prose bg-black prose-slate mt-8 max-w-none text-sm leading-8 sm:text-base [&_a]:font-bold [&_a]:text-blue-600 [&_h1]:mb-4 [&_h1]:text-3xl [&_h1]:font-black [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-black [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:font-black [&_li]:ml-5 [&_li]:list-disc [&_ol]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_strong]:font-black [&_ul]:mb-4"
                         dangerouslySetInnerHTML={{
                             __html:
-                                getRenderableContent(
+                                sanitizeArticleHtml(getRenderableContent(
                                     form.content
-                                ) ||
+                                )) ||
                                 "<p>Start writing your article...</p>",
                         }}
                     />

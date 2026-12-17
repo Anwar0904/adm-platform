@@ -202,6 +202,13 @@ class ServiceService {
             data
         );
 
+        if (service.status === CONTENT_STATUS.PUBLISHED) {
+            const content = String(service.content ?? "").replace(/<[^>]*>/g, " ").trim();
+            if (!service.title?.trim() || !service.shortDescription?.trim() || content.length < 100 || !service.seo?.metaTitle?.trim() || !service.seo?.metaDescription?.trim()) {
+                throw new ApiError(400, "Published service is not publication-ready. Complete the title, description, service content, and SEO title and description.");
+            }
+        }
+
         if (
             data.featuredImage !==
             undefined

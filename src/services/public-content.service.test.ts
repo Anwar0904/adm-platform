@@ -4,9 +4,26 @@ import { Types } from "mongoose";
 import mongoose from "mongoose";
 
 import { TeamMember } from "@/models/team-member.model";
+import { Blog } from "@/models/blog.model";
 import LeadService from "@/services/lead.service";
 import PublicContentService from "./public-content.service";
 import { teamMemberPublicFilter } from "./public-content.service";
+
+test("public blog view increments bypass editorial timestamp middleware", async (context) => {
+    const blog = { _id: new Types.ObjectId(), views: 4 };
+    const query = {
+        select() { return this; },
+        populate() { return this; },
+        then(resolve: (value: typeof blog) => unknown) { return Promise.resolve(blog).then(resolve); },
+    };
+    let update: Record<string, unknown> | undefined;
+    context.mock.method(Blog, "findOne", () => query as never);
+    context.mock.method(Blog.collection, "updateOne", async (_filter: Record<string, unknown>, document: Record<string, unknown>) => { update = document; return { acknowledged: true, matchedCount: 1, modifiedCount: 1 } as never; });
+
+    const result = await PublicContentService.getBlogBySlug("published-article");
+    assert.equal(result.views, 5);
+    assert.deepEqual(update, { $inc: { views: 1 } });
+});
 
 test("public consultation submissions are persisted as consultation requests", async (context) => {
     const captured: Array<Record<string, unknown>> = [];
