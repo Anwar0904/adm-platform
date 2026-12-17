@@ -67,6 +67,21 @@ test("CMS sitemap respects noindex and same-origin canonical overrides", () => {
   assert.deepEqual(entries.map(({ url }) => url), ["https://example.com/custom"]);
 });
 
+test("CMS sitemap normalizes the legacy apex site alias to the preferred www origin", () => {
+  const entries = createPublishedContentSitemapEntries(
+    "https://www.arazidigitalmedia.com",
+    "blogs",
+    [
+      { slug: "apex-alias", status: "published", seo: { canonicalUrl: "https://arazidigitalmedia.com/blogs/approved" } },
+      { slug: "external", status: "published", seo: { canonicalUrl: "https://publisher.example/story" } },
+    ],
+    "weekly",
+    0.7,
+  );
+
+  assert.deepEqual(entries.map(({ url }) => url), ["https://www.arazidigitalmedia.com/blogs/approved"]);
+});
+
 test("duplicate URLs keep only the first sitemap entry", () => {
   const unique = uniqueSitemapEntries([
     { url: "https://example.com/services/ai" },

@@ -1,25 +1,41 @@
 import { connectDB } from "@/lib/db";
 import publicContentService from "@/services/public-content.service";
 import { createPublicMetadata } from "@/lib/seo/metadata";
-import LatestBlogsSection, { type Blog } from "@/components/home/LatestBlogsSection";
+import InsightsArchive, { type InsightsArchiveBlog } from "@/components/blog/InsightsArchive";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = createPublicMetadata({
+const blogMetadata = {
     title: "Insights on Technology, Marketing, AI & Data | Arazi Digital Media",
     description: "Read ADM insights on technology, digital marketing, artificial intelligence and data, with practical ideas for digital teams.",
     pathname: "/blogs",
     openGraphDescription: "Practical perspectives from Arazi Digital Media on technology, marketing, AI and data.",
-});
+};
 
-export default async function BlogPage() {
-    let initialBlogs: Blog[] = [];
+export async function generateMetadata({ searchParams }: BlogPageProps) {
+    const { page } = await searchParams;
+    const requestedPage = Array.isArray(page) ? page[0] : page;
+    const pageNumber = requestedPage && /^[1-9]\d{0,3}$/.test(requestedPage) ? Number(requestedPage) : 1;
+    return createPublicMetadata({ ...blogMetadata, canonicalPage: pageNumber });
+}
+
+type BlogPageProps = { searchParams: Promise<{ page?: string | string[] }> };
+
+export default async function BlogPage({ searchParams }: BlogPageProps) {
+    const params = await searchParams;
+    const rawPage = Array.isArray(params.page) ? params.page[0] : params.page;
+    const requestedPage = rawPage && /^[1-9]\d{0,3}$/.test(rawPage) ? Number(rawPage) : 1;
+    let initialBlogs: InsightsArchiveBlog[] = [];
     let initialTotalPages = 1;
     let initialError: string | null = null;
 
     try {
         await connectDB();
-        const result = await publicContentService.getBlogs({ page: 1, limit: 12 });
+        const result = await publicContentService.getBlogs({ page: requestedPage, limit: 12 });
+        if (requestedPage > Math.max(1, result.pagination.totalPages)) {
+            redirect(result.pagination.totalPages > 1 ? `/blogs?page=${result.pagination.totalPages}` : "/blogs");
+        }
         initialBlogs = result.blogs.map((record) => {
             const blog = record as typeof record & {
                 featuredImage?: { url?: string } | null;
@@ -45,12 +61,7 @@ export default async function BlogPage() {
 
     return (
         <main>
-            <LatestBlogsSection
-                variant="page"
-                initialBlogs={initialBlogs}
-                initialTotalPages={initialTotalPages}
-                initialError={initialError}
-            />
+            <InsightsArchive blogs={initialBlogs} totalPages={initialTotalPages} page={requestedPage} error={initialError} />
         </main>
     );
 }
