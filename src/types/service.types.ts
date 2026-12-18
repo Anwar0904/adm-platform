@@ -18,6 +18,9 @@ export interface IService {
 
   slug: string;
 
+  /** Optional stable grouping key; absent on legacy CMS records. */
+  capability?: "technology" | "marketing" | "ai" | "data" | null;
+
   shortDescription: string;
 
   content: string;
@@ -32,7 +35,7 @@ export interface IService {
 
   faqs: IFAQ[];
 
-  seo: ISeo;
+  seo?: ISeo;
 
   status: ContentStatus;
 

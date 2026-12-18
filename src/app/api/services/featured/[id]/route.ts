@@ -12,6 +12,7 @@ import { requirePermission } from "@/middleware/auth.middleware";
 import { PERMISSIONS } from "@/constants/permissions";
 import { SERVICE_MESSAGES } from "@/constants/service";
 import { FeaturedSchema } from "@/validators/common.validator";
+import { revalidateServiceSurfaces } from "@/lib/services/revalidate-service-surfaces";
 
 
 interface Params {
@@ -48,6 +49,8 @@ export async function PATCH(
                 id,
                 data.featured
             );
+
+        revalidateServiceSurfaces([service.slug]);
 
         return ApiResponse.success(
             service,

@@ -15,6 +15,7 @@ import {
 import { requirePermission } from "@/middleware/auth.middleware";
 import { SERVICE_MESSAGES } from "@/constants/service";
 import { PERMISSIONS } from "@/constants/permissions";
+import { revalidateServiceSurfaces } from "@/lib/services/revalidate-service-surfaces";
 
 function slugify(value: string) {
     return value
@@ -84,14 +85,14 @@ function normalizeServicePayload(
             body.seo &&
                 typeof body.seo === "object"
                 ? body.seo
-                : {
+                : body.status === "published" ? {
                     metaTitle: title,
                     metaDescription:
                         shortDescription,
                     keywords: [],
                     canonicalUrl: "",
                     robots: "index,follow",
-                },
+                } : undefined,
     };
 }
 
@@ -155,6 +156,8 @@ export async function POST(
                 data,
                 currentUser._id.toString()
             );
+
+        revalidateServiceSurfaces([service.slug]);
 
         return ApiResponse.success(
             service,

@@ -40,16 +40,23 @@ const ServiceSchema =
         lowercase: true,
       },
 
+      capability: {
+        type: String,
+        enum: ["technology", "marketing", "ai", "data", null],
+        default: null,
+        index: true,
+      },
+
       shortDescription: {
         type: String,
-        required: true,
+        required: function (this: IService) { return this.status === CONTENT_STATUS.PUBLISHED; },
         trim: true,
         maxlength: 300,
       },
 
       content: {
         type: String,
-        required: true,
+        required: function (this: IService) { return this.status === CONTENT_STATUS.PUBLISHED; },
       },
 
       icon: {
@@ -82,7 +89,8 @@ const ServiceSchema =
 
       seo: {
         type: SeoSchema,
-        required: true,
+        required: function (this: IService) { return this.status === CONTENT_STATUS.PUBLISHED; },
+        default: undefined,
       },
 
       status: {
@@ -145,7 +153,7 @@ const ServiceSchema =
 
 
 ServiceSchema.pre("validate", function () {
-  if (this.isModified("title") || !this.slug) {
+  if (!this.slug) {
     this.slug = generateSlug(this.title);
   }
 });
@@ -181,12 +189,6 @@ ServiceSchema.index({
   title: "text",
   shortDescription: "text",
   content: "text",
-});
-
-ServiceSchema.pre("validate", function () {
-  if (this.isModified("title") || !this.slug) {
-    this.slug = generateSlug(this.title);
-  }
 });
 
 ServiceSchema.static(

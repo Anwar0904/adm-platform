@@ -21,6 +21,7 @@ import { Testimonial } from "@/models/testimonial.model";
 import LeadService from "@/services/lead.service";
 import { normalizePublicMediaUrl, normalizePublicUrl, publicProofMongoFilter } from "@/utils/portfolio-public-proof";
 import { publicProofVisibility } from "@/config/public-proof-visibility";
+import { resolvePublishedServiceTitle } from "@/lib/services/public-service-selection";
 
 const publicFields =
     "-createdBy -updatedBy -isDeleted -deletedAt";
@@ -30,6 +31,7 @@ type Pagination = {
     limit: number;
     featured?: boolean;
     search?: string;
+    capability?: "technology" | "marketing" | "ai" | "data";
 };
 
 type TeamMemberPagination = Pagination & {
@@ -261,11 +263,34 @@ class PublicContentService {
 
     async getServices(query: Pagination) {
         const filter = contentFilter(query);
+        if (query.capability) filter.capability = query.capability;
         const [services, total] = await Promise.all([
-            Service.find(filter).select(publicFields).populate("featuredImage").sort({ sortOrder: 1, createdAt: -1 }).skip((query.page - 1) * query.limit).limit(query.limit),
+            Service.find(filter).select("title slug shortDescription capability featured featuredImage sortOrder status updatedAt seo.robots seo.canonicalUrl").populate({ path: "featuredImage", select: "url alt" }).sort({ sortOrder: 1, createdAt: -1, _id: 1 }).skip((query.page - 1) * query.limit).limit(query.limit),
             Service.countDocuments(filter),
         ]);
         return { services, pagination: pagination(query.page, query.limit, total) };
+    }
+
+    async getFeaturedServices(limit = 6) {
+        return Service.find({ ...contentFilter({ featured: true }), status: CONTENT_STATUS.PUBLISHED, isDeleted: false })
+            .select("title slug shortDescription capability featured featuredImage sortOrder")
+            .populate({ path: "featuredImage", select: "url alt", match: { isDeleted: false } })
+            .sort({ sortOrder: 1, createdAt: -1, _id: 1 })
+            .limit(Math.min(Math.max(limit, 1), 6));
+    }
+
+    async getRelatedServices(slug: string, capability?: string, limit = 3) {
+        const filter: Record<string, unknown> = {
+            status: CONTENT_STATUS.PUBLISHED,
+            isDeleted: false,
+            slug: { $ne: slug },
+        };
+        if (capability) filter.capability = capability;
+        return Service.find(filter)
+            .select("title slug shortDescription capability featuredImage sortOrder")
+            .populate({ path: "featuredImage", select: "url alt", match: { isDeleted: false } })
+            .sort({ sortOrder: 1, createdAt: -1, _id: 1 })
+            .limit(limit);
     }
 
     async getServiceBySlug(slug: string) {
@@ -573,7 +598,12 @@ class PublicContentService {
         return this.persistPublicInquiry(data, "contact");
     }
 
-    async submitConsultation(data: PublicContactInput & { projectTitle: string; projectType: string; timeline: string; preferredContact: "email" | "phone" | "video-call" }) {
+    async submitConsultation(data: PublicContactInput & { projectTitle: string; projectType: string; timeline: string; preferredContact: "email" | "phone" | "video-call"; serviceSlug?: string }) {
+        if (data.serviceSlug) {
+            await connectDB();
+            const title = await resolvePublishedServiceTitle(data.serviceSlug, async (filter) => Service.findOne(filter).select("title"));
+            data.serviceInterestLabels = [...new Set([...data.serviceInterestLabels, title])].slice(0, 12);
+        }
         return this.persistPublicInquiry(data, "consultation");
     }
 

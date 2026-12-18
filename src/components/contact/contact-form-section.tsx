@@ -21,8 +21,23 @@ import {
 } from "@/lib/analytics";
 
 export default function ContactFormSection() {
+    const [serviceChoices, setServiceChoices] = useState(contactServices);
+
     useEffect(() => {
         trackPageView("contact_page_view");
+        let cancelled = false;
+        fetch("/api/public/services", { cache: "no-store" })
+            .then(async (response) => response.ok ? response.json() : null)
+            .then((result) => {
+                if (!cancelled && Array.isArray(result?.data)) {
+                    const choices = result.data
+                        .filter((service: unknown): service is { title: string } => Boolean(service && typeof service === "object" && typeof (service as { title?: unknown }).title === "string"))
+                        .map((service: { title: string }) => ({ name: service.title }));
+                    setServiceChoices(choices);
+                }
+            })
+            .catch(() => undefined);
+        return () => { cancelled = true; };
     }, []);
 
     const {
@@ -247,7 +262,7 @@ export default function ContactFormSection() {
                             </legend>
 
                             <div className="grid gap-2 sm:grid-cols-2">
-                                {contactServices.map((service) => (
+                                {serviceChoices.map((service) => (
                                     <label
                                         key={service.name}
                                         className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-700 bg-slate-950 p-3 transition hover:border-blue-500"
@@ -265,6 +280,7 @@ export default function ContactFormSection() {
                                     </label>
                                 ))}
                             </div>
+                            {!serviceChoices.length && <p className="mt-2 text-sm text-slate-400">Service choices are temporarily unavailable. You can still describe your needs in the message.</p>}
                             {errors.serviceInterestLabels && (
                                 <p className="mt-2 text-xs text-red-400" role="alert">
                                     {errors.serviceInterestLabels.message}

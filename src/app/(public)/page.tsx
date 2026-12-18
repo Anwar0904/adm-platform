@@ -7,6 +7,7 @@ import LatestBlogsSection from "@/components/home/LatestBlogsSection";
 import PortfolioSection from "@/components/home/PortfolioSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import ServicesSection from "@/components/home/services";
+import FeaturedCmsServices from "@/components/home/services/FeaturedCmsServices";
 import StatsSection from "@/components/home/stats";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import TrustedCompanies from "@/components/home/trusted";
@@ -24,6 +25,7 @@ export default function HomePage() {
       <Hero />
       {publicProofVisibility.homepageClientLogos && <TrustedCompanies />}
       <ServicesSection />
+      <FeaturedCmsServices />
       {publicProofVisibility.homepageMetrics && <StatsSection />}
       <ProcessSection />
       <PortfolioSection />
