@@ -5,9 +5,50 @@ import mongoose from "mongoose";
 
 import { TeamMember } from "@/models/team-member.model";
 import { Blog } from "@/models/blog.model";
+import { Testimonial } from "@/models/testimonial.model";
+import { Page } from "@/models/page.model";
+import { Service } from "@/models/service.model";
+import { Portfolio } from "@/models/portfolio.model";
+import { Industry } from "@/models/industry.model";
+import { Settings } from "@/models/settings.model";
 import LeadService from "@/services/lead.service";
 import PublicContentService from "./public-content.service";
 import { teamMemberPublicFilter } from "./public-content.service";
+
+function resolvedQuery<T>(value: T) {
+    return {
+        select() { return this; },
+        populate() { return this; },
+        sort() { return this; },
+        limit() { return this; },
+        then(resolve: (result: T) => unknown, reject?: (reason: unknown) => unknown) {
+            return Promise.resolve(value).then(resolve, reject);
+        },
+    };
+}
+
+test("public testimonial API stays empty while testimonial evidence is not approved", async (context) => {
+    context.mock.method(Testimonial, "find", () => { throw new Error("Unapproved testimonial records must not be queried for public delivery."); });
+    context.mock.method(Testimonial, "countDocuments", () => { throw new Error("Unapproved testimonial totals must not be queried for public delivery."); });
+
+    const result = await PublicContentService.getTestimonials({ page: 1, limit: 10 });
+    assert.deepEqual(result, { testimonials: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 } });
+});
+
+test("homepage API does not query testimonial proof while the homepage proof flag is disabled", async (context) => {
+    context.mock.method(Page, "findOne", () => resolvedQuery(null) as never);
+    context.mock.method(Service, "find", () => resolvedQuery([]) as never);
+    context.mock.method(Portfolio, "find", () => resolvedQuery([]) as never);
+    context.mock.method(Industry, "find", () => resolvedQuery([]) as never);
+    context.mock.method(TeamMember, "find", () => resolvedQuery([]) as never);
+    context.mock.method(Blog, "find", () => resolvedQuery([]) as never);
+    context.mock.method(Settings, "findOne", () => resolvedQuery(null) as never);
+    const testimonialQuery = context.mock.method(Testimonial, "find", () => { throw new Error("Unapproved homepage testimonials must not be queried."); });
+
+    const result = await PublicContentService.getHomePage();
+    assert.deepEqual(result.testimonials, []);
+    assert.equal(testimonialQuery.mock.callCount(), 0);
+});
 
 test("public blog view increments bypass editorial timestamp middleware", async (context) => {
     const blog = { _id: new Types.ObjectId(), views: 4 };
