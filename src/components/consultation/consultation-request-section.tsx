@@ -2,10 +2,12 @@
 
 import {
     useEffect,
+    useRef,
     useState,
 } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 
 import {
     Controller,
@@ -35,11 +37,11 @@ import {
 } from "lucide-react";
 
 import {
-    formatConsultationAnalytics,
     trackPageView,
 } from "@/lib/analytics";
 import {
     ConsultationFormSchema,
+    ConsultationFormInput,
     ConsultationFormValues,
 } from "@/validators/consultation-form.validator";
 
@@ -102,6 +104,9 @@ export default function ConsultationRequestSection() {
     const [submitted, setSubmitted] =
         useState(false);
     const [availableServices, setAvailableServices] = useState<Array<{ slug: string; title: string }>>([]);
+    const [submissionKey, setSubmissionKey] = useState<string | null>(null);
+    const [submissionAttempted, setSubmissionAttempted] = useState(false);
+    const formStartTracked = useRef(false);
 
     const {
         register,
@@ -114,7 +119,7 @@ export default function ConsultationRequestSection() {
             errors,
             isSubmitting,
         },
-    } = useForm<ConsultationFormValues>({
+    } = useForm<ConsultationFormInput, unknown, ConsultationFormValues>({
         resolver: zodResolver(
             ConsultationFormSchema
         ),
@@ -161,17 +166,8 @@ export default function ConsultationRequestSection() {
                 ? [
                     "fullName",
                     "email",
-                    "phone",
-                    "company",
-                    "preferredContact",
                 ]
-                : [
-                    "projectType",
-                    "budget",
-                    "timeline",
-                    "projectTitle",
-                    "message",
-                ];
+                : ["message"];
 
         const isValid =
             await trigger(
@@ -198,6 +194,9 @@ export default function ConsultationRequestSection() {
     const onSubmit = async (
         values: ConsultationFormValues
     ) => {
+        const requestKey = submissionKey ?? crypto.randomUUID();
+        setSubmissionKey(requestKey);
+        setSubmissionAttempted(true);
         const fallbackMessage = "We couldn't submit your consultation request. Your details are still here; please try again.";
 
         try {
@@ -205,7 +204,7 @@ export default function ConsultationRequestSection() {
 
             const response = await fetch("/api/public/consultation", {
                 method: "POST",
-                headers: { "content-type": "application/json" },
+                headers: { "content-type": "application/json", "Idempotency-Key": requestKey },
                 body: JSON.stringify(values),
             });
 
@@ -226,24 +225,21 @@ export default function ConsultationRequestSection() {
                         ? result.message
                         : fallbackMessage;
                 setSubmitError(serverMessage);
+                setSubmissionAttempted(true);
+                trackPageView("consultation_form_error");
                 return;
             }
 
-            trackPageView(
-                "consultation_request_submitted",
-                formatConsultationAnalytics({
-                    projectType: values.projectType,
-                    budget: values.budget,
-                    timeline: values.timeline,
-                    preferredContact: values.preferredContact,
-                    hasFiles: false,
-                })
-            );
+            trackPageView("consultation_form_success");
 
             setSubmitted(true);
             setCurrentStep(1);
             reset();
+            setSubmissionKey(null);
+            setSubmissionAttempted(false);
         } catch {
+            setSubmissionAttempted(true);
+            trackPageView("consultation_form_error");
             setSubmitError(fallbackMessage);
         }
     };
@@ -383,8 +379,23 @@ export default function ConsultationRequestSection() {
                         onSubmit={handleSubmit(
                             onSubmit
                         )}
+                        onFocusCapture={() => {
+                            if (!submissionKey) setSubmissionKey(crypto.randomUUID());
+                            if (!formStartTracked.current) {
+                                formStartTracked.current = true;
+                                trackPageView("consultation_form_start");
+                            }
+                        }}
+                        onChangeCapture={() => {
+                            if (isSubmitting) return;
+                            if (submissionAttempted || !submissionKey) {
+                                setSubmissionKey(crypto.randomUUID());
+                                setSubmissionAttempted(false);
+                            }
+                        }}
                         className="overflow-hidden rounded-[36px] border border-slate-200 bg-white shadow-[0_30px_80px_rgba(15,23,42,.08)]"
                     >
+                        <input {...register("websiteUrl")} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
                         <div className="grid lg:grid-cols-[1fr_340px]">
                             {/* Form */}
 
@@ -424,7 +435,7 @@ export default function ConsultationRequestSection() {
                                             <div className="grid gap-6 sm:grid-cols-2">
                                                 <FormField
                                                     id="consult-full-name"
-                                                    label="Full name"
+                                                    label="Full name (required)"
                                                     error={
                                                         errors
                                                             .fullName
@@ -438,6 +449,10 @@ export default function ConsultationRequestSection() {
                                                 >
                                                     <input
                                                         id="consult-full-name"
+                                                        autoComplete="name"
+                                                        aria-required="true"
+                                                        aria-invalid={Boolean(errors.fullName)}
+                                                        aria-describedby={errors.fullName ? "consult-full-name-error" : undefined}
                                                         {...register(
                                                             "fullName"
                                                         )}
@@ -456,7 +471,7 @@ export default function ConsultationRequestSection() {
 
                                                 <FormField
                                                     id="consult-email"
-                                                    label="Email address"
+                                                    label="Business email (required)"
                                                     error={
                                                         errors.email
                                                             ?.message
@@ -470,6 +485,10 @@ export default function ConsultationRequestSection() {
                                                     <input
                                                         id="consult-email"
                                                         type="email"
+                                                        autoComplete="email"
+                                                        aria-required="true"
+                                                        aria-invalid={Boolean(errors.email)}
+                                                        aria-describedby={errors.email ? "consult-email-error" : undefined}
                                                         {...register(
                                                             "email"
                                                         )}
@@ -480,7 +499,7 @@ export default function ConsultationRequestSection() {
 
                                                 <FormField
                                                     id="consult-phone"
-                                                    label="Phone number"
+                                                    label="Phone number (optional)"
                                                     error={
                                                         errors.phone
                                                             ?.message
@@ -494,6 +513,8 @@ export default function ConsultationRequestSection() {
                                                     <input
                                                         id="consult-phone"
                                                         type="tel"
+                                                        autoComplete="tel"
+                                                        inputMode="tel"
                                                         {...register(
                                                             "phone"
                                                         )}
@@ -504,7 +525,7 @@ export default function ConsultationRequestSection() {
 
                                                 <FormField
                                                     id="consult-company"
-                                                    label="Company"
+                                                    label="Company (optional)"
                                                     error={
                                                         errors.company
                                                             ?.message
@@ -639,7 +660,7 @@ export default function ConsultationRequestSection() {
                                             <div className="grid gap-6 sm:grid-cols-2">
                                                 <FormField
                                                     id="consult-project-type"
-                                                    label="Project type"
+                                                    label="Project type (optional)"
                                                     error={
                                                         errors
                                                             .projectType
@@ -677,7 +698,7 @@ export default function ConsultationRequestSection() {
 
                                                 <FormField
                                                     id="consult-budget"
-                                                    label="Estimated budget"
+                                                    label="Estimated budget (optional)"
                                                     error={
                                                         errors.budget
                                                             ?.message
@@ -713,7 +734,7 @@ export default function ConsultationRequestSection() {
 
                                                 <FormField
                                                     id="consult-timeline"
-                                                    label="Expected timeline"
+                                                    label="Expected timeline (optional)"
                                                     error={
                                                         errors
                                                             .timeline
@@ -759,7 +780,7 @@ export default function ConsultationRequestSection() {
 
                                                 <FormField
                                                     id="consult-project-title"
-                                                    label="Project title"
+                                                    label="Project title (optional)"
                                                     error={
                                                         errors
                                                             .projectTitle
@@ -785,7 +806,7 @@ export default function ConsultationRequestSection() {
                                             <div className="mt-6">
                                                 <FormField
                                                     id="consult-message"
-                                                    label="Project description"
+                                                    label="Project description (required)"
                                                     error={
                                                         errors.message
                                                             ?.message
@@ -798,6 +819,9 @@ export default function ConsultationRequestSection() {
                                                 >
                                                     <textarea
                                                         id="consult-message"
+                                                        aria-required="true"
+                                                        aria-invalid={Boolean(errors.message)}
+                                                        aria-describedby={errors.message ? "consult-message-error" : undefined}
                                                         {...register(
                                                             "message"
                                                         )}
@@ -975,11 +999,11 @@ export default function ConsultationRequestSection() {
 
                             <aside className="border-t border-slate-200 bg-slate-950 p-7 text-white lg:border-l lg:border-t-0 lg:p-9">
                                 <h3 className="text-2xl font-black">
-                                    What Happens Next?
+                                    Request review
                                 </h3>
 
                                 <p className="mt-4 leading-7 text-slate-400">
-                                    The team can review your request and follow up using the contact details you provide.
+                                    Your request is received for review. No appointment is booked by this form.
                                 </p>
 
                                 <div className="mt-9 space-y-7">
@@ -987,30 +1011,30 @@ export default function ConsultationRequestSection() {
                                         {
                                             number: "01",
                                             title:
-                                                "Request review",
+                                                "Review",
                                             text:
-                                                "Our team reviews the project details you shared.",
+                                                "The team can review the information you shared.",
                                         },
                                         {
                                             number: "02",
                                             title:
-                                                "Initial response",
+                                                "Follow-up",
                                             text:
-                                                "The team reviews your request and follows up using the details you provide.",
+                                                "The team may follow up using the contact details you provided.",
                                         },
                                         {
                                             number: "03",
                                             title:
-                                                "Discovery session",
+                                                "Discussion, if useful",
                                             text:
-                                                "We discuss requirements, goals and technical options.",
+                                                "A discussion can clarify requirements, goals and options.",
                                         },
                                         {
                                             number: "04",
                                             title:
-                                                "Proposal",
+                                                "Possible next steps",
                                             text:
-                                                "You receive a tailored scope, timeline and estimate.",
+                                                "Scope, timing and cost can be discussed when relevant.",
                                         },
                                     ].map((item) => (
                                         <div
@@ -1038,6 +1062,7 @@ export default function ConsultationRequestSection() {
                                     <p className="text-sm leading-6 text-slate-300">
                                         Your contact details and project information are used to review your consultation request.
                                     </p>
+                                    <Link href="/privacy-policy" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-blue-200 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-200">Privacy Policy</Link>
                                 </div>
                             </aside>
                         </div>

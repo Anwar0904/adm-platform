@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -12,16 +13,14 @@ import { motion } from "framer-motion";
 
 import { Send } from "lucide-react";
 
-import { contactServices } from "@/lib/dummy/contact-services";
-
 import { useCreateLead } from "@/hooks/useCreateLead";
-import {
-    formatLeadAnalytics,
-    trackPageView,
-} from "@/lib/analytics";
+import { trackPageView } from "@/lib/analytics";
 
 export default function ContactFormSection() {
-    const [serviceChoices, setServiceChoices] = useState(contactServices);
+    const [serviceChoices, setServiceChoices] = useState<Array<{ name: string }>>([]);
+    const [submissionKey, setSubmissionKey] = useState<string | null>(null);
+    const [submissionAttempted, setSubmissionAttempted] = useState(false);
+    const formStartTracked = useRef(false);
 
     useEffect(() => {
         trackPageView("contact_page_view");
@@ -51,7 +50,15 @@ export default function ContactFormSection() {
         ),
 
         defaultValues: {
+            fullName: "",
+            email: "",
+            phone: "",
+            company: "",
+            website: "",
+            websiteUrl: "",
             serviceInterestLabels: [],
+            budget: "",
+            message: "",
         },
     });
 
@@ -62,32 +69,36 @@ export default function ContactFormSection() {
     const onSubmit = async (
         data: ContactFormSchemaType
     ) => {
+        if (createLeadMutation.isPending) return;
         setSubmitFeedback("");
+        const requestKey = submissionKey ?? crypto.randomUUID();
+        setSubmissionKey(requestKey);
+        setSubmissionAttempted(true);
 
         createLeadMutation.mutate(
             {
+                submissionKey: requestKey,
                 fullName: data.fullName,
                 email: data.email,
                 phone: data.phone || undefined,
                 company: data.company || undefined,
                 website: data.website || undefined,
+                websiteUrl: data.websiteUrl || "",
                 serviceInterestLabels: data.serviceInterestLabels,
                 budget: data.budget || undefined,
                 message: data.message,
             },
             {
                 onSuccess: () => {
-                    trackPageView(
-                        "lead_created",
-                        formatLeadAnalytics({
-                            source: "website",
-                            interestedServices: data.serviceInterestLabels,
-                            budget: data.budget ?? null,
-                            hasFiles: false,
-                        })
-                    );
+                    trackPageView("contact_form_success");
                     setSubmitFeedback("Thanks. Your inquiry has been received.");
                     reset();
+                    setSubmissionKey(null);
+                    setSubmissionAttempted(false);
+                },
+                onError: () => {
+                    setSubmissionAttempted(true);
+                    trackPageView("contact_form_error");
                 },
             }
         );
@@ -121,8 +132,7 @@ export default function ContactFormSection() {
                         </h2>
 
                         <p className="mt-5 text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">
-                            Tell us about your project and how you would like the team to
-                            follow up. Include your goals, constraints and questions.
+                            Share a short description of what you need. A service selection is optional.
                         </p>
 
                         <div className="mt-8 space-y-3">
@@ -132,17 +142,17 @@ export default function ContactFormSection() {
                                 </h4>
 
                                 <p className="mt-1 text-sm text-slate-400">
-                                    Share context for an initial discussion.
+                                    Share context if you would like to request an initial discussion.
                                 </p>
                             </div>
 
                             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
                                 <h4 className="text-sm font-bold text-white">
-                                    ✔ Tailored Proposal
+                                    ✔ Project context
                                 </h4>
 
                                 <p className="mt-1 text-sm text-slate-400">
-                                    Custom roadmap & quotation.
+                                    Add the goals, constraints and questions that matter to you.
                                 </p>
                             </div>
 
@@ -165,19 +175,37 @@ export default function ContactFormSection() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
                         onSubmit={handleSubmit(onSubmit)}
+                        onChangeCapture={() => {
+                            if (createLeadMutation.isPending) return;
+                            if (submissionAttempted || !submissionKey) {
+                                setSubmissionKey(crypto.randomUUID());
+                                setSubmissionAttempted(false);
+                            }
+                        }}
+                        onFocusCapture={() => {
+                            if (!submissionKey) setSubmissionKey(crypto.randomUUID());
+                            if (!formStartTracked.current) {
+                                formStartTracked.current = true;
+                                trackPageView("contact_form_start");
+                            }
+                        }}
                         className="rounded-[24px] border border-slate-800 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/30 sm:p-6 lg:p-8"
                         aria-busy={createLeadMutation.isPending}
                     >
+                        <input {...register("websiteUrl")} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
                         {/* Row 1 */}
 
                         <div className="grid gap-4 md:grid-cols-2">
                             <div>
                                 <label htmlFor="contact-full-name" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                    Full Name
+                                    Full Name <span className="normal-case text-slate-400">(required)</span>
                                 </label>
 
                                 <input
                                     id="contact-full-name"
+                                    disabled={createLeadMutation.isPending}
+                                    autoComplete="name"
+                                    aria-required="true"
                                     aria-invalid={Boolean(errors.fullName)}
                                     aria-describedby={errors.fullName ? "contact-full-name-error" : undefined}
                                     {...register("fullName")}
@@ -193,14 +221,17 @@ export default function ContactFormSection() {
 
                             <div>
                                 <label htmlFor="contact-email" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                    Email
+                                    Business email <span className="normal-case text-slate-400">(required)</span>
                                 </label>
 
                                 <input
                                     id="contact-email"
+                                    disabled={createLeadMutation.isPending}
                                     aria-invalid={Boolean(errors.email)}
                                     aria-describedby={errors.email ? "contact-email-error" : undefined}
                                     type="email"
+                                    autoComplete="email"
+                                    aria-required="true"
                                     {...register("email")}
                                     placeholder="john@example.com"
                                     className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
@@ -214,11 +245,15 @@ export default function ContactFormSection() {
                         <div className="mt-4 grid gap-4 md:grid-cols-2">
                             <div>
                                 <label htmlFor="contact-phone" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                    Phone
+                                    Phone <span className="normal-case text-slate-400">(optional)</span>
                                 </label>
 
                                 <input
                                     id="contact-phone"
+                                    disabled={createLeadMutation.isPending}
+                                    type="tel"
+                                    autoComplete="tel"
+                                    inputMode="tel"
                                     {...register("phone")}
                                     placeholder="+92..."
                                     className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
@@ -227,11 +262,13 @@ export default function ContactFormSection() {
 
                             <div>
                                 <label htmlFor="contact-company" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                    Company
+                                    Company <span className="normal-case text-slate-400">(optional)</span>
                                 </label>
 
                                 <input
                                     id="contact-company"
+                                    disabled={createLeadMutation.isPending}
+                                    autoComplete="organization"
                                     {...register("company")}
                                     placeholder="Company Name"
                                     className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
@@ -243,12 +280,15 @@ export default function ContactFormSection() {
 
                         <div className="mt-4">
                             <label htmlFor="contact-website" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                Website
+                                Website <span className="normal-case text-slate-400">(optional)</span>
                             </label>
 
                             <input
                                 id="contact-website"
+                                disabled={createLeadMutation.isPending}
                                 {...register("website")}
+                                    autoComplete="url"
+                                    inputMode="url"
                                 placeholder="https://"
                                 className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-blue-500"
                             />
@@ -258,7 +298,7 @@ export default function ContactFormSection() {
 
                         <fieldset className="mt-5">
                             <legend className="mb-3 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                Interested Services
+                                Interested Services <span className="normal-case text-slate-400">(optional)</span>
                             </legend>
 
                             <div className="grid gap-2 sm:grid-cols-2">
@@ -269,6 +309,7 @@ export default function ContactFormSection() {
                                     >
                                         <input
                                             type="checkbox"
+                                            disabled={createLeadMutation.isPending}
                                             value={service.name}
                                             {...register("serviceInterestLabels")}
                                             className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-blue-500"
@@ -280,23 +321,19 @@ export default function ContactFormSection() {
                                     </label>
                                 ))}
                             </div>
-                            {!serviceChoices.length && <p className="mt-2 text-sm text-slate-400">Service choices are temporarily unavailable. You can still describe your needs in the message.</p>}
-                            {errors.serviceInterestLabels && (
-                                <p className="mt-2 text-xs text-red-400" role="alert">
-                                    {errors.serviceInterestLabels.message}
-                                </p>
-                            )}
+                            {!serviceChoices.length && <p className="mt-2 text-sm text-slate-400">Published service choices are temporarily unavailable. You can still describe your needs in the message.</p>}
                         </fieldset>
 
                         {/* Budget */}
 
                         <div className="mt-5">
                             <label htmlFor="contact-budget" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                Estimated Budget
+                                Estimated Budget <span className="normal-case text-slate-400">(optional)</span>
                             </label>
 
                             <select
                                 id="contact-budget"
+                                disabled={createLeadMutation.isPending}
                                 {...register("budget")}
                                 className="h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none transition focus:border-blue-500"
                             >
@@ -313,11 +350,13 @@ export default function ContactFormSection() {
 
                         <div className="mt-5">
                             <label htmlFor="contact-message" className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-300">
-                                Project Details
+                                Project Details <span className="normal-case text-slate-400">(required)</span>
                             </label>
 
                             <textarea
                                 id="contact-message"
+                                disabled={createLeadMutation.isPending}
+                                aria-required="true"
                                 aria-invalid={Boolean(errors.message)}
                                 aria-describedby={errors.message ? "contact-message-error" : undefined}
                                 rows={5}
@@ -351,6 +390,10 @@ export default function ContactFormSection() {
                                 {submitFeedback}
                             </p>
                         )}
+                        <p className="mt-3 text-xs leading-5 text-slate-400">
+                            We use these details to review and respond to your inquiry. See our{" "}
+                            <Link href="/privacy-policy" className="font-semibold text-blue-300 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300">Privacy Policy</Link>.
+                        </p>
                         {createLeadMutation.isError && (
                             <p className="mt-3 text-sm text-red-300" role="alert" aria-live="assertive">
                                 We couldn&apos;t send your inquiry. Your details are still here; please try again.

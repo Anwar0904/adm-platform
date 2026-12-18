@@ -22,6 +22,10 @@ class LeadRepository {
         });
     }
 
+    async findBySubmissionKey(submissionKey: string) {
+        return Lead.findOne({ submissionKey }).select("+submissionKey");
+    }
+
     async getLeads(
         filter: Record<string, unknown>,
         page: number,

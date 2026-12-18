@@ -9,7 +9,7 @@ const handleContact = createPublicInquiryHandler({
   schema: PublicContactSchema,
   action: "contact",
   isLimited: isPublicInquiryRateLimited,
-  submit: (data) => PublicContentService.submitContact(data),
+  submit: (data, submissionKey) => PublicContentService.submitContact(data, submissionKey),
 });
 
 export async function POST(request: NextRequest) {

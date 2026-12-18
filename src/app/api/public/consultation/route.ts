@@ -9,7 +9,7 @@ const handleConsultation = createPublicInquiryHandler({
   schema: PublicConsultationSchema,
   action: "consultation",
   isLimited: isPublicInquiryRateLimited,
-  submit: (data) => PublicContentService.submitConsultation(data),
+  submit: (data, submissionKey) => PublicContentService.submitConsultation(data, submissionKey),
 });
 
 export async function POST(request: NextRequest) {

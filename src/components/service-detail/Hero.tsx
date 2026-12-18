@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { ArrowDownToLine, ArrowRight, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useEffect } from "react";
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
+import { trackPageView } from "@/lib/analytics";
 
 type ServiceHeroData = {
   slug?: string;
@@ -25,6 +27,10 @@ function escapeHtml(value: string) {
 }
 
 export default function Hero({ service }: { service: ServiceHeroData }) {
+  useEffect(() => {
+    trackPageView("service_view", service?.slug ? { service_slug: service.slug } : {});
+  }, [service?.slug]);
+
   const title = service?.title || "Service";
   const subtitle = service?.shortDescription || "Modern digital solutions built to help your business move faster and smarter.";
   const image = service?.image || service?.featuredImage || null;
@@ -126,7 +132,7 @@ export default function Hero({ service }: { service: ServiceHeroData }) {
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link href={service.slug ? `/consultation?service=${encodeURIComponent(service.slug)}` : "/consultation"} className="inline-flex items-center rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-7 py-3.5 font-semibold text-white shadow-[0_15px_40px_rgba(37,99,235,0.35)] transition hover:-translate-y-0.5">
+              <Link onClick={() => trackPageView("consultation_cta_click", service?.slug ? { service_slug: service.slug } : {})} href={service.slug ? `/consultation?service=${encodeURIComponent(service.slug)}` : "/consultation"} className="inline-flex items-center rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-7 py-3.5 font-semibold text-white shadow-[0_15px_40px_rgba(37,99,235,0.35)] transition hover:-translate-y-0.5">
                 Book Consultation
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
