@@ -30,6 +30,7 @@ export default function FAQAccordion() {
     return (
         <section className="bg-slate-50 py-24">
             <div className="container mx-auto max-w-5xl px-4">
+                <h2 className="sr-only">Frequently asked questions</h2>
                 <div className="mb-12 flex flex-wrap justify-center gap-3">
                     {faqCategories.map(
                         (item) => (

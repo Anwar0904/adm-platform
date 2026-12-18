@@ -173,12 +173,12 @@ export default function Hero({ service }: { service: ServiceHeroData }) {
 
             <motion.div animate={{ y: [-8, 8, -8] }} transition={{ duration: 5, repeat: Infinity }} className="absolute -left-6 top-8 hidden rounded-2xl border border-white/10 bg-slate-950/80 p-5 shadow-xl lg:block">
               <p className="text-sm text-slate-300">Strategy</p>
-              <h3 className="mt-2 text-3xl font-black text-cyan-300">Built</h3>
+              <p className="mt-2 text-3xl font-black text-cyan-300">Built</p>
             </motion.div>
 
             <motion.div animate={{ y: [8, -8, 8] }} transition={{ duration: 6, repeat: Infinity }} className="absolute -bottom-6 -right-6 hidden rounded-2xl border border-white/10 bg-slate-950/80 p-5 shadow-xl lg:block">
               <p className="text-sm text-slate-300">Delivery</p>
-              <h3 className="mt-2 text-3xl font-black text-white">Fast</h3>
+              <p className="mt-2 text-3xl font-black text-white">Fast</p>
               <span className="font-semibold text-blue-300">Execution</span>
             </motion.div>
           </motion.div>

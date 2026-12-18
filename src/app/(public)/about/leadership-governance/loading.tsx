@@ -1,6 +1,6 @@
 export default function Loading() {
     return (
-        <main
+        <div
             aria-busy="true"
             aria-label="Loading leadership profiles"
             className="min-h-screen bg-[#050d1a]"
@@ -20,6 +20,6 @@ export default function Loading() {
                     ))}
                 </div>
             </div>
-        </main>
+        </div>
     );
 }

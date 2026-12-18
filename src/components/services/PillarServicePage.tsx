@@ -16,7 +16,7 @@ export default function PillarServicePage({ service }: { service: PillarService 
     }));
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-slate-950 text-slate-100">
       <Hero
         service={{
           ...service,
@@ -83,6 +83,6 @@ export default function PillarServicePage({ service }: { service: PillarService 
       </section>
 
       <RelatedServices services={relatedServices} />
-    </main>
+    </div>
   );
 }

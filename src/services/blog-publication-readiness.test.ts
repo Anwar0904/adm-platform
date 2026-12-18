@@ -30,14 +30,14 @@ test("publishing a complete draft assigns a publication date when absent", async
     assert.ok(captured?.publishedAt instanceof Date);
 });
 
-test("publishing an incomplete draft is rejected before persistence", async (context) => {
+test("publishing a placeholder draft is rejected before persistence", async (context) => {
     const id = new Types.ObjectId().toString();
     const blog = {
         _id: new Types.ObjectId(id),
         isDeleted: false,
         title: "ADM Preview QA article",
         excerpt: "Temporary QA excerpt.",
-        content: "Too short to publish.",
+        content: "Add enough words here so reading time is calculated properly.",
         publishedAt: null,
         seo: { metaTitle: "ADM QA article", metaDescription: "Temporary QA article." },
     };
@@ -47,6 +47,30 @@ test("publishing an incomplete draft is rejected before persistence", async (con
     await assert.rejects(
         BlogService.changeStatus(id, "published"),
         (error: unknown) => typeof error === "object" && error !== null && "statusCode" in error && error.statusCode === 400,
+    );
+    assert.equal(update.mock.callCount(), 0);
+});
+
+test("editing a published blog validates the merged record before persistence", async (context) => {
+    const id = new Types.ObjectId().toString();
+    const userId = new Types.ObjectId().toString();
+    const published = {
+        _id: new Types.ObjectId(id),
+        isDeleted: false,
+        title: "A published technical article",
+        slug: "published-technical-article",
+        excerpt: "A valid article summary.",
+        content: "Approved technical material about APIs and production systems.",
+        publishedAt: new Date("2026-12-17T00:00:00.000Z"),
+        status: "published",
+        seo: { metaTitle: "Technical article", metaDescription: "Approved search description." },
+    };
+    context.mock.method(BlogRepository, "findById", async () => ({ ...published, toObject: () => published }) as never);
+    const update = context.mock.method(BlogRepository, "update", async () => { throw new Error("Must not persist an invalid published edit."); });
+
+    await assert.rejects(
+        BlogService.updateBlog(id, { content: "Add enough words here so reading time is calculated properly." }, userId),
+        (error: unknown) => error instanceof Error && error.message.includes("content"),
     );
     assert.equal(update.mock.callCount(), 0);
 });

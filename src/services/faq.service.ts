@@ -17,6 +17,7 @@ import {
     FAQQuery,
     UpdateFAQInput,
 } from "@/types/faq-management";
+import { hasEditorialText, validatePublishedContent } from "@/lib/content/publication-readiness";
 
 class FAQService {
     async getFAQs(
@@ -143,6 +144,7 @@ class FAQService {
         data: CreateFAQInput,
         userId: string
     ) {
+        if (data.status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(data as unknown as Record<string, unknown>);
         return FAQRepository.create({
             ...data,
 
@@ -185,6 +187,8 @@ class FAQService {
             );
         }
 
+        if ((data.status ?? faq.status) === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady({ ...faq.toObject(), ...data });
+
         return FAQRepository.update(
             id,
             {
@@ -213,6 +217,8 @@ class FAQService {
                 "FAQ not found."
             );
         }
+
+        if (status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(faq.toObject() as unknown as Record<string, unknown>);
 
         return FAQRepository.update(
             id,
@@ -275,6 +281,13 @@ class FAQService {
                 status,
             }
         );
+    }
+
+    private assertPublicationReady(faq: Record<string, unknown>) {
+        const missing = ["question", "answer"].filter((field) => !hasEditorialText(faq[field]));
+        const issues = validatePublishedContent(faq, ["question", "answer"]);
+        const messages = Object.entries(issues).map(([field, message]) => `${field}: ${message}`);
+        if (missing.length || messages.length) throw new ApiError(400, `Published FAQ is not publication-ready. ${missing.length ? `Complete: ${missing.join(", ")}. ` : ""}${messages.join(" ")}`.trim());
     }
 }
 

@@ -7,6 +7,7 @@ import { ImageSchema } from "./image.validator";
 import { FeatureSchema } from "./feature.validator";
 import { FAQSchema } from "./faq.validator";
 import { SeoSchema } from "./seo.validator";
+import { findEditorialPlaceholder } from "@/lib/content/publication-readiness";
 
 
 const CreateServiceBase =
@@ -64,8 +65,12 @@ const CreateServiceBase =
 export const CreateServiceSchema = CreateServiceBase.superRefine((service, context) => {
         if (service.status !== CONTENT_STATUS.PUBLISHED) return;
         if (service.shortDescription !== undefined && !service.shortDescription.trim()) context.addIssue({ code: "custom", path: ["shortDescription"], message: "Published services require an approved short description." });
-        if (service.content !== undefined && service.content.replace(/<[^>]*>/g, " ").trim().length < 100) context.addIssue({ code: "custom", path: ["content"], message: "Published services require at least 100 characters of service content." });
+        if (service.content !== undefined && !service.content.replace(/<[^>]*>/g, " ").trim()) context.addIssue({ code: "custom", path: ["content"], message: "Published services require service content." });
         if (service.seo && (!service.seo.metaTitle?.trim() || !service.seo.metaDescription?.trim())) context.addIssue({ code: "custom", path: ["seo"], message: "Published services require complete SEO title and description." });
+        for (const field of ["title", "shortDescription", "content"] as const) {
+            const message = findEditorialPlaceholder(service[field]);
+            if (message) context.addIssue({ code: "custom", path: [field], message });
+        }
     });
 
 export const UpdateServiceSchema = CreateServiceBase.partial();

@@ -10,6 +10,7 @@ import {
 import TeamMemberRepository from "@/repositories/team-member.repository";
 
 import { ApiError } from "@/lib/api/api-error";
+import { findEditorialPlaceholder, hasEditorialText, validatePublishedContent } from "@/lib/content/publication-readiness";
 
 import {
     CONTENT_STATUS,
@@ -169,6 +170,7 @@ class TeamMemberService {
         data: CreateTeamMemberInput,
         userId: string
     ) {
+        if (data.status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(data as unknown as Record<string, unknown>);
         if (
             data.slug
         ) {
@@ -323,10 +325,7 @@ class TeamMemberService {
         );
 
         if (teamMember.status === CONTENT_STATUS.PUBLISHED) {
-            const biography = String(teamMember.biography ?? "").trim();
-            if (!teamMember.name?.trim() || !teamMember.designation?.trim() || !teamMember.shortBio?.trim() || biography.length < 100 || !teamMember.governanceGroup || teamMember.employmentStatus !== "active") {
-                throw new ApiError(400, "Published leadership profile is not publication-ready. Complete the name, designation, short and full biography, active status, and governance group.");
-            }
+            this.assertPublicationReady(teamMember.toObject() as unknown as Record<string, unknown>);
         }
 
         teamMember.updatedBy =
@@ -415,10 +414,7 @@ class TeamMemberService {
         }
 
         if (status === CONTENT_STATUS.PUBLISHED) {
-            const biography = String(teamMember.biography ?? "").trim();
-            if (!teamMember.name?.trim() || !teamMember.designation?.trim() || !teamMember.shortBio?.trim() || biography.length < 100 || !teamMember.governanceGroup || teamMember.employmentStatus !== "active") {
-                throw new ApiError(400, "Leadership profile is not publication-ready. Complete the name, designation, short and full biography, active status, and governance group.");
-            }
+            this.assertPublicationReady(teamMember.toObject() as unknown as Record<string, unknown>);
         }
 
         teamMember.status = status;
@@ -426,6 +422,20 @@ class TeamMemberService {
         await teamMember.save();
 
         return teamMember;
+    }
+
+    private assertPublicationReady(profile: Record<string, unknown>) {
+        const missing = ["name", "designation", "shortBio", "biography"].filter((field) => !hasEditorialText(profile[field]));
+        if (!profile.governanceGroup) missing.push("governanceGroup");
+        if (profile.employmentStatus !== "active") missing.push("employmentStatus");
+        const issues = validatePublishedContent(profile, ["name", "designation", "shortBio", "biography"]);
+        const seo = profile.seo as Record<string, unknown> | undefined;
+        for (const [field, value] of [["seo.metaTitle", seo?.metaTitle], ["seo.metaDescription", seo?.metaDescription]] as const) {
+            const message = findEditorialPlaceholder(value);
+            if (message) issues[field] = message;
+        }
+        const messages = Object.entries(issues).map(([field, message]) => `${field}: ${message}`);
+        if (missing.length || messages.length) throw new ApiError(400, `Published leadership profile is not publication-ready. ${missing.length ? `Complete: ${missing.join(", ")}. ` : ""}${messages.join(" ")}`.trim());
     }
 
     async changeEmploymentStatus(

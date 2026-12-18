@@ -55,7 +55,7 @@ export default async function LeadershipGovernancePage({
     }
 
     return (
-        <main className="min-h-screen bg-[#050d1a]">
+        <div className="min-h-screen bg-[#050d1a]">
             <section className="border-b border-white/[0.06]">
                 <div className="mx-auto max-w-7xl px-5 pb-10 pt-28 sm:px-8 sm:pb-12 lg:px-10">
                     <div className="mt-9 max-w-3xl">
@@ -104,6 +104,6 @@ export default async function LeadershipGovernancePage({
                     )}
                 />
             )}
-        </main>
+        </div>
     );
 }

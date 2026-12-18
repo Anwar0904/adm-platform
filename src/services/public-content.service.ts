@@ -20,6 +20,7 @@ import type {
 import { Testimonial } from "@/models/testimonial.model";
 import LeadService from "@/services/lead.service";
 import { normalizePublicMediaUrl, normalizePublicUrl, publicProofMongoFilter } from "@/utils/portfolio-public-proof";
+import { publicProofVisibility } from "@/config/public-proof-visibility";
 
 const publicFields =
     "-createdBy -updatedBy -isDeleted -deletedAt";
@@ -394,6 +395,9 @@ class PublicContentService {
     }
 
     async getTestimonials(query: Pagination) {
+        if (!publicProofVisibility.testimonialEvidence) {
+            return { testimonials: [], pagination: pagination(query.page, query.limit, 0) };
+        }
         const filter = contentFilter(query);
         const [testimonials, total] = await Promise.all([
             Testimonial.find(filter).select(publicFields).populate("avatar").populate("service", "title slug").sort({ sortOrder: 1, createdAt: -1 }).skip((query.page - 1) * query.limit).limit(query.limit),
@@ -498,7 +502,7 @@ class PublicContentService {
                 })
                 .limit(6),
 
-            Testimonial.find({
+            publicProofVisibility.homepageTestimonials ? Testimonial.find({
                 featured: true,
                 status: CONTENT_STATUS.PUBLISHED,
                 isDeleted: false,
@@ -508,7 +512,7 @@ class PublicContentService {
                 .sort({
                     sortOrder: 1,
                 })
-                .limit(6),
+                .limit(6) : Promise.resolve([]),
 
             TeamMember.find({
                 featured: true,

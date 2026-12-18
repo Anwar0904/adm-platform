@@ -18,7 +18,7 @@ export default function Error({
     }, [error]);
 
     return (
-        <main className="flex min-h-[50vh] items-center justify-center bg-[#050d1a] px-5 py-16 text-center">
+        <div className="flex min-h-[50vh] items-center justify-center bg-[#050d1a] px-5 py-16 text-center">
             <div className="max-w-lg">
                 <h1 className="text-2xl font-semibold text-white">
                     Leadership profiles are temporarily unavailable.
@@ -34,6 +34,6 @@ export default function Error({
                     Try again
                 </button>
             </div>
-        </main>
+        </div>
     );
 }

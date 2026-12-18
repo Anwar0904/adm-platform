@@ -91,7 +91,7 @@ export default function IndustriesHero() {
                             className="absolute -left-8 top-10 hidden w-64 rounded-3xl border border-white/10 bg-slate-900/85 p-6 shadow-xl backdrop-blur-xl lg:block"
                         >
                             <BrainCircuit className="mb-4 h-10 w-10 text-cyan-300" />
-                            <h3 className="font-bold text-white">AI-Driven Solutions</h3>
+                            <p className="font-bold text-white">AI-Driven Solutions</p>
                             <p className="mt-2 text-sm leading-6 text-slate-300">
                                 Smart automation and intelligent workflows customized for each business domain.
                             </p>

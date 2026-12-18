@@ -19,6 +19,7 @@ import {
     UpdatePageInput,
     PageQuery,
 } from "@/types/page-management";
+import { findEditorialPlaceholder, hasEditorialText, validatePublishedContent } from "@/lib/content/publication-readiness";
 
 class PageService {
     async getPages(
@@ -162,6 +163,7 @@ class PageService {
         data: CreatePageInput,
         userId: string
     ) {
+        if (data.status === CONTENT_STATUS.PUBLISHED) this.assertNoPlaceholder(data as unknown as Record<string, unknown>);
         if (
             "slug" in data &&
             typeof data.slug ===
@@ -277,6 +279,8 @@ class PageService {
             data
         );
 
+        if (page.status === CONTENT_STATUS.PUBLISHED) this.assertNoPlaceholder(page.toObject() as unknown as Record<string, unknown>);
+
         if (
             data.featuredImage !==
             undefined
@@ -391,12 +395,27 @@ class PageService {
             );
         }
 
+        if (status === CONTENT_STATUS.PUBLISHED) this.assertNoPlaceholder(page.toObject() as unknown as Record<string, unknown>);
+
         page.status =
             status;
 
         await page.save();
 
         return page;
+    }
+
+    private assertNoPlaceholder(page: Record<string, unknown>) {
+        const seo = page.seo as Record<string, unknown> | undefined;
+        const missing = ["title"].filter((field) => !hasEditorialText(page[field]));
+        if (!seo || !hasEditorialText(seo.metaTitle) || !hasEditorialText(seo.metaDescription)) missing.push("seo.metaTitle / seo.metaDescription");
+        const issues = validatePublishedContent(page, ["title", "excerpt", "content"]);
+        for (const [field, value] of [["seo.metaTitle", seo?.metaTitle], ["seo.metaDescription", seo?.metaDescription]] as const) {
+            const message = findEditorialPlaceholder(value);
+            if (message) issues[field] = message;
+        }
+        const messages = Object.entries(issues).map(([field, message]) => `${field}: ${message}`);
+        if (missing.length || messages.length) throw new ApiError(400, `Published page is not publication-ready. ${missing.length ? `Complete: ${missing.join(", ")}. ` : ""}${messages.join(" ")}`.trim());
     }
 
     async setHomePage(

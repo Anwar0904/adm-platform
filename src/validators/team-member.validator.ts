@@ -4,6 +4,7 @@ import {
     CONTENT_STATUS,
     TEAM_MEMBER_TEMPLATES,
 } from "@/enums";
+import { findEditorialPlaceholder } from "@/lib/content/publication-readiness";
 
 import { SeoSchema } from "./seo.validator";
 import { SocialLinkSchema } from "./social-link.validator";
@@ -159,8 +160,12 @@ const CreateTeamMemberBase =
 export const CreateTeamMemberSchema = CreateTeamMemberBase.superRefine((profile, context) => {
         if (profile.status !== CONTENT_STATUS.PUBLISHED) return;
         if (profile.shortBio !== undefined && !profile.shortBio.trim()) context.addIssue({ code: "custom", path: ["shortBio"], message: "Published profiles require an approved short biography." });
-        if (profile.biography !== undefined && profile.biography.trim().length < 100) context.addIssue({ code: "custom", path: ["biography"], message: "Published profiles require at least 100 characters of biography." });
+        if (profile.biography !== undefined && !profile.biography.trim()) context.addIssue({ code: "custom", path: ["biography"], message: "Published profiles require a biography." });
         if (!profile.governanceGroup) context.addIssue({ code: "custom", path: ["governanceGroup"], message: "Published leadership profiles require a governance group." });
+        for (const field of ["name", "designation", "shortBio", "biography"] as const) {
+            const message = findEditorialPlaceholder(profile[field]);
+            if (message) context.addIssue({ code: "custom", path: [field], message });
+        }
     });
 
 export const UpdateTeamMemberSchema = CreateTeamMemberBase.partial();

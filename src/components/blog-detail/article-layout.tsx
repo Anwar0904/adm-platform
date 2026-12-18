@@ -108,7 +108,7 @@ export default function ArticleLayout({
                     <aside className="hidden lg:block">
                         <div className="sticky top-24 space-y-6">
                             <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-5 shadow-sm">
-                                <h3 className="text-base font-bold text-white">Table of Contents</h3>
+                                <h2 className="text-base font-bold text-white">Table of Contents</h2>
 
                                 <div className="mt-5 space-y-3">
                                     {headings.map((item) => (

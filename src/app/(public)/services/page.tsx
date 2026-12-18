@@ -19,7 +19,7 @@ export const metadata = createPublicMetadata({
 export default function ServicesPage() {
   return (
     <ReducedMotionProvider>
-      <main className="min-h-screen">
+      <div className="min-h-screen">
         <ServicesHeroSection />
         <ServicesGridSection />
         <WhyADMSection />
@@ -27,7 +27,7 @@ export default function ServicesPage() {
         <TechnologiesSection />
         <FAQPreviewSection />
         <ServicesCTASection />
-      </main>
+      </div>
     </ReducedMotionProvider>
   );
 }

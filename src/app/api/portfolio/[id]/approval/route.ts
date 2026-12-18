@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/constants/permissions";
 import { CONTENT_STATUS } from "@/enums";
 import { Portfolio } from "@/models/portfolio.model";
 import { PortfolioApprovalSchema } from "@/validators/portfolio-approval.validator";
+import { validatePublishedContent } from "@/lib/content/publication-readiness";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -22,6 +23,12 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
     const project = await Portfolio.findOne({ _id: id, status: CONTENT_STATUS.PUBLISHED, isDeleted: false });
     if (!project) throw new ApiError(404, "Published portfolio project not found.");
+
+    if (input.approvalStatus === "approved") {
+      const placeholderIssues = validatePublishedContent(project.toObject() as unknown as Record<string, unknown>, ["title", "shortDescription", "content"]);
+      const messages = Object.entries(placeholderIssues).map(([field, message]) => `${field}: ${message}`);
+      if (messages.length) throw new ApiError(400, `Public approval blocked by placeholder content. ${messages.join(" ")}`);
+    }
 
     const now = new Date();
     if (input.approvalStatus === "approved") {

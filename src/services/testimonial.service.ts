@@ -19,6 +19,7 @@ import {
     UpdateTestimonialInput,
     TestimonialQuery,
 } from "@/types/testimonial-management";
+import { validatePublishedContent } from "@/lib/content/publication-readiness";
 
 class TestimonialService {
     async getTestimonials(
@@ -166,6 +167,7 @@ class TestimonialService {
         data: CreateTestimonialInput,
         userId: string
     ) {
+        if ((data.status ?? CONTENT_STATUS.PUBLISHED) === CONTENT_STATUS.PUBLISHED) this.assertNoPlaceholder(data as unknown as Record<string, unknown>);
         return TestimonialRepository.create(
             {
                 ...data,
@@ -256,6 +258,8 @@ class TestimonialService {
             testimonial,
             data
         );
+
+        if (testimonial.status === CONTENT_STATUS.PUBLISHED) this.assertNoPlaceholder(testimonial.toObject() as unknown as Record<string, unknown>);
 
         if (
             data.avatar !==
@@ -389,12 +393,20 @@ class TestimonialService {
             );
         }
 
+        if (status === CONTENT_STATUS.PUBLISHED) this.assertNoPlaceholder(testimonial.toObject() as unknown as Record<string, unknown>);
+
         testimonial.status =
             status;
 
         await testimonial.save();
 
         return testimonial;
+    }
+
+    private assertNoPlaceholder(testimonial: Record<string, unknown>) {
+        const issues = validatePublishedContent(testimonial, ["clientName", "company", "designation", "message"]);
+        const messages = Object.entries(issues).map(([field, message]) => `${field}: ${message}`);
+        if (messages.length) throw new ApiError(400, `Published testimonial contains editorial placeholder content. ${messages.join(" ")}`);
     }
 
     async toggleFeatured(

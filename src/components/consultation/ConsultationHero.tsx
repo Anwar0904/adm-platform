@@ -115,19 +115,19 @@ export default function ConsultationHeroSection() {
 
                         <div className="mt-16 grid grid-cols-2 gap-5 md:grid-cols-4">
                             <div className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                                <h3 className="text-2xl font-bold text-white">Technology</h3>
+                                <h2 className="text-2xl font-bold text-white">Technology</h2>
                                 <p className="mt-2 text-sm text-slate-400">Digital platforms</p>
                             </div>
                             <div className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                                <h3 className="text-2xl font-bold text-white">Marketing</h3>
+                                <h2 className="text-2xl font-bold text-white">Marketing</h2>
                                 <p className="mt-2 text-sm text-slate-400">Audience experiences</p>
                             </div>
                             <div className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                                <h3 className="text-2xl font-bold text-white">AI</h3>
+                                <h2 className="text-2xl font-bold text-white">AI</h2>
                                 <p className="mt-2 text-sm text-slate-400">Automation and intelligence</p>
                             </div>
                             <div className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
-                                <h3 className="text-2xl font-bold text-white">Data</h3>
+                                <h2 className="text-2xl font-bold text-white">Data</h2>
                                 <p className="mt-2 text-sm text-slate-400">Information and insight</p>
                             </div>
                         </div>

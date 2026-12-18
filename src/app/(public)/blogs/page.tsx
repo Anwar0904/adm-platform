@@ -63,8 +63,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     if (redirectTarget) redirect(redirectTarget);
 
     return (
-        <main>
+        <div>
             <InsightsArchive blogs={initialBlogs} totalPages={initialTotalPages} page={requestedPage} error={initialError} />
-        </main>
+        </div>
     );
 }
