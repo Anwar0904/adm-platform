@@ -101,9 +101,11 @@ export default function ConsultationRequestSection() {
 
     const [submitted, setSubmitted] =
         useState(false);
+    const [availableServices, setAvailableServices] = useState<Array<{ slug: string; title: string }>>([]);
 
     const {
         register,
+        setValue,
         control,
         handleSubmit,
         trigger,
@@ -123,6 +125,7 @@ export default function ConsultationRequestSection() {
             phone: "",
             company: "",
             projectType: "",
+            serviceSlug: "",
             budget: "",
             timeline: "",
             preferredContact: "email",
@@ -130,6 +133,23 @@ export default function ConsultationRequestSection() {
             message: "",
         },
     });
+
+    useEffect(() => {
+        let cancelled = false;
+        fetch("/api/public/services", { cache: "no-store" })
+            .then(async (response) => response.ok ? response.json() : null)
+            .then((result) => {
+                const entries = Array.isArray(result?.data) ? result.data : [];
+                const valid = entries.filter((entry: unknown): entry is { slug: string; title: string } => Boolean(entry && typeof entry === "object" && typeof (entry as { slug?: unknown }).slug === "string" && typeof (entry as { title?: unknown }).title === "string"));
+                if (!cancelled) {
+                    setAvailableServices(valid);
+                    const requestedSlug = new URLSearchParams(window.location.search).get("service");
+                    if (requestedSlug && valid.some((service: { slug: string }) => service.slug === requestedSlug)) setValue("serviceSlug", requestedSlug, { shouldValidate: false });
+                }
+            })
+            .catch(() => { if (!cancelled) setAvailableServices([]); });
+        return () => { cancelled = true; };
+    }, [setValue]);
 
     const formValues = useWatch({ control });
 
@@ -424,6 +444,14 @@ export default function ConsultationRequestSection() {
                                                         placeholder="Your full name"
                                                         className="form-input"
                                                     />
+                                                </FormField>
+
+                                                <FormField id="consult-service" label="Specific ADM service (optional)">
+                                                    <select id="consult-service" {...register("serviceSlug")} className="form-input" aria-describedby="consult-service-help">
+                                                        <option value="">Choose a published service</option>
+                                                        {availableServices.map((service) => <option key={service.slug} value={service.slug}>{service.title}</option>)}
+                                                    </select>
+                                                    <p id="consult-service-help" className="mt-2 text-sm text-slate-500">The selection is checked against currently published services when you submit.</p>
                                                 </FormField>
 
                                                 <FormField

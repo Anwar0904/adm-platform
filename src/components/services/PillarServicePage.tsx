@@ -3,10 +3,11 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Hero from "@/components/service-detail/Hero";
 import { RelatedServices } from "@/components/service-detail/related-services";
 import { pillarServices, type PillarSlug } from "./pillar-services";
+import { ServiceDirectory } from "./service-directory";
 
 type PillarService = (typeof pillarServices)[PillarSlug];
 
-export default function PillarServicePage({ service }: { service: PillarService }) {
+export default function PillarServicePage({ service, services = [], servicesUnavailable = false }: { service: PillarService; services?: Array<{ title: string; slug: string; shortDescription?: string; featuredImage?: { url?: string; alt?: string } | null }>; servicesUnavailable?: boolean }) {
   const relatedServices = Object.values(pillarServices)
     .filter((item) => item.slug !== service.slug)
     .map((item) => ({
@@ -56,6 +57,8 @@ export default function PillarServicePage({ service }: { service: PillarService 
           </div>
         </div>
       </section>
+
+      <ServiceDirectory services={services} capability={service.slug} page={1} totalPages={1} error={servicesUnavailable} />
 
       <section className="px-4 pb-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl rounded-[28px] border border-white/10 bg-slate-900/70 p-8 sm:p-10">

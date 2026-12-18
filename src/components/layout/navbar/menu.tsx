@@ -106,6 +106,12 @@ export const navigation: NavigationItem[] = [
                 href: "/services/data",
                 icon: BarChart3,
             },
+            {
+                title: "View All Services",
+                description: "Browse every published service",
+                href: "/services#all-services",
+                icon: Briefcase,
+            },
         ],
     },
     {

@@ -11,6 +11,7 @@ import { requirePermission } from "@/middleware/auth.middleware";
 
 import { PERMISSIONS } from "@/constants/permissions";
 import { SERVICE_MESSAGES } from "@/constants/service";
+import { revalidateServiceSurfaces } from "@/lib/services/revalidate-service-surfaces";
 
 interface Params {
     params: Promise<{
@@ -37,6 +38,8 @@ export async function PATCH(
             await serviceService.restoreService(
                 id
             );
+
+        revalidateServiceSurfaces([service.slug]);
 
         return ApiResponse.success(
             service,

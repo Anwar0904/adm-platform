@@ -136,6 +136,7 @@ class ServiceService {
 
         return ServiceRepository.create({
             ...data,
+            slug: data.slug,
 
             author:
                 new Types.ObjectId(userId),
@@ -202,6 +203,8 @@ class ServiceService {
             service,
             data
         );
+
+        if (data.slug) service.slug = data.slug;
 
         if (service.status === CONTENT_STATUS.PUBLISHED) {
             this.assertPublicationReady(service.toObject() as unknown as Record<string, unknown>);
@@ -317,6 +320,8 @@ class ServiceService {
     private assertPublicationReady(service: Record<string, unknown>) {
         const seo = service.seo as Record<string, unknown> | undefined;
         const missing = ["title", "shortDescription", "content"].filter((field) => !hasEditorialText(service[field]));
+        if (typeof service.shortDescription === "string" && service.shortDescription.trim().length < 10) missing.push("shortDescription (at least 10 characters)");
+        if (typeof service.content === "string" && service.content.replace(/<[^>]*>/g, " ").trim().length < 20) missing.push("content (at least 20 characters)");
         if (!seo || !hasEditorialText(seo.metaTitle) || !hasEditorialText(seo.metaDescription)) missing.push("seo.metaTitle / seo.metaDescription");
         const issues = validatePublishedContent(service, ["title", "shortDescription", "content"]);
         const titleIssue = findEditorialPlaceholder(seo?.metaTitle);

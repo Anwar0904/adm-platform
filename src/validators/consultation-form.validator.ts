@@ -28,6 +28,8 @@ export const ConsultationFormSchema = z.object({
         .string()
         .min(1, "Select a project type."),
 
+    serviceSlug: z.string().trim().max(180).optional().or(z.literal("")),
+
     budget: z
         .string()
         .min(1, "Select an estimated budget."),

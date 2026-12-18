@@ -54,6 +54,7 @@ type Service = {
     _id: string;
     title: string;
     slug: string;
+    capability?: "technology" | "marketing" | "ai" | "data" | null;
     shortDescription: string;
     description?: string;
     content?: string;
@@ -71,6 +72,8 @@ type Service = {
 
 type Form = {
     title: string;
+    slug: string;
+    capability: "technology" | "marketing" | "ai" | "data" | "";
     shortDescription: string;
     description: string;
     content: string;
@@ -86,6 +89,8 @@ type Form = {
 
 const emptyForm = (): Form => ({
     title: "",
+    slug: "",
+    capability: "",
     shortDescription: "",
     description: "",
     content: "",
@@ -132,6 +137,8 @@ function serviceForm(
 
     return {
         title: service.title ?? "",
+        slug: service.slug ?? slugify(service.title ?? ""),
+        capability: service.capability ?? "",
         shortDescription:
             service.shortDescription ?? "",
         description,
@@ -311,7 +318,8 @@ export default function ServicesManagement() {
 
             const payload = {
                 title,
-                slug: slugify(title),
+                slug: slugify(form.slug || title),
+                capability: form.capability || null,
                 shortDescription:
                     form.shortDescription.trim(),
                 description,
@@ -336,7 +344,7 @@ export default function ServicesManagement() {
                             item.question.trim() ||
                             item.answer.trim()
                     ),
-                seo: {
+                seo: form.seo.metaTitle.trim() && form.seo.metaDescription.trim() ? {
                     ...form.seo,
                     metaTitle:
                         form.seo.metaTitle.trim() ||
@@ -344,7 +352,7 @@ export default function ServicesManagement() {
                     metaDescription:
                         form.seo.metaDescription.trim() ||
                         form.shortDescription.trim(),
-                },
+                } : undefined,
                 status: form.status,
                 featured:
                     form.featured,
@@ -580,6 +588,7 @@ export default function ServicesManagement() {
                                                 service.slug
                                             }
                                         </p>
+                                        {service.status === "published" && <a href={`/services/${encodeURIComponent(service.slug)}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-semibold text-blue-700 underline underline-offset-2">View public service</a>}
                                     </div>
 
                                     <div className="flex shrink-0 items-center gap-1">
@@ -689,6 +698,22 @@ export default function ServicesManagement() {
                                 />
                             </Field>
 
+                            <Field label="Public URL slug">
+                                <input required value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} className="input" aria-describedby="service-slug-help" />
+                                <p id="service-slug-help" className="mt-1 text-xs text-slate-500">Creates /services/[slug]. The four capability paths are reserved.</p>
+                            </Field>
+
+                            <Field label="Capability group">
+                                <select value={form.capability} onChange={(event) => setForm({ ...form, capability: event.target.value as Form["capability"] })} className="input">
+                                    <option value="">Unclassified (still listed in All Services)</option>
+                                    <option value="technology">Technology</option>
+                                    <option value="marketing">Marketing</option>
+                                    <option value="ai">Artificial Intelligence</option>
+                                    <option value="data">Data</option>
+                                </select>
+                                <p className="mt-1 text-xs text-slate-500">Published services appear in the complete directory. A capability assignment also adds the service to that capability page.</p>
+                            </Field>
+
                             <Field label="Status">
                                 <select
                                     value={
@@ -723,8 +748,6 @@ export default function ServicesManagement() {
 
                         <Field label="Short description">
                             <textarea
-                                required
-                                minLength={10}
                                 maxLength={300}
                                 value={
                                     form.shortDescription
@@ -749,8 +772,6 @@ export default function ServicesManagement() {
 
                         <Field label="Service description">
                             <textarea
-                                required
-                                minLength={20}
                                 value={
                                     form.description
                                 }
@@ -774,8 +795,6 @@ export default function ServicesManagement() {
 
                         <Field label="Full service content">
                             <textarea
-                                required
-                                minLength={20}
                                 value={
                                     form.content
                                 }
@@ -971,7 +990,6 @@ export default function ServicesManagement() {
 
                             <Field label="Meta title">
                                 <input
-                                    required
                                     value={
                                         form.seo
                                             .metaTitle
@@ -998,7 +1016,6 @@ export default function ServicesManagement() {
 
                             <Field label="Meta description">
                                 <textarea
-                                    required
                                     value={
                                         form.seo
                                             .metaDescription

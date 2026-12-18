@@ -68,6 +68,7 @@ function resolveMediaUrl(value: unknown): string | null {
 
 type ServiceView = {
   slug: string;
+  capability?: "technology" | "marketing" | "ai" | "data";
   title: string;
   shortDescription: string;
   content: string;
@@ -121,6 +122,7 @@ function normalizeService(service: unknown): ServiceView | null {
 
   return {
     slug: typeof plain.slug === "string" ? plain.slug : "",
+    capability: typeof plain.capability === "string" && ["technology", "marketing", "ai", "data"].includes(plain.capability) ? plain.capability as ServiceView["capability"] : undefined,
     title: typeof plain.title === "string" ? plain.title : "Service",
     shortDescription: typeof plain.shortDescription === "string" ? plain.shortDescription : "",
     content: typeof plain.content === "string" ? plain.content : "",
@@ -190,7 +192,21 @@ export default async function ServiceDetailPage({ params }: Props) {
   if (!isValidPublicSlug(slug)) notFound();
 
   if (isPillarSlug(slug)) {
-    return <PillarServicePage service={pillarServices[slug]} />;
+    let services: Array<{ title: string; slug: string; shortDescription: string; featuredImage: { url: string } | null }> = [];
+    let servicesUnavailable = false;
+    try {
+      await connectDB();
+      const result = await PublicContentService.getServices({ page: 1, limit: 100, capability: slug });
+      services = result.services.map((item) => normalizeService(item)).filter((item): item is ServiceView => item !== null).map((item) => ({
+        title: item.title,
+        slug: item.slug,
+        shortDescription: item.shortDescription,
+        featuredImage: item.image ? { url: item.image } : null,
+      }));
+    } catch {
+      servicesUnavailable = true;
+    }
+    return <PillarServicePage service={pillarServices[slug]} services={services} servicesUnavailable={servicesUnavailable} />;
   }
 
   await connectDB();
@@ -209,11 +225,16 @@ export default async function ServiceDetailPage({ params }: Props) {
     notFound();
   }
 
-  const relatedResult = await PublicContentService.getServices({ page: 1, limit: 4 });
-  const related = (relatedResult.services ?? [])
-    .map((item) => normalizeService(item))
-    .filter((item) => item && item.slug !== slug)
-    .slice(0, 3) as Array<{ slug: string; title: string; shortDescription?: string; featuredImage?: unknown; image?: string | null }>;
+  let relatedResult = await PublicContentService.getRelatedServices(slug, currentService.capability, 3);
+  if (relatedResult.length < 3 && currentService.capability) {
+    const additional = await PublicContentService.getRelatedServices(slug, undefined, 6);
+    const seen = new Set(relatedResult.map((item) => item.slug));
+    relatedResult = [...relatedResult, ...additional.filter((item) => !seen.has(item.slug))].slice(0, 3);
+  }
+  const related = relatedResult.map((item) => {
+    const normalized = normalizeService(item);
+    return normalized ? { slug: normalized.slug, title: normalized.title, shortDescription: normalized.shortDescription, image: normalized.image } : null;
+  }).filter((item): item is { slug: string; title: string; shortDescription: string; image: string | null } => item !== null);
   const serviceUrl = canonicalUrl(`/services/${encodeURIComponent(currentService.slug)}`);
   const serviceJsonLd = serializeJsonLd({
     "@context": "https://schema.org",

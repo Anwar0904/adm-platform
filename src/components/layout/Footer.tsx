@@ -5,6 +5,10 @@ import { companyContact } from "@/config/company-contact";
 
 const services = [
     {
+        name: "All Services",
+        href: "/services#all-services",
+    },
+    {
         name: "Technology",
         href: "/services/technology",
     },
