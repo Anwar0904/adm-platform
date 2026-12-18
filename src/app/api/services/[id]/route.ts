@@ -12,6 +12,7 @@ import { requirePermission } from "@/middleware/auth.middleware";
 
 import { PERMISSIONS } from "@/constants/permissions";
 import { SERVICE_MESSAGES } from "@/constants/service";
+import { revalidateServiceSurfaces } from "@/lib/services/revalidate-service-surfaces";
 
 interface Params {
     params: Promise<{
@@ -33,6 +34,10 @@ function normalizeUpdatePayload(
     body: Record<string, unknown>
 ) {
     const normalized = { ...body };
+
+    if (typeof normalized.slug === "string") {
+        normalized.slug = slugify(normalized.slug);
+    }
 
     if (
         typeof normalized.title === "string" &&
@@ -121,6 +126,8 @@ export async function PATCH(
                 currentUser._id.toString()
             );
 
+        revalidateServiceSurfaces([service.slug]);
+
         return ApiResponse.success(
             service,
             SERVICE_MESSAGES.UPDATED
@@ -147,6 +154,8 @@ export async function DELETE(
         await serviceService.deleteService(
             id
         );
+
+        revalidateServiceSurfaces();
 
         return ApiResponse.success(
             null,

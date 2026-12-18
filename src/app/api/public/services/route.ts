@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
-import serviceService from "@/services/service.service";
+import PublicContentService from "@/services/public-content.service";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,40 +12,11 @@ export async function GET() {
         await connectDB();
 
         const result =
-            await serviceService.getServices({
+            await PublicContentService.getServices({
                 page: 1,
                 limit: 100,
             });
-
-        const allServices =
-            Array.isArray(result)
-                ? result
-                : result?.services ?? [];
-
-        const services = allServices
-            .filter(
-                (service: {
-                    isDeleted?: boolean;
-                    status?: string;
-                    published?: boolean;
-                }) =>
-                    !service.isDeleted &&
-                    (
-                        service.published === true ||
-                        service.status ===
-                        "published" ||
-                        service.status ===
-                        "active"
-                    )
-            )
-            .sort(
-                (
-                    a: { sortOrder?: number },
-                    b: { sortOrder?: number }
-                ) =>
-                    (a.sortOrder ?? 0) -
-                    (b.sortOrder ?? 0)
-            );
+        const services = result.services;
 
         return NextResponse.json(
             {
@@ -69,7 +40,6 @@ export async function GET() {
         return NextResponse.json(
             {
                 success: false,
-                data: [],
                 message:
                     "Failed to load services.",
             },
