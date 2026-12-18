@@ -104,7 +104,7 @@ export default function ContactHeroSection() {
                                     <CalendarCheck2 size={32} className="text-cyan-300" />
                                 </div>
 
-                                <h3 className="mt-6 text-3xl font-black text-white">Free Strategy Call</h3>
+                                <p className="mt-6 text-3xl font-black text-white">Free Strategy Call</p>
 
                                 <p className="mt-4 leading-8 text-slate-300">
                                     Share the context for your technology, marketing, AI or data

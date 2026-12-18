@@ -198,8 +198,8 @@ export default function ReadingTopicsSection() {
                             </div>
 
                             <div>
-                                <h3 className="text-3xl font-black text-white">300+ Expert Articles</h3>
-                                <p className="mt-2 text-slate-300">New tutorials, guides and case studies every single week.</p>
+                                <h3 className="text-3xl font-black text-white">Ideas for Digital Teams</h3>
+                                <p className="mt-2 text-slate-300">Explore practical perspectives on technology, marketing, AI and data.</p>
                             </div>
                         </div>
 

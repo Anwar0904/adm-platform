@@ -96,7 +96,7 @@ export default function LegalPage({
                 </div>
             </header>
 
-            <main className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-20">
+            <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-20">
                 <aside className="lg:sticky lg:top-24 lg:h-fit">
                     <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-500">Legal centre</p>
                     <nav className="grid gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-2" aria-label="Legal pages">
@@ -173,7 +173,7 @@ export default function LegalPage({
                         </Link>
                     </div>
                 </article>
-            </main>
+            </div>
         </div>
     );
 }

@@ -43,6 +43,9 @@ export default function AuthorCard({
                             <div className="mt-4 flex justify-center gap-2.5 lg:justify-start">
                                 <a
                                     href={author.linkedin}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`${author.name} on LinkedIn`}
                                     className="rounded-full border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-blue-400 hover:bg-blue-600 hover:text-white"
                                 >
                                     <FaLinkedin size={15} />
@@ -50,6 +53,9 @@ export default function AuthorCard({
 
                                 <a
                                     href={author.twitter}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`${author.name} on X`}
                                     className="rounded-full border border-slate-700 bg-slate-800 p-2 text-slate-200 transition hover:border-blue-400 hover:bg-blue-600 hover:text-white"
                                 >
                                     <FaTwitter size={15} />

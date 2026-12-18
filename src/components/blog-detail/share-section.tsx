@@ -65,6 +65,8 @@ export default function ShareSection({
                             <a
                                 href={`https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`}
                                 target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share article on X"
                                 className="rounded-full border border-slate-700 bg-slate-800 p-2.5 text-slate-200 transition hover:border-blue-400 hover:bg-blue-600 hover:text-white"
                             >
                                 <FaTwitter size={15} />
@@ -73,6 +75,8 @@ export default function ShareSection({
                             <a
                                 href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`}
                                 target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share article on LinkedIn"
                                 className="rounded-full border border-slate-700 bg-slate-800 p-2.5 text-slate-200 transition hover:border-blue-400 hover:bg-blue-600 hover:text-white"
                             >
                                 <FaLinkedin size={15} />
@@ -81,13 +85,17 @@ export default function ShareSection({
                             <a
                                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
                                 target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share article on Facebook"
                                 className="rounded-full border border-slate-700 bg-slate-800 p-2.5 text-slate-200 transition hover:border-blue-400 hover:bg-blue-600 hover:text-white"
                             >
                                 <FaFacebook size={15} />
                             </a>
 
                             <button
+                                type="button"
                                 onClick={copyLink}
+                                aria-label="Copy article link"
                                 className="rounded-full border border-slate-700 bg-slate-800 p-2.5 text-slate-200 transition hover:border-blue-400 hover:bg-blue-600 hover:text-white"
                             >
                                 <Link2 size={15} />

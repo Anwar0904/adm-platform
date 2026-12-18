@@ -102,9 +102,9 @@ export default function ServicesHeroSection() {
               <p className="text-xs font-semibold uppercase tracking-wide text-blue-300">
                 Four Capabilities
               </p>
-              <h3 className="mt-1 text-lg font-bold text-white">
+              <h2 className="mt-1 text-lg font-bold text-white">
                 Technology · Marketing · AI · Data
-              </h3>
+              </h2>
               <p className="mt-2 text-sm text-slate-300">
                 Secure • Scalable • Reliable
               </p>

@@ -227,7 +227,7 @@ export default async function ServiceDetailPage({ params }: Props) {
 
   return (
     <ReducedMotionProvider>
-      <main className="min-h-screen bg-slate-950 text-slate-100">
+      <div className="min-h-screen bg-slate-950 text-slate-100">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serviceJsonLd }} />
         <Hero service={currentService} />
 
@@ -324,7 +324,7 @@ export default async function ServiceDetailPage({ params }: Props) {
       ) : null}
 
         <RelatedServices services={related} />
-      </main>
+      </div>
     </ReducedMotionProvider>
   );
 }
