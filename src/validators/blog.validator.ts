@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
     CONTENT_STATUS,
 } from "@/enums";
+import { findEditorialPlaceholder } from "@/lib/content/publication-readiness";
 
 const SeoSchema = z.object({
     metaTitle: z
@@ -113,8 +114,12 @@ const CreateBlogBase =
 export const CreateBlogSchema = CreateBlogBase.superRefine((blog, context) => {
         if (blog.status !== CONTENT_STATUS.PUBLISHED) return;
         if (blog.excerpt !== undefined && !blog.excerpt.trim()) context.addIssue({ code: "custom", path: ["excerpt"], message: "Published blogs require an approved excerpt." });
-        if (blog.content !== undefined && blog.content.replace(/<[^>]*>/g, " ").trim().length < 100) context.addIssue({ code: "custom", path: ["content"], message: "Published blogs require at least 100 characters of article text." });
+        if (blog.content !== undefined && !blog.content.replace(/<[^>]*>/g, " ").trim()) context.addIssue({ code: "custom", path: ["content"], message: "Published blogs require article text." });
         if (!blog.publishedAt) context.addIssue({ code: "custom", path: ["publishedAt"], message: "Published blogs require a publication date." });
+        for (const field of ["title", "excerpt", "content"] as const) {
+            const message = findEditorialPlaceholder(blog[field]);
+            if (message) context.addIssue({ code: "custom", path: [field], message });
+        }
     });
 
 export const UpdateBlogSchema = CreateBlogBase.partial();

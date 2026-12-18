@@ -20,6 +20,7 @@ import {
     IndustryQuery,
 } from "@/types/industry-management";
 import { generateSlug } from "@/utils/slugify";
+import { findEditorialPlaceholder, hasEditorialText, validatePublishedContent } from "@/lib/content/publication-readiness";
 
 class IndustryService {
     async getIndustries(
@@ -160,6 +161,7 @@ class IndustryService {
         data: CreateIndustryInput,
         userId: string
     ) {
+        if (data.status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(data as unknown as Record<string, unknown>);
         const slug = generateSlug(data.title);
 
         const exists =
@@ -263,6 +265,8 @@ class IndustryService {
             industry,
             data
         );
+
+        if (industry.status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(industry.toObject() as unknown as Record<string, unknown>);
 
         if (
             data.featuredImage !== undefined
@@ -373,12 +377,27 @@ class IndustryService {
             );
         }
 
+        if (status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(industry.toObject() as unknown as Record<string, unknown>);
+
         industry.status =
             status;
 
         await industry.save();
 
         return industry;
+    }
+
+    private assertPublicationReady(industry: Record<string, unknown>) {
+        const seo = industry.seo as Record<string, unknown> | undefined;
+        const missing = ["title", "shortDescription", "content"].filter((field) => !hasEditorialText(industry[field]));
+        if (!seo || !hasEditorialText(seo.metaTitle) || !hasEditorialText(seo.metaDescription)) missing.push("seo.metaTitle / seo.metaDescription");
+        const issues = validatePublishedContent(industry, ["title", "shortDescription", "content"]);
+        for (const [field, value] of [["seo.metaTitle", seo?.metaTitle], ["seo.metaDescription", seo?.metaDescription]] as const) {
+            const message = findEditorialPlaceholder(value);
+            if (message) issues[field] = message;
+        }
+        const messages = Object.entries(issues).map(([field, message]) => `${field}: ${message}`);
+        if (missing.length || messages.length) throw new ApiError(400, `Published industry is not publication-ready. ${missing.length ? `Complete: ${missing.join(", ")}. ` : ""}${messages.join(" ")}`.trim());
     }
 
     async toggleFeatured(

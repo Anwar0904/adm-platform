@@ -6,6 +6,7 @@ import {
 import {
     ApiError,
 } from "@/lib/api/api-error";
+import { findEditorialPlaceholder, hasEditorialText, validatePublishedContent } from "@/lib/content/publication-readiness";
 
 import BlogRepository from "@/repositories/blog.repository";
 
@@ -207,6 +208,9 @@ class BlogService {
         data: CreateBlogInput,
         userId: string
     ) {
+        if (data.status === CONTENT_STATUS.PUBLISHED) {
+            this.assertPublicationReady({ ...data, publishedAt: data.publishedAt ?? new Date().toISOString() });
+        }
         const slug =
             data.slug
                 ? generateSlug(data.slug)
@@ -517,12 +521,10 @@ class BlogService {
                 userId
             );
 
-        const candidate = { ...blog.toObject(), ...update };
+        const currentBlog = typeof blog.toObject === "function" ? blog.toObject() : blog;
+        const candidate = { ...currentBlog, ...update };
         if (candidate.status === CONTENT_STATUS.PUBLISHED) {
-            const articleText = String(candidate.content ?? "").replace(/<[^>]*>/g, " ").trim();
-            if (!candidate.title?.trim() || !candidate.excerpt?.trim() || articleText.length < 100 || !candidate.publishedAt || !candidate.seo?.metaTitle?.trim() || !candidate.seo?.metaDescription?.trim()) {
-                throw new ApiError(400, "Published blog is not publication-ready. Complete the title, excerpt, article text, publication date, and SEO title and description.");
-            }
+            this.assertPublicationReady(candidate as unknown as Record<string, unknown> & { seo?: Record<string, unknown> });
         }
 
         return BlogRepository.update(
@@ -610,10 +612,8 @@ class BlogService {
             status ===
             CONTENT_STATUS.PUBLISHED
         ) {
-            const articleText = String(blog.content ?? "").replace(/<[^>]*>/g, " ").trim();
-            if (!blog.title?.trim() || !blog.excerpt?.trim() || articleText.length < 100 || !blog.seo?.metaTitle?.trim() || !blog.seo?.metaDescription?.trim()) {
-                throw new ApiError(400, "Blog is not publication-ready. Complete the title, excerpt, article text, and SEO title and description.");
-            }
+            const currentBlog = typeof blog.toObject === "function" ? blog.toObject() : blog;
+            this.assertPublicationReady({ ...currentBlog, status, publishedAt: blog.publishedAt ?? new Date() } as unknown as Record<string, unknown> & { seo?: Record<string, unknown> });
             return BlogRepository.update(id, {
                 status,
                 publishedAt: blog.publishedAt ?? new Date(),
@@ -627,6 +627,21 @@ class BlogService {
                 publishedAt: null,
             }
         );
+    }
+
+    private assertPublicationReady(blog: Record<string, unknown> & { seo?: Record<string, unknown> }) {
+        const missing = ["title", "excerpt", "content"].filter((field) => !hasEditorialText(blog[field]));
+        if (!blog.seo || !hasEditorialText(blog.seo.metaTitle) || !hasEditorialText(blog.seo.metaDescription)) missing.push("seo.metaTitle / seo.metaDescription");
+        if (!blog.publishedAt) missing.push("publishedAt");
+        const placeholderIssues = validatePublishedContent(blog, ["title", "excerpt", "content"]);
+        const seoTitleIssue = findEditorialPlaceholder(blog.seo?.metaTitle);
+        const seoDescriptionIssue = findEditorialPlaceholder(blog.seo?.metaDescription);
+        if (seoTitleIssue) placeholderIssues["seo.metaTitle"] = seoTitleIssue;
+        if (seoDescriptionIssue) placeholderIssues["seo.metaDescription"] = seoDescriptionIssue;
+        const issues = Object.entries(placeholderIssues).map(([field, message]) => `${field}: ${message}`);
+        if (missing.length || issues.length) {
+            throw new ApiError(400, `Published blog is not publication-ready. ${missing.length ? `Complete: ${missing.join(", ")}. ` : ""}${issues.join(" ")}`.trim());
+        }
     }
 
     async toggleFeatured(

@@ -5,6 +5,7 @@ import { Service } from "@/models/service.model";
 import ServiceRepository from "@/repositories/service.repository";
 
 import { ApiError } from "@/lib/api/api-error";
+import { findEditorialPlaceholder, hasEditorialText, validatePublishedContent } from "@/lib/content/publication-readiness";
 
 import {
     CONTENT_STATUS,
@@ -131,7 +132,7 @@ class ServiceService {
         data: CreateServiceInput,
         userId: string
     ) {
-
+        if (data.status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(data);
 
         return ServiceRepository.create({
             ...data,
@@ -203,10 +204,7 @@ class ServiceService {
         );
 
         if (service.status === CONTENT_STATUS.PUBLISHED) {
-            const content = String(service.content ?? "").replace(/<[^>]*>/g, " ").trim();
-            if (!service.title?.trim() || !service.shortDescription?.trim() || content.length < 100 || !service.seo?.metaTitle?.trim() || !service.seo?.metaDescription?.trim()) {
-                throw new ApiError(400, "Published service is not publication-ready. Complete the title, description, service content, and SEO title and description.");
-            }
+            this.assertPublicationReady(service.toObject() as unknown as Record<string, unknown>);
         }
 
         if (
@@ -306,10 +304,7 @@ class ServiceService {
         }
 
         if (status === CONTENT_STATUS.PUBLISHED) {
-            const text = String(service.content ?? "").replace(/<[^>]*>/g, " ").trim();
-            if (!service.title?.trim() || !service.shortDescription?.trim() || text.length < 100 || !service.seo?.metaTitle?.trim() || !service.seo?.metaDescription?.trim()) {
-                throw new ApiError(400, "Service is not publication-ready. Complete the title, description, service content, and SEO title and description.");
-            }
+            this.assertPublicationReady(service.toObject() as unknown as Record<string, unknown>);
         }
 
         service.status = status;
@@ -317,6 +312,19 @@ class ServiceService {
         await service.save();
 
         return service;
+    }
+
+    private assertPublicationReady(service: Record<string, unknown>) {
+        const seo = service.seo as Record<string, unknown> | undefined;
+        const missing = ["title", "shortDescription", "content"].filter((field) => !hasEditorialText(service[field]));
+        if (!seo || !hasEditorialText(seo.metaTitle) || !hasEditorialText(seo.metaDescription)) missing.push("seo.metaTitle / seo.metaDescription");
+        const issues = validatePublishedContent(service, ["title", "shortDescription", "content"]);
+        const titleIssue = findEditorialPlaceholder(seo?.metaTitle);
+        const descriptionIssue = findEditorialPlaceholder(seo?.metaDescription);
+        if (titleIssue) issues["seo.metaTitle"] = titleIssue;
+        if (descriptionIssue) issues["seo.metaDescription"] = descriptionIssue;
+        const messages = Object.entries(issues).map(([field, message]) => `${field}: ${message}`);
+        if (missing.length || messages.length) throw new ApiError(400, `Published service is not publication-ready. ${missing.length ? `Complete: ${missing.join(", ")}. ` : ""}${messages.join(" ")}`.trim());
     }
 
     async toggleFeatured(
