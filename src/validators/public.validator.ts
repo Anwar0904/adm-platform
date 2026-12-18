@@ -49,9 +49,9 @@ export const PublicContactSchema = z.object(publicInquiryBase).strict();
 
 export const PublicConsultationSchema = z.object({
     ...publicInquiryBase,
-    projectTitle: z.string().trim().min(3).max(150),
-    projectType: z.string().trim().min(1).max(100),
+    projectTitle: z.string().trim().max(150).optional().or(z.literal("")),
+    projectType: optionalText(100),
     serviceSlug: z.string().trim().max(180).optional().or(z.literal("")),
-    timeline: z.string().trim().min(1).max(100),
-    preferredContact: z.enum(["email", "phone", "video-call"]),
+    timeline: optionalText(100),
+    preferredContact: z.enum(["email", "phone", "video-call"]).default("email"),
 }).strict();

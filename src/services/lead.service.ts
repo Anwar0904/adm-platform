@@ -20,6 +20,7 @@ import type { ILead } from "@/types/lead.types";
 class LeadService {
     async createPublicInquiry(data: {
         inquiryType?: "contact" | "consultation";
+        submissionKey?: string;
         fullName: string;
         email: string;
         phone?: string;
@@ -34,8 +35,9 @@ class LeadService {
         budgetLabel?: string;
         message: string;
     }) {
-        return LeadRepository.create({
+        const lead = {
             inquiryType: data.inquiryType ?? "contact",
+            submissionKey: data.submissionKey,
             fullName: data.fullName.trim(),
             email: data.email.trim().toLowerCase(),
             phone: data.phone?.trim() ?? "",
@@ -59,7 +61,25 @@ class LeadService {
             updatedBy: null,
             isDeleted: false,
             deletedAt: null,
-        });
+        };
+
+        try {
+            return await LeadRepository.create(lead);
+        } catch (error) {
+            const duplicateKey = data.submissionKey;
+            const duplicateIndex = typeof error === "object" && error !== null &&
+                "keyPattern" in error && typeof error.keyPattern === "object" && error.keyPattern !== null &&
+                "submissionKey" in error.keyPattern;
+            const duplicateSubmission =
+                duplicateKey &&
+                typeof error === "object" && error !== null &&
+                "code" in error && error.code === 11000 && duplicateIndex;
+            if (!duplicateSubmission) throw error;
+
+            const existing = await LeadRepository.findBySubmissionKey(duplicateKey);
+            if (existing) return existing;
+            throw error;
+        }
     }
 
     async getLeads(query: LeadQuery) {
@@ -123,6 +143,19 @@ class LeadService {
 
         if (query.source) {
             filter.source = query.source;
+        }
+
+        if (query.inquiryType) {
+            if (query.inquiryType === "contact") {
+                filter.$and = [{
+                    $or: [
+                        { inquiryType: "contact" },
+                        { inquiryType: { $exists: false } },
+                    ],
+                }];
+            } else {
+                filter.inquiryType = query.inquiryType;
+            }
         }
 
         if (query.assignedTo) {

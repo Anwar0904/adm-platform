@@ -13,6 +13,7 @@ import LeadService from "@/services/lead.service";
 import LeadRepository from "@/repositories/lead.repository";
 import { LEAD_SOURCE, LEAD_STATUS } from "@/enums";
 import type { ILead } from "@/types/lead.types";
+import { Lead } from "@/models/lead.model";
 
 const origin = "https://arazidigitalmedia.com";
 const contact = {
@@ -56,6 +57,20 @@ test("anonymous contact inquiry persists and returns no lead record", async () =
   const result = await response.json();
   assert.deepEqual(result, { success: true, message: "Your request has been received." });
   assert.equal(JSON.stringify(result).includes("private@example.test"), false);
+});
+
+test("valid idempotency keys reach persistence and malformed keys are rejected", async () => {
+  let receivedKey: string | undefined;
+  const post = createPublicInquiryHandler({
+    schema: PublicContactSchema,
+    action: "contact",
+    isLimited: async () => false,
+    submit: async (_value, key) => { receivedKey = key; },
+  });
+  const key = "f3f5c8a4-52d9-4e12-9b57-23b72df11d0e";
+  assert.equal((await post(request("/api/public/contact", contact, { "idempotency-key": key }))).status, 201);
+  assert.equal(receivedKey, key);
+  assert.equal((await post(request("/api/public/contact", contact, { "idempotency-key": "not-a-uuid" }))).status, 400);
 });
 
 test("anonymous consultation request preserves project details without scheduling", async () => {
@@ -183,6 +198,38 @@ test("public lead persistence assigns safe defaults and keeps repeated emails", 
   assert.equal(created[0].budgetLabel, data.budgetLabel);
   assert.equal(created[0].timeline, data.timeline);
   assert.equal(created[0].preferredContact, data.preferredContact);
+});
+
+test("public lead persistence returns the original lead after an idempotency key collision", async (context: TestContext) => {
+  const existing = { _id: "persisted-lead" };
+  context.mock.method(LeadRepository, "create", async () => {
+    throw Object.assign(new Error("duplicate key"), { code: 11000, keyPattern: { submissionKey: 1 } });
+  });
+  let lookedUpKey = "";
+  context.mock.method(LeadRepository, "findBySubmissionKey", async (key: string) => {
+    lookedUpKey = key;
+    return existing as never;
+  });
+
+  const result = await LeadService.createPublicInquiry({
+    inquiryType: "contact",
+    submissionKey: "f3f5c8a4-52d9-4e12-9b57-23b72df11d0e",
+    fullName: "Amina Example",
+    email: "amina@example.test",
+    serviceInterestLabels: [],
+    message: "A retry after an uncertain response.",
+  });
+
+  assert.equal(lookedUpKey, "f3f5c8a4-52d9-4e12-9b57-23b72df11d0e");
+  assert.equal(result, existing);
+});
+
+test("lead submission keys are protected by a partial unique database index", () => {
+  const submissionKeyIndex = Lead.schema.indexes().find(([keys]) => "submissionKey" in keys);
+  assert.ok(submissionKeyIndex);
+  assert.deepEqual(submissionKeyIndex[0], { submissionKey: 1 });
+  assert.equal(submissionKeyIndex[1]?.unique, true);
+  assert.deepEqual(submissionKeyIndex[1]?.partialFilterExpression, { submissionKey: { $type: "string" } });
 });
 
 test("database failures return a generic error without exposing provider details", async () => {

@@ -594,23 +594,24 @@ class PublicContentService {
         return settings;
     }
 
-    async submitContact(data: PublicContactInput) {
-        return this.persistPublicInquiry(data, "contact");
+    async submitContact(data: PublicContactInput, submissionKey?: string) {
+        return this.persistPublicInquiry(data, "contact", submissionKey);
     }
 
-    async submitConsultation(data: PublicContactInput & { projectTitle: string; projectType: string; timeline: string; preferredContact: "email" | "phone" | "video-call"; serviceSlug?: string }) {
+    async submitConsultation(data: PublicContactInput & { projectTitle?: string; projectType?: string; timeline?: string; preferredContact?: "email" | "phone" | "video-call"; serviceSlug?: string }, submissionKey?: string) {
         if (data.serviceSlug) {
             await connectDB();
             const title = await resolvePublishedServiceTitle(data.serviceSlug, async (filter) => Service.findOne(filter).select("title"));
             data.serviceInterestLabels = [...new Set([...data.serviceInterestLabels, title])].slice(0, 12);
         }
-        return this.persistPublicInquiry(data, "consultation");
+        return this.persistPublicInquiry(data, "consultation", submissionKey);
     }
 
-    private async persistPublicInquiry(data: PublicContactInput, inquiryType: "contact" | "consultation") {
+    private async persistPublicInquiry(data: PublicContactInput, inquiryType: "contact" | "consultation", submissionKey?: string) {
         await connectDB();
         return LeadService.createPublicInquiry({
             inquiryType,
+            submissionKey,
             fullName: data.fullName,
             email: data.email,
             phone: data.phone,

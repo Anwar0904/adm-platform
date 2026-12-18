@@ -40,8 +40,10 @@ type PublicInquiryHandlerOptions<T> = {
   schema: ZodType<T>;
   action: "contact" | "consultation";
   isLimited: (request: NextRequest, action: "contact" | "consultation") => Promise<boolean>;
-  submit: (data: T) => Promise<unknown>;
+  submit: (data: T, submissionKey?: string) => Promise<unknown>;
 };
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function createPublicInquiryHandler<T>(options: PublicInquiryHandlerOptions<T>) {
   return async function POST(request: NextRequest) {
@@ -55,6 +57,11 @@ export function createPublicInquiryHandler<T>(options: PublicInquiryHandlerOptio
 
       if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
         return Response.json({ success: false, message: "Invalid request." }, { status: 415 });
+      }
+
+      const submissionKey = request.headers.get("idempotency-key")?.trim();
+      if (submissionKey && !UUID_PATTERN.test(submissionKey)) {
+        return Response.json({ success: false, message: "Invalid request." }, { status: 400 });
       }
 
       if (await options.isLimited(request, options.action)) {
@@ -76,7 +83,7 @@ export function createPublicInquiryHandler<T>(options: PublicInquiryHandlerOptio
         return Response.json({ success: true, message: "Your request has been received." }, { status: 202 });
       }
 
-      await options.submit(data);
+      await options.submit(data, submissionKey);
       return Response.json({ success: true, message: "Your request has been received." }, { status: 201 });
     } catch (error) {
       if (error instanceof ApiError) {

@@ -8,23 +8,11 @@ import {
 } from "react";
 
 import { leadInquiryLabel } from "@/lib/leads/lead-inquiry-label";
+import { LEAD_STATUS, type LeadSource as LeadSourceValue, type LeadStatus as LeadStatusValue } from "@/enums";
 
-type LeadStatus =
-    | "new"
-    | "contacted"
-    | "qualified"
-    | "proposal"
-    | "negotiation"
-    | "converted"
-    | "lost";
+type LeadStatus = LeadStatusValue | "proposal" | "negotiation";
 
-type LeadSource =
-    | "website"
-    | "referral"
-    | "social_media"
-    | "email"
-    | "phone"
-    | "other";
+type LeadSource = LeadSourceValue | "social_media" | "email" | "phone";
 
 type ConsultationStatus =
     | "scheduled"
@@ -147,6 +135,10 @@ const leadStatusStyles: Record<
         "bg-violet-50 text-violet-700 border-violet-100",
     qualified:
         "bg-cyan-50 text-cyan-700 border-cyan-100",
+    in_progress:
+        "bg-indigo-50 text-indigo-700 border-indigo-100",
+    proposal_sent:
+        "bg-amber-50 text-amber-700 border-amber-100",
     proposal:
         "bg-amber-50 text-amber-700 border-amber-100",
     negotiation:
@@ -155,6 +147,8 @@ const leadStatusStyles: Record<
         "bg-emerald-50 text-emerald-700 border-emerald-100",
     lost:
         "bg-red-50 text-red-700 border-red-100",
+    won:
+        "bg-emerald-50 text-emerald-700 border-emerald-100",
 };
 
 const consultationStatusStyles: Record<
@@ -178,10 +172,25 @@ const leadStatusLabels: Record<
     new: "New",
     contacted: "Contacted",
     qualified: "Qualified",
+    in_progress: "In progress",
+    proposal_sent: "Proposal sent",
     proposal: "Proposal",
     negotiation: "Negotiation",
     converted: "Converted",
     lost: "Lost",
+    won: "Won",
+};
+
+const leadStatusOptions = Object.entries(leadStatusLabels).filter(([value]) =>
+    Object.values(LEAD_STATUS).includes(value as LeadStatusValue)
+);
+const leadSourceLabels: Record<LeadSourceValue, string> = {
+    website: "Website",
+    linkedin: "LinkedIn",
+    referral: "Referral",
+    direct: "Direct",
+    social: "Social media",
+    other: "Other",
 };
 
 const meetingLabels: Record<
@@ -296,6 +305,10 @@ export default function ConsultationsPage() {
 
     const [leadStatus, setLeadStatus] =
         useState("");
+
+    const [leadSource, setLeadSource] = useState("");
+
+    const [leadInquiryType, setLeadInquiryType] = useState("");
 
     const [meetingType, setMeetingType] =
         useState("");
@@ -458,6 +471,9 @@ export default function ConsultationsPage() {
                     );
                 }
 
+                if (leadSource) params.set("source", leadSource);
+                if (leadInquiryType) params.set("inquiryType", leadInquiryType);
+
                 const response =
                     await fetch(
                         `/api/leads?${params.toString()}`,
@@ -503,6 +519,8 @@ export default function ConsultationsPage() {
             leadPage,
             leadSearch,
             leadStatus,
+            leadSource,
+            leadInquiryType,
         ]);
 
     useEffect(() => {
@@ -1141,6 +1159,8 @@ export default function ConsultationsPage() {
                         loading={leadLoading}
                         search={leadSearch}
                         status={leadStatus}
+                        source={leadSource}
+                        inquiryType={leadInquiryType}
                         page={leadPage}
                         totalPages={
                             leadTotalPages
@@ -1156,6 +1176,14 @@ export default function ConsultationsPage() {
                             setLeadStatus(
                                 value
                             );
+                        }}
+                        onSource={(value) => {
+                            setLeadPage(1);
+                            setLeadSource(value);
+                        }}
+                        onInquiryType={(value) => {
+                            setLeadPage(1);
+                            setLeadInquiryType(value);
                         }}
                         onPage={setLeadPage}
                         onOpen={(lead) =>
@@ -1571,10 +1599,14 @@ function LeadManagement({
     loading,
     search,
     status,
+    source,
+    inquiryType,
     page,
     totalPages,
     onSearch,
     onStatus,
+    onSource,
+    onInquiryType,
     onPage,
     onOpen,
 }: {
@@ -1582,10 +1614,14 @@ function LeadManagement({
     loading: boolean;
     search: string;
     status: string;
+    source: string;
+    inquiryType: string;
     page: number;
     totalPages: number;
     onSearch: (value: string) => void;
     onStatus: (value: string) => void;
+    onSource: (value: string) => void;
+    onInquiryType: (value: string) => void;
     onPage: (page: number) => void;
     onOpen: (lead: Lead) => void;
 }) {
@@ -1600,6 +1636,7 @@ function LeadManagement({
 
                         <input
                             value={search}
+                            aria-label="Search leads"
                             onChange={(e) =>
                                 onSearch(
                                     e.target.value
@@ -1623,9 +1660,7 @@ function LeadManagement({
                             All lead statuses
                         </option>
 
-                        {Object.entries(
-                            leadStatusLabels
-                        ).map(
+                        {leadStatusOptions.map(
                             ([
                                 value,
                                 label,
@@ -1642,6 +1677,17 @@ function LeadManagement({
                                 </option>
                             )
                         )}
+                    </select>
+
+                    <select aria-label="Filter by inquiry type" value={inquiryType} onChange={(event) => onInquiryType(event.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none">
+                        <option value="">All inquiry types</option>
+                        <option value="contact">Contact inquiries</option>
+                        <option value="consultation">Consultation requests</option>
+                    </select>
+
+                    <select aria-label="Filter by lead source" value={source} onChange={(event) => onSource(event.target.value)} className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none">
+                        <option value="">All sources</option>
+                        {Object.entries(leadSourceLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
                 </div>
             </div>
@@ -2244,9 +2290,7 @@ function LeadDrawer({
                             }
                             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium"
                         >
-                            {Object.entries(
-                                leadStatusLabels
-                            ).map(
+                            {leadStatusOptions.map(
                                 ([
                                     value,
                                     label,

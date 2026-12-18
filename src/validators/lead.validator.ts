@@ -110,6 +110,8 @@ export const LeadQuerySchema =
             .enum(LEAD_SOURCE)
             .optional(),
 
+        inquiryType: z.enum(["contact", "consultation"]).optional(),
+
         assignedTo: z
             .string()
             .optional(),

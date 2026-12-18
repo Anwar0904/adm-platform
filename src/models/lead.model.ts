@@ -29,6 +29,11 @@ const LeadSchema =
         default: "contact",
       },
 
+      submissionKey: {
+        type: String,
+        select: false,
+      },
+
       fullName: {
         type: String,
         required: [true, "Full name is required"],
@@ -198,6 +203,14 @@ const LeadSchema =
       },
     }
   );
+
+LeadSchema.index(
+  { submissionKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { submissionKey: { $type: "string" } },
+  }
+);
 
 LeadSchema.static("findByEmail", function (email: string) {
   return this.findOne({

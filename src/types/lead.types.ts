@@ -11,6 +11,7 @@ import { INote } from "./note.types";
 
 export interface ILead {
   inquiryType: "contact" | "consultation";
+  submissionKey?: string;
   fullName: string;
   email: string;
   phone?: string;
