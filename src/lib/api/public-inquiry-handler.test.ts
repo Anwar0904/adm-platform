@@ -88,6 +88,25 @@ test("anonymous consultation request preserves project details without schedulin
   assert.deepEqual(await response.json(), { success: true, message: "Your request has been received." });
 });
 
+test("email notification failures do not undo successful lead persistence", async () => {
+  let persisted = false;
+  const post = createPublicInquiryHandler({
+    schema: PublicContactSchema,
+    action: "contact",
+    isLimited: async () => false,
+    submit: async () => { persisted = true; return { _id: "isolated-lead" }; },
+    afterSubmit: async () => { throw new Error("mock provider failure"); },
+  });
+  const originalError = console.error;
+  console.error = () => undefined;
+  try {
+    const response = await post(request("/api/public/contact", contact));
+    assert.equal(persisted, true);
+    assert.equal(response.status, 201);
+    assert.deepEqual(await response.json(), { success: true, message: "Your request has been received." });
+  } finally { console.error = originalError; }
+});
+
 test("invalid and privileged fields are rejected before persistence", async () => {
   let submissions = 0;
   const post = createPublicInquiryHandler({

@@ -12,6 +12,10 @@ import { INote } from "./note.types";
 export interface ILead {
   inquiryType: "contact" | "consultation";
   submissionKey?: string;
+  emailNotifications?: {
+    admin: LeadEmailNotificationState;
+    customer: LeadEmailNotificationState;
+  };
   fullName: string;
   email: string;
   phone?: string;
@@ -44,6 +48,18 @@ export interface ILead {
   deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
+}
+
+export type LeadEmailNotificationStatus = "pending" | "sending" | "accepted" | "delivered" | "failed" | "suppressed";
+
+export interface LeadEmailNotificationState {
+  status: LeadEmailNotificationStatus;
+  attempts: number;
+  lastAttemptAt?: Date | null;
+  nextAttemptAt?: Date | null;
+  leaseUntil?: Date | null;
+  lastErrorCode?: string;
+  providerId?: string;
 }
 
 export type LeadMethods = Record<never, never>;

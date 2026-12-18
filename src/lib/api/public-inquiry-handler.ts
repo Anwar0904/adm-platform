@@ -41,6 +41,7 @@ type PublicInquiryHandlerOptions<T> = {
   action: "contact" | "consultation";
   isLimited: (request: NextRequest, action: "contact" | "consultation") => Promise<boolean>;
   submit: (data: T, submissionKey?: string) => Promise<unknown>;
+  afterSubmit?: (result: unknown) => Promise<void>;
 };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -83,7 +84,15 @@ export function createPublicInquiryHandler<T>(options: PublicInquiryHandlerOptio
         return Response.json({ success: true, message: "Your request has been received." }, { status: 202 });
       }
 
-      await options.submit(data, submissionKey);
+      const result = await options.submit(data, submissionKey);
+      if (options.afterSubmit) {
+        try {
+          await options.afterSubmit(result);
+        } catch {
+          // Lead persistence is authoritative; mail state can be repaired by the durable retry worker.
+          console.error("[public-inquiry] Notification processing is pending.");
+        }
+      }
       return Response.json({ success: true, message: "Your request has been received." }, { status: 201 });
     } catch (error) {
       if (error instanceof ApiError) {
