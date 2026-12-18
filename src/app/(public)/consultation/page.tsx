@@ -3,6 +3,7 @@ import ConsultationFinalCTASection from "@/components/consultation/consultation-
 import ConsultationProcessSection from "@/components/consultation/consultation-process-section";
 import ConsultationRequestSection from "@/components/consultation/consultation-request-section";
 import ConsultationHero from "@/components/consultation/ConsultationHero";
+import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
 export const metadata = createPublicMetadata({
     title: "Request a Consultation | Arazi Digital Media",
@@ -13,13 +14,13 @@ export const metadata = createPublicMetadata({
 
 export default function ConsultationPage() {
     return (
-        <>
+        <ReducedMotionProvider>
             <ConsultationHero />
             <ConsultationRequestSection />
             <ConsultationProcessSection />
             <ConsultationFaqSection />
             <ConsultationFinalCTASection />
-        </>
+        </ReducedMotionProvider>
     )
 }
 import { createPublicMetadata } from "@/lib/seo/metadata";

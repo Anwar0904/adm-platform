@@ -7,6 +7,7 @@ import ServicesCTASection from "@/components/services/services-cta-section";
 import ServicesGridSection from "@/components/services/services-grid-section";
 import TechnologiesSection from "@/components/services/technologies-section";
 import WhyADMSection from "@/components/services/why-adm-section";
+import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
 export const metadata = createPublicMetadata({
   title: "Technology, Marketing, AI & Data Capabilities | Arazi Digital Media",
@@ -17,14 +18,16 @@ export const metadata = createPublicMetadata({
 
 export default function ServicesPage() {
   return (
-    <main className="min-h-screen">
-      <ServicesHeroSection />
-      <ServicesGridSection />
-      <WhyADMSection />
-      <ProcessSection />
-      <TechnologiesSection />
-      <FAQPreviewSection />
-      <ServicesCTASection />
-    </main>
+    <ReducedMotionProvider>
+      <main className="min-h-screen">
+        <ServicesHeroSection />
+        <ServicesGridSection />
+        <WhyADMSection />
+        <ProcessSection />
+        <TechnologiesSection />
+        <FAQPreviewSection />
+        <ServicesCTASection />
+      </main>
+    </ReducedMotionProvider>
   );
 }

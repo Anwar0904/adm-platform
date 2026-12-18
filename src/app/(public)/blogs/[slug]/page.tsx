@@ -14,7 +14,7 @@ import BlogFinalCTASection from "@/components/blog/BlogFinalCTASection";
 import RelatedArticles from "@/components/blog-detail/related-articles";
 import { articleHeadings } from "@/lib/content/sanitize-html";
 import { ApiError } from "@/lib/api/api-error";
-import { MotionConfig } from "framer-motion";
+import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
 
 interface Props {
@@ -123,7 +123,7 @@ export default async function BlogDetailsPage({
         .filter((item) => item.slug !== slug);
 
     return (
-        <MotionConfig reducedMotion="user">
+        <ReducedMotionProvider>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }} />
             <BlogHero
                 blog={blog}
@@ -148,6 +148,6 @@ export default async function BlogDetailsPage({
             />
 
             <BlogFinalCTASection />
-        </MotionConfig>
+        </ReducedMotionProvider>
     );
 }
