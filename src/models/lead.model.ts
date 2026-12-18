@@ -34,6 +34,27 @@ const LeadSchema =
         select: false,
       },
 
+      emailNotifications: {
+        admin: {
+          status: { type: String, enum: ["pending", "sending", "accepted", "delivered", "failed", "suppressed"], default: "pending" },
+          attempts: { type: Number, default: 0 },
+          lastAttemptAt: { type: Date, default: null },
+          nextAttemptAt: { type: Date, default: null },
+          leaseUntil: { type: Date, default: null },
+          lastErrorCode: { type: String, default: "" },
+          providerId: { type: String, default: "" },
+        },
+        customer: {
+          status: { type: String, enum: ["pending", "sending", "accepted", "delivered", "failed", "suppressed"], default: "pending" },
+          attempts: { type: Number, default: 0 },
+          lastAttemptAt: { type: Date, default: null },
+          nextAttemptAt: { type: Date, default: null },
+          leaseUntil: { type: Date, default: null },
+          lastErrorCode: { type: String, default: "" },
+          providerId: { type: String, default: "" },
+        },
+      },
+
       fullName: {
         type: String,
         required: [true, "Full name is required"],

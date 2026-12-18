@@ -38,6 +38,10 @@ class LeadService {
         const lead = {
             inquiryType: data.inquiryType ?? "contact",
             submissionKey: data.submissionKey,
+            emailNotifications: {
+                admin: { status: "pending" as const, attempts: 0, nextAttemptAt: new Date(0) },
+                customer: { status: "pending" as const, attempts: 0, nextAttemptAt: new Date(0) },
+            },
             fullName: data.fullName.trim(),
             email: data.email.trim().toLowerCase(),
             phone: data.phone?.trim() ?? "",

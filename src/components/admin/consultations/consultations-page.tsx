@@ -68,6 +68,10 @@ interface Lead {
         type?: string;
     } | null;
     budgetLabel?: string;
+    emailNotifications?: {
+        admin?: { status?: "pending" | "sending" | "accepted" | "delivered" | "failed" | "suppressed" };
+        customer?: { status?: "pending" | "sending" | "accepted" | "delivered" | "failed" | "suppressed" };
+    };
     interestedServices?: Service[];
     assignedTo?: User | null;
     source?: LeadSource;
@@ -1805,6 +1809,11 @@ function LeadManagement({
                                                     {
                                                         lead.company
                                                     }
+                                                </p>
+                                            )}
+                                            {lead.emailNotifications && (
+                                                <p className="mt-1 text-[11px] text-slate-500" aria-label={`Email notifications: administrator ${lead.emailNotifications.admin?.status ?? "pending"}, customer ${lead.emailNotifications.customer?.status ?? "pending"}`}>
+                                                    Email: admin {lead.emailNotifications.admin?.status ?? "pending"} · customer {lead.emailNotifications.customer?.status ?? "pending"}
                                                 </p>
                                             )}
                                         </td>

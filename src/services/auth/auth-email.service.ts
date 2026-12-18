@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { SITE_URL } from "@/config/site";
+import { sendResendEmail } from "@/services/email/resend-email.service";
 
 type AuthEmailKind = "password-reset" | "email-verification";
 
@@ -73,32 +74,15 @@ export class AuthEmailService {
     const tokenDigest = createHash("sha256").update(token).digest("hex");
     const idempotencyKey = `${kind}/${tokenDigest}`;
 
-    let response: Response;
     try {
-      response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKey,
-        },
-        body: JSON.stringify({
+      await sendResendEmail({
           from,
           to: [email],
           subject: title,
           text: `${instruction}\n\n${link.toString()}`,
           html: `<p>${instruction}</p><p><a href="${link.toString()}">${title}</a></p>`,
-        }),
-        signal: AbortSignal.timeout(8_000),
-        cache: "no-store",
-        redirect: "error",
-      });
+      }, apiKey, idempotencyKey);
     } catch {
-      throw new AuthEmailDeliveryError("provider-failed");
-    }
-
-    if (!response.ok) {
-      // Never retain or log provider response bodies; they can contain addresses or request details.
       throw new AuthEmailDeliveryError("provider-failed");
     }
   }
