@@ -4,6 +4,7 @@ import IndustriesHero from "@/components/industries/IndustriesHero";
 import IndustryCTA from "@/components/industries/IndustryCTA";
 import IndustryFaq from "@/components/industries/IndustryFaq";
 import TechnologyExpertise from "@/components/industries/TechnologyExpertise";
+import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
 export const metadata = createPublicMetadata({
     title: "Industries | Arazi Digital Media",
@@ -14,14 +15,14 @@ export const metadata = createPublicMetadata({
 
 export default function IndustriesPage() {
     return (
-        <>
+        <ReducedMotionProvider>
             <IndustriesHero />
             <IndustriesGrid />
             <TechnologyExpertise />
             <DeliveryProcess />
             <IndustryFaq />
             <IndustryCTA />
-        </>
+        </ReducedMotionProvider>
     )
 }
 import { createPublicMetadata } from "@/lib/seo/metadata";

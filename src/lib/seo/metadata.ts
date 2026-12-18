@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isIP } from "node:net";
 
 import { CANONICAL_SITE_URL } from "@/config/site";
 import { getRootRobotsMetadata } from "@/config/deployment-policy";
@@ -11,6 +12,7 @@ export type PublicMetadataInput = {
   title: string;
   description: string;
   pathname: string;
+  canonicalPage?: number;
   canonicalOverride?: string | null;
   image?: string | null;
   openGraphTitle?: string | null;
@@ -32,9 +34,16 @@ export function canonicalUrl(pathname: string, override?: string | null) {
   if (override?.trim()) {
     try {
       const candidate = new URL(override.trim(), `${siteOrigin()}/`);
-      const hostname = candidate.hostname.toLowerCase();
-      const isPublicHostname = hostname.includes(".") && !hostname.endsWith(".local") && !hostname.endsWith(".invalid");
+      const hostname = candidate.hostname.toLowerCase().replace(/\.$/, "");
+      const blockedSuffixes = [".local", ".localhost", ".internal", ".test", ".invalid"];
+      const isPublicHostname = hostname.includes(".") && isIP(hostname) === 0 &&
+        hostname !== "localhost" && !blockedSuffixes.some((suffix) => hostname.endsWith(suffix));
       if (candidate.protocol === "https:" && !candidate.username && !candidate.password && isPublicHostname) {
+        // Treat both configured first-party hosts as one site. Keep approved
+        // public external HTTPS canonicals intact.
+        if (hostname === "arazidigitalmedia.com" || hostname === "www.arazidigitalmedia.com") {
+          candidate.host = new URL(siteOrigin()).host;
+        }
         candidate.search = "";
         candidate.hash = "";
         if (candidate.pathname !== "/") candidate.pathname = candidate.pathname.replace(/\/+$/, "");
@@ -109,6 +118,11 @@ function safeSocialImage(value?: string | null) {
 
 export function createPublicMetadata(input: PublicMetadataInput): Metadata {
   const url = canonicalUrl(input.pathname, input.canonicalOverride);
+  const canonical = new URL(url);
+  if (Number.isInteger(input.canonicalPage) && (input.canonicalPage ?? 1) > 1) {
+    canonical.searchParams.set("page", String(input.canonicalPage));
+  }
+  const canonicalHref = canonical.toString();
   const image = safeSocialImage(input.image);
   const title = input.title.trim() || BRAND;
   const description = input.description.trim();
@@ -117,14 +131,14 @@ export function createPublicMetadata(input: PublicMetadataInput): Metadata {
     title: { absolute: title },
     description,
     ...(input.keywords?.length ? { keywords: input.keywords } : {}),
-    alternates: { canonical: url },
+    alternates: { canonical: canonicalHref },
     robots: resolvePublicRobots(process.env.VERCEL_ENV, input.robots),
     ...(input.authors ? { authors: input.authors } : {}),
     openGraph: {
       type: input.type ?? "website",
       locale: "en_US",
       siteName: BRAND,
-      url,
+      url: canonicalHref,
       title: input.openGraphTitle?.trim() || title,
       description: input.openGraphDescription?.trim() || description,
       images: [{ url: image, width: 1200, height: 630, alt: title }],

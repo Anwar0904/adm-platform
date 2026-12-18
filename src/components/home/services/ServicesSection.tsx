@@ -1,8 +1,14 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import * as Icons from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Box,
+  BrainCircuit,
+  BriefcaseBusiness,
+  Code2,
+  Megaphone,
+} from "lucide-react";
 
 export type PublicService = {
   _id: string;
@@ -96,6 +102,13 @@ const capabilities: PublicService[] = [
   },
 ];
 
+const capabilityIcons: Record<string, typeof Box> = {
+  BarChart3,
+  BrainCircuit,
+  Code2,
+  Megaphone,
+};
+
 function mediaUrl(
   value:
     | PublicService["banner"]
@@ -120,13 +133,7 @@ function ServiceCard({
       ? service.icon
       : "Box";
 
-  const Icon =
-    (Icons[
-      iconName as keyof typeof Icons
-    ] as React.ComponentType<{
-      className?: string;
-      strokeWidth?: number;
-    }>) ?? Icons.Box;
+  const Icon = capabilityIcons[iconName] ?? Box;
 
   const image =
     mediaUrl(service.featuredImage) ??
@@ -346,7 +353,7 @@ function ServiceCard({
         >
           Learn More
 
-          <Icons.ArrowRight
+          <ArrowRight
             className="
               h-4
               w-4
@@ -545,7 +552,7 @@ export default function ServicesSection() {
                 text-blue-600
               "
             >
-              <Icons.BriefcaseBusiness
+              <BriefcaseBusiness
                 className="h-6 w-6"
               />
             </div>

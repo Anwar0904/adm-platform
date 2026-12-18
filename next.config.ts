@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Keep the CMS-backed Insights response private and require revalidation.
+        // The force-dynamic route still receives Next.js's no-store policy.
+        source: "/blogs",
+        headers: [
+          { key: "Cache-Control", value: "private, no-cache, must-revalidate" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           {

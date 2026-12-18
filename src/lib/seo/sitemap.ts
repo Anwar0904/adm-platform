@@ -91,6 +91,9 @@ export function createPublishedContentSitemapEntries(
       try {
         const canonical = new URL(record.seo.canonicalUrl.trim(), `${normalizedBaseUrl}/`);
         if (canonical.protocol !== "https:" || canonical.username || canonical.password) continue;
+        if (canonical.hostname.toLowerCase() === "arazidigitalmedia.com") {
+          canonical.hostname = "www.arazidigitalmedia.com";
+        }
         if (canonical.origin !== new URL(normalizedBaseUrl).origin) continue;
         canonical.search = "";
         canonical.hash = "";

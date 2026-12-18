@@ -11,6 +11,7 @@ function NavLogo({ compact = false }: { compact?: boolean }) {
     return (
         <Link
             href="/"
+            prefetch={false}
             className="group flex items-center gap-2"
         >
             <div className="flex items-center gap-2">

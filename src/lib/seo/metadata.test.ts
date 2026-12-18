@@ -12,8 +12,8 @@ import {
 } from "./metadata";
 
 test("canonical URLs use the configured production origin and omit query strings", () => {
-  assert.equal(canonicalUrl("/about///?campaign=mail#team"), "https://arazidigitalmedia.com/about");
-  assert.equal(canonicalUrl("/"), "https://arazidigitalmedia.com/");
+  assert.equal(canonicalUrl("/about///?campaign=mail#team"), "https://www.arazidigitalmedia.com/about");
+  assert.equal(canonicalUrl("/"), "https://www.arazidigitalmedia.com/");
 });
 
 test("valid HTTPS editorial canonicals retain path while dropping query and fragment", () => {
@@ -21,9 +21,11 @@ test("valid HTTPS editorial canonicals retain path while dropping query and frag
     canonicalUrl("/blogs/example", "https://publisher.example/story?source=adm#top"),
     "https://publisher.example/story",
   );
-  assert.equal(canonicalUrl("/blogs/example", "javascript:alert(1)"), "https://arazidigitalmedia.com/blogs/example");
-  assert.equal(canonicalUrl("/blogs/example", "https://arazidigitalmedia.com/editorial-approved-path"), "https://arazidigitalmedia.com/editorial-approved-path");
-  assert.equal(canonicalUrl("/blogs/example", "https://adm.invalid/spam"), "https://arazidigitalmedia.com/blogs/example");
+  assert.equal(canonicalUrl("/blogs/example", "javascript:alert(1)"), "https://www.arazidigitalmedia.com/blogs/example");
+  assert.equal(canonicalUrl("/blogs/example", "https://arazidigitalmedia.com/editorial-approved-path"), "https://www.arazidigitalmedia.com/editorial-approved-path");
+  assert.equal(canonicalUrl("/blogs/example", "https://adm.invalid/spam"), "https://www.arazidigitalmedia.com/blogs/example");
+  assert.equal(canonicalUrl("/blogs/example", "https://127.0.0.1/admin"), "https://www.arazidigitalmedia.com/blogs/example");
+  assert.equal(canonicalUrl("/blogs/example", "https://writer.localhost/story"), "https://www.arazidigitalmedia.com/blogs/example");
 });
 
 test("public metadata supplies unique canonical, Open Graph and Twitter values with a fallback image", () => {
@@ -37,11 +39,23 @@ test("public metadata supplies unique canonical, Open Graph and Twitter values w
     ? metadata.title.absolute
     : metadata.title;
   assert.equal(actualTitle, "About ADM | Arazi Digital Media");
-  assert.equal(metadata.alternates?.canonical, "https://arazidigitalmedia.com/about");
-  assert.equal(metadata.openGraph?.url, "https://arazidigitalmedia.com/about");
+  assert.equal(metadata.alternates?.canonical, "https://www.arazidigitalmedia.com/about");
+  assert.equal(metadata.openGraph?.url, "https://www.arazidigitalmedia.com/about");
   assert.equal(metadata.openGraph?.title, "About ADM | Arazi Digital Media");
   assert.equal(metadata.twitter?.title, "About ADM | Arazi Digital Media");
   assert.deepEqual(metadata.twitter?.images, ["/home/team.jpeg"]);
+});
+
+test("paginated Insights metadata emits a crawlable self canonical", () => {
+  const metadata = createPublicMetadata({
+    title: "Insights | Arazi Digital Media",
+    description: "ADM insights.",
+    pathname: "/blogs",
+    canonicalPage: 3,
+  });
+
+  assert.equal(metadata.alternates?.canonical, "https://www.arazidigitalmedia.com/blogs?page=3");
+  assert.equal(metadata.openGraph?.url, "https://www.arazidigitalmedia.com/blogs?page=3");
 });
 
 test("CMS robots directives preserve explicit noindex and nofollow choices", () => {
@@ -70,5 +84,5 @@ test("JSON-LD safely escapes HTML delimiters and emits verified ADM entities", (
   const graph = JSON.parse(organizationAndWebsiteJsonLd()) as { "@graph": Array<Record<string, unknown>> };
   assert.deepEqual(graph["@graph"].map((item) => item["@type"]), ["Organization", "WebSite"]);
   assert.equal(graph["@graph"][0].name, "Arazi Digital Media");
-  assert.equal(graph["@graph"][1].publisher && typeof graph["@graph"][1].publisher === "object" ? (graph["@graph"][1].publisher as Record<string, unknown>)["@id"] : undefined, "https://arazidigitalmedia.com/#organization");
+  assert.equal(graph["@graph"][1].publisher && typeof graph["@graph"][1].publisher === "object" ? (graph["@graph"][1].publisher as Record<string, unknown>)["@id"] : undefined, "https://www.arazidigitalmedia.com/#organization");
 });

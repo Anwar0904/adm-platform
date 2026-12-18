@@ -72,6 +72,16 @@ test("same-origin guard permits the stable Vercel branch Preview origin", () => 
   });
 });
 
+test("same-origin guard does not allow the Production apex origin on Preview", () => {
+  withVercelEnvironment({ VERCEL: "1", VERCEL_ENV: "preview" }, () => {
+    const request = new NextRequest("https://adm-platform-preview.vercel.app/api/auth/login", {
+      method: "POST",
+      headers: { origin: "https://arazidigitalmedia.com", "sec-fetch-site": "same-origin" },
+    });
+    assert.throws(() => enforceSameOrigin(request, { requireOrigin: true }), isForbidden);
+  });
+});
+
 test("same-origin guard keeps the configured Production origin and excludes Preview metadata", () => {
   withVercelEnvironment({
     VERCEL: "1",

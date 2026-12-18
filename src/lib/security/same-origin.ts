@@ -8,6 +8,16 @@ const VERCEL_PREVIEW_HOST = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+vercel\.app$
 function configuredOrigins() {
   const origins = new Set<string>();
   const candidates = [SITE_URL, ...(process.env.ADM_ALLOWED_ORIGINS ?? "").split(",")];
+  // The public apex redirects to www, but browsers or integrations that began
+  // a request on the alias can still send that origin to the same deployment.
+  // Never admit Production origins on protected Preview deployments.
+  try {
+    if (process.env.VERCEL_ENV !== "preview" && new URL(SITE_URL).origin === "https://www.arazidigitalmedia.com") {
+      candidates.push("https://arazidigitalmedia.com");
+    }
+  } catch {
+    // The primary candidate parser below rejects malformed configuration.
+  }
   if (process.env.NODE_ENV !== "production") {
     candidates.push("http://localhost:3000", "http://127.0.0.1:3000");
   }

@@ -2,6 +2,7 @@ import FAQAccordion from "@/components/faqs/faq-accordion";
 import FAQCategories from "@/components/faqs/faq-categories";
 import FAQCTA from "@/components/faqs/faq-cta";
 import FAQHero from "@/components/faqs/faq-hero";
+import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
 export const metadata = createPublicMetadata({
     title: "Frequently Asked Questions | Arazi Digital Media",
@@ -13,12 +14,12 @@ export const metadata = createPublicMetadata({
 
 export default function FAQsPage() {
     return (
-        <>
+        <ReducedMotionProvider>
             <FAQHero />
             <FAQCategories />
             <FAQAccordion />
             <FAQCTA />
-        </>
+        </ReducedMotionProvider>
     );
 }
 import { createPublicMetadata } from "@/lib/seo/metadata";

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { canonicalUrl, createPublicMetadata, isValidPublicSlug, publicRobotsDirective, serializeJsonLd } from "@/lib/seo/metadata";
 import { sanitizeArticleHtml } from "@/lib/content/sanitize-html";
+import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 import Hero from "@/components/service-detail/Hero";
@@ -225,9 +226,10 @@ export default async function ServiceDetailPage({ params }: Props) {
   });
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serviceJsonLd }} />
-      <Hero service={currentService} />
+    <ReducedMotionProvider>
+      <main className="min-h-screen bg-slate-950 text-slate-100">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serviceJsonLd }} />
+        <Hero service={currentService} />
 
       <section className="relative px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -321,7 +323,8 @@ export default async function ServiceDetailPage({ params }: Props) {
         </section>
       ) : null}
 
-      <RelatedServices services={related} />
-    </main>
+        <RelatedServices services={related} />
+      </main>
+    </ReducedMotionProvider>
   );
 }

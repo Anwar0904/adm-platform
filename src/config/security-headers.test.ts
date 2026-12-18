@@ -17,3 +17,12 @@ test("security headers include host-only HSTS without changing CSP behavior", as
         "CSP requires nonce-aware rollout and stays unenforced until that work is tested.",
     );
 });
+
+test("Insights cache header remains private and does not enable shared caching", async () => {
+    const rules = await nextConfig.headers?.();
+    const blogsRule = rules?.find((rule) => rule.source === "/blogs");
+    const cacheControl = blogsRule?.headers.find((header) => header.key.toLowerCase() === "cache-control")?.value;
+
+    assert.equal(cacheControl, "private, no-cache, must-revalidate");
+    assert.doesNotMatch(cacheControl ?? "", /no-store|public|max-age/i);
+});
