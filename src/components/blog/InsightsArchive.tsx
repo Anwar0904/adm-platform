@@ -53,14 +53,14 @@ export default function InsightsArchive({ blogs, page, totalPages, error }: Insi
           </div>
         ) : (
           <div className="grid gap-6 sm:gap-7 lg:grid-cols-3">
-            {blogs.map((blog) => {
+            {blogs.map((blog, index) => {
               const date = formatDate(blog.publishedAt ?? blog.createdAt);
               return (
                 <article key={blog._id} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/80 shadow-[0_18px_45px_rgba(2,6,23,0.5)] transition-all duration-500 hover:-translate-y-2 hover:border-blue-400/30 hover:shadow-[0_22px_55px_rgba(37,99,235,0.16)]">
                   <Link href={`/blogs/${blog.slug}`} className="block" aria-label={`Read ${blog.title}`}>
                     <div className="relative h-44 overflow-hidden sm:h-48 lg:h-52">
                       {blog.featuredImage ? (
-                        <Image src={blog.featuredImage} alt={blog.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                        <Image src={blog.featuredImage} alt={blog.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} className="object-cover transition duration-700 group-hover:scale-105" />
                       ) : (
                         <div aria-hidden="true" className="flex h-full items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950">
                           <Newspaper className="h-10 w-10 text-emerald-300/80" strokeWidth={1.4} />
