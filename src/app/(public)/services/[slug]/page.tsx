@@ -9,6 +9,7 @@ import { RelatedServices } from "@/components/service-detail/related-services";
 import PillarServicePage from "@/components/services/PillarServicePage";
 import { pillarServices, type PillarSlug } from "@/components/services/pillar-services";
 import { connectDB } from "@/lib/db";
+import { ApiError } from "@/lib/api/api-error";
 import PublicContentService from "@/services/public-content.service";
 
 interface Props {
@@ -209,14 +210,14 @@ export default async function ServiceDetailPage({ params }: Props) {
     return <PillarServicePage service={pillarServices[slug]} services={services} servicesUnavailable={servicesUnavailable} />;
   }
 
-  await connectDB();
-
   let service;
 
   try {
+    await connectDB();
     service = await PublicContentService.getServiceBySlug(slug);
-  } catch {
-    notFound();
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 404) notFound();
+    throw error;
   }
 
   const currentService = normalizeService(service);
