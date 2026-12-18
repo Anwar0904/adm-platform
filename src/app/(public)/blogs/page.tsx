@@ -3,6 +3,7 @@ import publicContentService from "@/services/public-content.service";
 import { createPublicMetadata } from "@/lib/seo/metadata";
 import InsightsArchive, { type InsightsArchiveBlog } from "@/components/blog/InsightsArchive";
 import { redirect } from "next/navigation";
+import { getBlogPageRedirect } from "@/lib/seo/blog-pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -29,35 +30,37 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     let initialBlogs: InsightsArchiveBlog[] = [];
     let initialTotalPages = 1;
     let initialError: string | null = null;
+    let redirectTarget: string | null = null;
 
     try {
         await connectDB();
         const result = await publicContentService.getBlogs({ page: requestedPage, limit: 12 });
-        if (requestedPage > Math.max(1, result.pagination.totalPages)) {
-            redirect(result.pagination.totalPages > 1 ? `/blogs?page=${result.pagination.totalPages}` : "/blogs");
-        }
-        initialBlogs = result.blogs.map((record) => {
-            const blog = record as typeof record & {
-                featuredImage?: { url?: string } | null;
-                category?: { name?: string; title?: string } | null;
-            };
-
-            return {
-                _id: blog._id.toString(),
-                title: blog.title,
-                slug: blog.slug,
-                excerpt: blog.excerpt ?? "",
-                featuredImage: blog.featuredImage?.url ?? null,
-                category: blog.category?.name ?? blog.category?.title ?? "Insights",
-                publishedAt: blog.publishedAt?.toISOString(),
-                createdAt: blog.createdAt?.toISOString(),
-            };
-        });
-
         initialTotalPages = result.pagination.totalPages;
+        redirectTarget = getBlogPageRedirect(requestedPage, initialTotalPages);
+        if (!redirectTarget) {
+            initialBlogs = result.blogs.map((record) => {
+                const blog = record as typeof record & {
+                    featuredImage?: { url?: string } | null;
+                    category?: { name?: string; title?: string } | null;
+                };
+
+                return {
+                    _id: blog._id.toString(),
+                    title: blog.title,
+                    slug: blog.slug,
+                    excerpt: blog.excerpt ?? "",
+                    featuredImage: blog.featuredImage?.url ?? null,
+                    category: blog.category?.name ?? blog.category?.title ?? "Insights",
+                    publishedAt: blog.publishedAt?.toISOString(),
+                    createdAt: blog.createdAt?.toISOString(),
+                };
+            });
+        }
     } catch {
         initialError = "Insights are temporarily unavailable. Please try again later.";
     }
+
+    if (redirectTarget) redirect(redirectTarget);
 
     return (
         <main>

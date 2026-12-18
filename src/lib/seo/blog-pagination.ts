@@ -8,3 +8,8 @@ export function getBlogPaginationHrefs(page: number, totalPages: number) {
     next: page < totalPages ? `/blogs?page=${page + 1}` : null,
   };
 }
+
+export function getBlogPageRedirect(page: number, totalPages: number) {
+  if (!(page > Math.max(1, totalPages))) return null;
+  return totalPages > 1 ? `/blogs?page=${totalPages}` : "/blogs";
+}
