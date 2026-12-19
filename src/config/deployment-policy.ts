@@ -6,7 +6,6 @@ const privatePaths = [
   "/auth",
   "/checkout",
   "/*.json$",
-  "/*?*",
 ];
 
 export function getDeploymentIndexingHeaders(vercelEnv: string | undefined) {

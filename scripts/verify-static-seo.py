@@ -66,6 +66,7 @@ assert robots_type.lower().startswith("text/plain"), f"robots content type: {rob
 robots_text = robots_body.decode("utf-8")
 assert f"Sitemap: {canonical_origin}/sitemap.xml" in robots_text
 assert f"Sitemap: {canonical_origin}/cms-sitemap.xml" in robots_text
+assert "Disallow: /*?*" not in robots_text, "query blanket must not block crawlable paginated content"
 
 assert sitemap_status == 200, f"sitemap status: {sitemap_status}"
 assert all(path in robots_text for path in ("/admin", "/api", "/auth")), "robots.txt must exclude private route families"
@@ -84,9 +85,13 @@ assert all(location.startswith(f"{canonical_origin}/") for location in locations
 assert all("?" not in location and "#" not in location for location in locations), "sitemap locations must be canonical paths without query or fragment"
 
 metadata_routes = (
-    "/", "/about", "/about/sustainability", "/services", "/industries",
-    "/blogs", "/contact", "/consultation", "/faqs", "/privacy-policy",
-    "/terms", "/cookies", "/testimonials",
+    "/", "/about", "/about/sustainability", "/about/leadership-governance",
+    "/about/leadership-governance/leadership-board",
+    "/about/leadership-governance/executive-committee",
+    "/about/leadership-governance/management-committee", "/services",
+    "/services/technology", "/services/marketing", "/services/ai", "/services/data",
+    "/industries", "/portfolio", "/blogs", "/contact", "/consultation",
+    "/faqs", "/privacy-policy", "/terms", "/cookies", "/testimonials",
 )
 route_metadata = {}
 for path in metadata_routes:
@@ -115,6 +120,27 @@ for path in metadata_routes:
     route_metadata[path] = {"title": parser.title.strip(), "canonical": parser.canonical}
 
 assert len({item["title"] for item in route_metadata.values()}) == len(route_metadata), "metadata titles must be unique across smoke routes"
+
+for path, canonical in (
+    ("/blogs?page=2", f"{canonical_origin}/blogs?page=2"),
+    ("/services?page=2", f"{canonical_origin}/services?page=2"),
+):
+    status, _, headers, body, _ = fetch(path)
+    assert status == 200, f"paginated route status: {path} {status}"
+    assert "noindex" not in headers.get("X-Robots-Tag", "").lower(), f"paginated route blocked by response header: {path}"
+    parser = MetadataParser()
+    parser.feed(body.decode("utf-8", errors="replace"))
+    assert parser.canonical == canonical, f"paginated canonical mismatch for {path}: {parser.canonical}"
+    assert "noindex" not in parser.meta.get("robots", "").lower(), f"pagination should remain indexable: {path}"
+
+filtered_status, _, _, filtered_body, _ = fetch("/services?capability=technology")
+assert filtered_status == 200, "filtered service directory unavailable"
+filtered_parser = MetadataParser()
+filtered_parser.feed(filtered_body.decode("utf-8", errors="replace"))
+assert filtered_parser.canonical == f"{canonical_origin}/services", "service filters should canonicalize to the directory"
+assert "noindex" in filtered_parser.meta.get("robots", "").lower(), "service capability filters should be noindex"
+assert "nofollow" not in filtered_parser.meta.get("robots", "").lower(), "service filter links must remain followable"
+
 home_parser = MetadataParser()
 home_parser.feed(fetch("/")[3].decode("utf-8", errors="replace"))
 structured_data = [json.loads(value) for value in home_parser.json_ld]

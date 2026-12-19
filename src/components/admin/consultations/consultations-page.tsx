@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { leadInquiryLabel } from "@/lib/leads/lead-inquiry-label";
+import { emailNotificationDiagnosticLabel } from "@/lib/email/notification-diagnostic";
 import { LEAD_STATUS, type LeadSource as LeadSourceValue, type LeadStatus as LeadStatusValue } from "@/enums";
 
 type LeadStatus = LeadStatusValue | "proposal" | "negotiation";
@@ -46,6 +47,11 @@ interface LeadNote {
     createdBy?: User | null;
 }
 
+type EmailNotificationState = {
+    status?: "pending" | "sending" | "accepted" | "delivered" | "failed" | "suppressed";
+    lastErrorCode?: string;
+};
+
 interface Lead {
     _id: string;
     inquiryType?: "contact" | "consultation";
@@ -69,8 +75,8 @@ interface Lead {
     } | null;
     budgetLabel?: string;
     emailNotifications?: {
-        admin?: { status?: "pending" | "sending" | "accepted" | "delivered" | "failed" | "suppressed" };
-        customer?: { status?: "pending" | "sending" | "accepted" | "delivered" | "failed" | "suppressed" };
+        admin?: EmailNotificationState;
+        customer?: EmailNotificationState;
     };
     interestedServices?: Service[];
     assignedTo?: User | null;
@@ -1812,9 +1818,11 @@ function LeadManagement({
                                                 </p>
                                             )}
                                             {lead.emailNotifications && (
-                                                <p className="mt-1 text-[11px] text-slate-500" aria-label={`Email notifications: administrator ${lead.emailNotifications.admin?.status ?? "pending"}, customer ${lead.emailNotifications.customer?.status ?? "pending"}`}>
-                                                    Email: admin {lead.emailNotifications.admin?.status ?? "pending"} · customer {lead.emailNotifications.customer?.status ?? "pending"}
-                                                </p>
+                                                <div className="mt-1 text-[11px] text-slate-500" aria-label={`Email notifications: administrator ${lead.emailNotifications.admin?.status ?? "pending"}, customer ${lead.emailNotifications.customer?.status ?? "pending"}`}>
+                                                    <p>Email: admin {lead.emailNotifications.admin?.status ?? "pending"} · customer {lead.emailNotifications.customer?.status ?? "pending"}</p>
+                                                    {emailNotificationDiagnosticLabel(lead.emailNotifications.admin?.status, lead.emailNotifications.admin?.lastErrorCode) && <p>Admin: {emailNotificationDiagnosticLabel(lead.emailNotifications.admin?.status, lead.emailNotifications.admin?.lastErrorCode)}</p>}
+                                                    {emailNotificationDiagnosticLabel(lead.emailNotifications.customer?.status, lead.emailNotifications.customer?.lastErrorCode) && <p>Customer: {emailNotificationDiagnosticLabel(lead.emailNotifications.customer?.status, lead.emailNotifications.customer?.lastErrorCode)}</p>}
+                                                </div>
                                             )}
                                         </td>
 
