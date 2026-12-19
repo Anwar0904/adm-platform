@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createLeadNotificationProcessor, EmailProviderError, notificationConfiguration, renderLeadEmail, type LeadLike } from "./lead-notification-core";
+import { createLeadNotificationProcessor, EmailProviderError, notificationConfiguration, notificationSuppressionReason, renderLeadEmail, type LeadLike } from "./lead-notification-core";
 
 const baseLead: LeadLike = {
   _id: "lead-123",
@@ -69,6 +69,7 @@ test("disabled configuration suppresses delivery by default", async () => {
   await processor(baseLead, "admin");
   assert.equal(sent.length, 0);
   assert.equal(updates[0]?.status, "suppressed");
+  assert.equal(updates[0]?.lastErrorCode, "NOTIFICATIONS_DISABLED");
 });
 
 test("Preview sends only to the explicit safe test inbox", async () => {
@@ -88,11 +89,22 @@ test("missing Preview test inbox and invalid live recipient are suppressed", asy
   await preview.processor(baseLead, "admin");
   assert.equal(preview.sent.length, 0);
   assert.equal(preview.updates[0]?.status, "suppressed");
+  assert.equal(preview.updates[0]?.lastErrorCode, "MISSING_PREVIEW_INBOX");
 
   const invalid = createProcessor();
   await invalid.processor({ ...baseLead, email: "victim@example.test\r\nBcc:evil@example.test" }, "customer");
   assert.equal(invalid.sent.length, 0);
-  assert.equal(invalid.updates[0]?.lastErrorCode, "recipient-invalid");
+  assert.equal(invalid.updates[0]?.lastErrorCode, "RECIPIENT_SUPPRESSED");
+});
+
+test("suppression diagnostics use sanitized reason codes for supported configuration failures", () => {
+  assert.equal(notificationSuppressionReason({ ...enabled, RESEND_API_KEY: " " }, "admin", "ops@example.test"), "MISSING_PROVIDER_CONFIGURATION");
+  assert.equal(notificationSuppressionReason({ ...enabled, EMAIL_FROM: "not an address" }, "admin", "ops@example.test"), "INVALID_SENDER");
+  assert.equal(notificationSuppressionReason({ ...enabled, EMAIL_REPLY_TO: "reply@example.test\r\nBcc:evil@example.test" }, "admin", "ops@example.test"), "INVALID_REPLY_TO");
+  assert.equal(notificationSuppressionReason({ ...enabled, ADMIN_NOTIFICATION_EMAIL: "bad-address" }, "admin", "bad-address"), "INVALID_ADMIN_RECIPIENT");
+  assert.equal(notificationSuppressionReason({ ...enabled, VERCEL_ENV: "preview", EMAIL_PREVIEW_TEST_INBOX: undefined }, "customer", "customer@example.test"), "MISSING_PREVIEW_INBOX");
+  assert.equal(notificationSuppressionReason({ ...enabled, VERCEL_ENV: "preview", EMAIL_PREVIEW_TEST_INBOX: "bad-address" }, "customer", "customer@example.test"), "INVALID_PREVIEW_INBOX");
+  assert.equal(notificationSuppressionReason({ ...enabled, VERCEL_ENV: "preview", EMAIL_PREVIEW_TEST_INBOX: "qa@example.test" }, "customer", "qa@example.test"), null);
 });
 
 test("temporary failures receive bounded durable retries and stable idempotency keys", async () => {
