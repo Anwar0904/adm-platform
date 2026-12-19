@@ -37,7 +37,7 @@ test("Preview robots omits the Production sitemap and host while Production reta
   assert.deepEqual(firstRobotsRule(preview), {
     userAgent: "*",
     allow: ["/"],
-    disallow: ["/admin", "/api", "/auth", "/checkout", "/*.json$", "/*?*"],
+    disallow: ["/admin", "/api", "/auth", "/checkout", "/*.json$"],
   });
 
   const production = getRobotsRoute("https://www.example.com/", "production");
@@ -49,6 +49,8 @@ test("Preview robots omits the Production sitemap and host while Production reta
   const productionFirstRule = firstRobotsRule(production);
   const productionAllow = productionFirstRule?.allow;
   assert.equal(typeof productionAllow === "string" ? productionAllow : productionAllow?.[0], "/");
-  assert.deepEqual(productionFirstRule?.disallow, ["/admin", "/api", "/auth", "/checkout", "/*.json$", "/*?*"]);
+  assert.deepEqual(productionFirstRule?.disallow, ["/admin", "/api", "/auth", "/checkout", "/*.json$"]);
+  const productionDisallow = productionFirstRule?.disallow;
+  assert.equal(Array.isArray(productionDisallow) ? productionDisallow.includes("/*?*") : productionDisallow === "/*?*", false);
   assert.equal(Array.isArray(production.rules) ? production.rules.length : 1, 1);
 });

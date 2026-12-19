@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { canonicalUrl, createPublicMetadata, isValidPublicSlug, publicRobotsDirective, serializeJsonLd } from "@/lib/seo/metadata";
+import { canonicalUrl, createPublicMetadata, isValidPublicSlug, publicRobotsDirective } from "@/lib/seo/metadata";
+import { createServiceJsonLd } from "@/lib/seo/structured-data";
 import { sanitizeArticleHtml } from "@/lib/content/sanitize-html";
 import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
@@ -236,16 +237,16 @@ export default async function ServiceDetailPage({ params }: Props) {
     const normalized = normalizeService(item);
     return normalized ? { slug: normalized.slug, title: normalized.title, shortDescription: normalized.shortDescription, image: normalized.image } : null;
   }).filter((item): item is { slug: string; title: string; shortDescription: string; image: string | null } => item !== null);
-  const serviceUrl = canonicalUrl(`/services/${encodeURIComponent(currentService.slug)}`);
-  const serviceJsonLd = serializeJsonLd({
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": `${serviceUrl}#service`,
+  const serviceUrl = canonicalUrl(
+    `/services/${encodeURIComponent(currentService.slug)}`,
+    currentService.seo?.canonicalUrl,
+  );
+  const serviceJsonLd = createServiceJsonLd({
     name: currentService.title,
     description: currentService.shortDescription,
     url: serviceUrl,
-    provider: { "@id": `${new URL(serviceUrl).origin}/#organization` },
   });
+  const sanitizedContent = sanitizeArticleHtml(currentService.content);
 
   return (
     <ReducedMotionProvider>
@@ -256,26 +257,22 @@ export default async function ServiceDetailPage({ params }: Props) {
       <section className="relative px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="rounded-[28px] border border-white/10 bg-slate-900/70 p-8 shadow-[0_30px_80px_rgba(2,6,23,0.5)] backdrop-blur-sm">
+            {sanitizedContent && <div className="rounded-[28px] border border-white/10 bg-slate-900/70 p-8 shadow-[0_30px_80px_rgba(2,6,23,0.5)] backdrop-blur-sm">
               <span className="inline-flex rounded-full border border-blue-400/30 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">
                 Service Overview
               </span>
 
               <div
                 className="service-rich-content mt-8 min-w-0 space-y-5 text-base leading-8 text-slate-300"
-                dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(currentService.content || "<p>We deliver tailored digital solutions designed for growth and performance.</p>") }}
+                dangerouslySetInnerHTML={{ __html: sanitizedContent }}
               />
-            </div>
+            </div>}
 
-            <div className="rounded-[28px] border border-blue-500/20 bg-linear-to-br from-blue-600/15 via-slate-900/80 to-cyan-500/10 p-8 shadow-[0_30px_80px_rgba(37,99,235,0.12)]">
+            {currentService.featureList.length > 0 && <div className="rounded-[28px] border border-blue-500/20 bg-linear-to-br from-blue-600/15 via-slate-900/80 to-cyan-500/10 p-8 shadow-[0_30px_80px_rgba(37,99,235,0.12)]">
               <h2 className="text-2xl font-black text-white">What you get</h2>
 
               <div className="mt-7 space-y-4">
-                {(currentService.featureList.length ? currentService.featureList : [
-                  { title: "Strategy & planning", description: "Clear roadmap aligned to your goals" },
-                  { title: "Design & experience", description: "Modern user journeys and scalable interfaces" },
-                  { title: "Delivery & support", description: "Launch-ready implementation and ongoing optimization" },
-                ]).map((feature: { title: string; description?: string }, index: number) => (
+                {currentService.featureList.map((feature: { title: string; description?: string }, index: number) => (
                   <div key={`${feature.title}-${index}`} className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
                     <div className="flex items-start gap-3">
                       <span className="mt-1 flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/15 text-sm font-bold text-cyan-300">
@@ -289,7 +286,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </section>

@@ -131,9 +131,9 @@ export default function ContactFormSection() {
 
                         <div className="mt-8 space-y-3">
                             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                                <h4 className="text-sm font-bold text-white">
+                                <p className="text-sm font-bold text-white">
                                     ✔ Consultation request
-                                </h4>
+                                </p>
 
                                 <p className="mt-1 text-sm text-slate-400">
                                     Share context if you would like to request an initial discussion.
@@ -141,9 +141,9 @@ export default function ContactFormSection() {
                             </div>
 
                             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                                <h4 className="text-sm font-bold text-white">
+                                <p className="text-sm font-bold text-white">
                                     ✔ Project context
-                                </h4>
+                                </p>
 
                                 <p className="mt-1 text-sm text-slate-400">
                                     Add the goals, constraints and questions that matter to you.
@@ -151,9 +151,9 @@ export default function ContactFormSection() {
                             </div>
 
                             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-                                <h4 className="text-sm font-bold text-white">
+                                <p className="text-sm font-bold text-white">
                                     ✔ Follow-up
-                                </h4>
+                                </p>
 
                                 <p className="mt-1 text-sm text-slate-400">
                                     The team can respond using the contact details you provide.

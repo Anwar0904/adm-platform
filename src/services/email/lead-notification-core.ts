@@ -7,6 +7,15 @@ const RETRY_DELAYS_MS = [60_000, 5 * 60_000];
 const ADDRESS = /^[^\s@<>(),;:\\"\[\]]+@[^\s@<>(),;:\\"\[\]]+\.[^\s@<>(),;:\\"\[\]]+$/;
 
 export type NotificationKind = "admin" | "customer";
+export type NotificationSuppressionReason =
+  | "NOTIFICATIONS_DISABLED"
+  | "MISSING_PROVIDER_CONFIGURATION"
+  | "INVALID_SENDER"
+  | "INVALID_REPLY_TO"
+  | "INVALID_ADMIN_RECIPIENT"
+  | "MISSING_PREVIEW_INBOX"
+  | "INVALID_PREVIEW_INBOX"
+  | "RECIPIENT_SUPPRESSED";
 export type LeadLike = Pick<ILead, "fullName" | "email" | "phone" | "company" | "website" | "projectTitle" | "projectType" | "timeline" | "preferredContact" | "serviceInterestLabels" | "budgetLabel" | "message" | "inquiryType" | "createdAt" | "emailNotifications"> & { _id: string | { toString(): string } };
 export type Environment = Readonly<Record<string, string | undefined>>;
 export type EmailMessage = { from: string; to: string[]; reply_to?: string; subject: string; text: string; html: string };
@@ -69,6 +78,26 @@ export function notificationConfiguration(env: Environment) {
   return { enabled, preview, safePreviewRecipient, from, replyTo, configured };
 }
 
+export function notificationSuppressionReason(
+  env: Environment,
+  kind: NotificationKind,
+  recipient: string,
+): NotificationSuppressionReason | null {
+  const cfg = notificationConfiguration(env);
+  if (!cfg.enabled) return "NOTIFICATIONS_DISABLED";
+  if (!env.RESEND_API_KEY?.trim()) return "MISSING_PROVIDER_CONFIGURATION";
+  if (!validSender(cfg.from)) return "INVALID_SENDER";
+  if (cfg.replyTo && !validEmailAddress(cfg.replyTo)) return "INVALID_REPLY_TO";
+  if (cfg.preview) {
+    if (!cfg.safePreviewRecipient) return "MISSING_PREVIEW_INBOX";
+    if (!validEmailAddress(cfg.safePreviewRecipient)) return "INVALID_PREVIEW_INBOX";
+  }
+  if (kind === "admin" && !cfg.preview && !validEmailAddress(recipient)) return "INVALID_ADMIN_RECIPIENT";
+  if (!validEmailAddress(recipient)) return "RECIPIENT_SUPPRESSED";
+  if (!cfg.configured) return "MISSING_PROVIDER_CONFIGURATION";
+  return null;
+}
+
 export class EmailProviderError extends Error {
   constructor(readonly code: string, readonly retryable: boolean) { super("Email provider request failed."); }
 }
@@ -83,11 +112,18 @@ export function createLeadNotificationProcessor(deps: {
   return async function process(lead: LeadLike, kind: NotificationKind) {
     const now = (deps.now ?? (() => new Date()))();
     const cfg = notificationConfiguration(deps.env);
-    if (!cfg.enabled) { await deps.update(String(lead._id), kind, { status: "suppressed", nextAttemptAt: null, leaseUntil: null, lastErrorCode: "disabled" }); return; }
-    if (!cfg.configured) { await deps.update(String(lead._id), kind, { status: "suppressed", nextAttemptAt: null, leaseUntil: null, lastErrorCode: "configuration-invalid" }); return; }
     const rendered = renderLeadEmail(kind, lead, deps.env);
-    const recipient = cfg.preview ? cfg.safePreviewRecipient : rendered.to;
-    if (!validEmailAddress(recipient)) { await deps.update(String(lead._id), kind, { status: "suppressed", nextAttemptAt: null, leaseUntil: null, lastErrorCode: cfg.preview ? "preview-inbox-invalid" : "recipient-invalid" }); return; }
+    const recipient = cfg.preview ? cfg.safePreviewRecipient ?? "" : rendered.to;
+    const suppressionReason = notificationSuppressionReason(deps.env, kind, recipient);
+    if (suppressionReason) {
+      await deps.update(String(lead._id), kind, {
+        status: "suppressed",
+        nextAttemptAt: null,
+        leaseUntil: null,
+        lastErrorCode: suppressionReason,
+      });
+      return;
+    }
     const attempt = (lead.emailNotifications?.[kind]?.attempts ?? 0) + 1;
     if (attempt > MAX_ATTEMPTS) {
       await deps.update(String(lead._id), kind, { status: "failed", nextAttemptAt: null, leaseUntil: null, lastErrorCode: "attempt-limit" });

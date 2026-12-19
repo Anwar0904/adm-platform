@@ -39,9 +39,15 @@ export function canonicalUrl(pathname: string, override?: string | null) {
       const isPublicHostname = hostname.includes(".") && isIP(hostname) === 0 &&
         hostname !== "localhost" && !blockedSuffixes.some((suffix) => hostname.endsWith(suffix));
       if (candidate.protocol === "https:" && !candidate.username && !candidate.password && isPublicHostname) {
-        // Treat both configured first-party hosts as one site. Keep approved
-        // public external HTTPS canonicals intact.
+        const safePath = pathname.split(/[?#]/, 1)[0];
+        const normalizedPath = `/${safePath.split("/").filter(Boolean).join("/")}`;
+        const expectedPath = normalizedPath === "/" ? "/" : normalizedPath.replace(/\/+$/, "");
+        // First-party overrides are useful for host aliases on this exact
+        // route, but must not collapse an editorial page onto another page
+        // (for example, a CMS article canonicalized to the homepage).
         if (hostname === "arazidigitalmedia.com" || hostname === "www.arazidigitalmedia.com") {
+          const candidatePath = candidate.pathname === "/" ? "/" : candidate.pathname.replace(/\/+$/, "");
+          if (candidatePath !== expectedPath) return canonicalUrl(pathname);
           candidate.host = new URL(siteOrigin()).host;
         }
         candidate.search = "";

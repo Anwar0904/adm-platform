@@ -22,7 +22,9 @@ test("valid HTTPS editorial canonicals retain path while dropping query and frag
     "https://publisher.example/story",
   );
   assert.equal(canonicalUrl("/blogs/example", "javascript:alert(1)"), "https://www.arazidigitalmedia.com/blogs/example");
-  assert.equal(canonicalUrl("/blogs/example", "https://arazidigitalmedia.com/editorial-approved-path"), "https://www.arazidigitalmedia.com/editorial-approved-path");
+  assert.equal(canonicalUrl("/blogs/example", "https://arazidigitalmedia.com/blogs/example/"), "https://www.arazidigitalmedia.com/blogs/example");
+  assert.equal(canonicalUrl("/blogs/example", "https://www.arazidigitalmedia.com/"), "https://www.arazidigitalmedia.com/blogs/example");
+  assert.equal(canonicalUrl("/blogs/example", "https://arazidigitalmedia.com/another-article"), "https://www.arazidigitalmedia.com/blogs/example");
   assert.equal(canonicalUrl("/blogs/example", "https://adm.invalid/spam"), "https://www.arazidigitalmedia.com/blogs/example");
   assert.equal(canonicalUrl("/blogs/example", "https://127.0.0.1/admin"), "https://www.arazidigitalmedia.com/blogs/example");
   assert.equal(canonicalUrl("/blogs/example", "https://writer.localhost/story"), "https://www.arazidigitalmedia.com/blogs/example");

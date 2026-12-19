@@ -2,6 +2,8 @@
 
 This is an owner-operated checklist. The audit that informed it used public HTTPS GET requests only; no Production database, credentials, or records were accessed or changed. Do not apply replacement copy below unless the content owner approves the final text.
 
+**Freshness:** The first three findings below are historical public observations and may already have been corrected. A later read-only Production audit on 2026-12-19 observed updated Web Development and article content. Recheck the current public page and CMS record before making any edit. That audit did verify the separate canonical issue in section 4 below.
+
 The reusable auditor can be run from the repository root with `python scripts/audit-public-content.py --check-internal-links --format both`. It starts from the public sitemaps and same-origin navigation, applies bounded GET/HEAD requests, and performs no CMS writes. JSON separates directly observed defects from content that needs editorial review.
 
 ## 1. Web Development service
@@ -34,6 +36,15 @@ The reusable auditor can be run from the repository root with `python scripts/au
 - **Status:** keep published only if approved article content is ready; otherwise use the authorized CMS status workflow.
 - **Slug/redirect:** do not change the existing slug automatically. If an owner-approved corrected slug is desired, add a permanent redirect from the exact current URL and update all internal links and the sitemap before removing the old route.
 - **Verify:** check public H1, `<title>`, description, Open Graph title, canonical, article body, internal links, and sitemap last-modified value.
+
+## 4. Agentic AI in Digital Marketing article canonical
+
+- **Record:** published blog slug `beyond-chatbots-how-agentic-ai-is-rewriting-the-rules-of-digital-marketing-in-2026`.
+- **Public URL:** <https://www.arazidigitalmedia.com/blogs/beyond-chatbots-how-agentic-ai-is-rewriting-the-rules-of-digital-marketing-in-2026>
+- **Verified defect (2026-12-19 public GET):** its canonical points to `https://www.arazidigitalmedia.com/`, the homepage, rather than the article. The application now falls back to the article URL when a same-site CMS override points to a different path.
+- **CMS field:** inspect **Canonical URL**. Clear the override to use the self-canonical, unless the content owner has documented and approved a different external canonical for this exact article.
+- **Status and slug:** do not change publication status or slug to resolve this canonical issue.
+- **Verify:** after the approved application change is deployed and the record is corrected, inspect `<link rel="canonical">`, Open Graph URL, article JSON-LD URL, and `/cms-sitemap.xml`. Confirm all article identities use the approved destination and no Production QA record was created.
 
 ## Owner approval and safety
 

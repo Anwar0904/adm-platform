@@ -25,17 +25,20 @@ export default function BlogHero({
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,.12),transparent_35%)]" />
 
             <div className="container relative mx-auto max-w-7xl px-4 pb-8 pt-18 sm:px-6 lg:px-8 lg:pb-14 lg:pt-24">
-                <motion.div
+                <motion.nav
+                    aria-label="Breadcrumb"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="mb-6 flex flex-wrap items-center gap-2 text-[10px] text-slate-400 sm:text-xs"
                 >
-                    <Link href="/" className="transition hover:text-blue-300">Home</Link>
-                    <ChevronRight size={12} />
-                    <Link href="/blogs" className="transition hover:text-blue-300">Insights</Link>
-                    <ChevronRight size={12} />
-                    <span className="max-w-[13rem] truncate font-medium text-white">{blog.title}</span>
-                </motion.div>
+                    <ol className="flex flex-wrap items-center gap-2">
+                        <li><Link href="/" className="transition hover:text-blue-300">Home</Link></li>
+                        <li aria-hidden="true"><ChevronRight size={12} /></li>
+                        <li><Link href="/blogs" className="transition hover:text-blue-300">Insights</Link></li>
+                        <li aria-hidden="true"><ChevronRight size={12} /></li>
+                        <li aria-current="page" className="max-w-[13rem] truncate font-medium text-white">{blog.title}</li>
+                    </ol>
+                </motion.nav>
 
                 <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_.92fr] lg:gap-10">
                     {/* Content */}
