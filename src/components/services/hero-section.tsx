@@ -1,11 +1,8 @@
 // src/components/public/services/hero-section.tsx
 
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
 
 const highlights = [
   "Technology",
@@ -31,11 +28,7 @@ export default function ServicesHeroSection() {
 
       <div className="relative mx-auto flex min-h-[90vh] max-w-7xl flex-col justify-center px-6 pt-28 pb-20 lg:px-8">
         <div className="grid items-center gap-16 lg:grid-cols-2">
-          <motion.div
-            initial={{ opacity: 0, y: 35 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-          >
+          <div>
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-200">
               <Sparkles className="h-4 w-4" />
               Technology, Marketing, AI & Data
@@ -80,20 +73,16 @@ export default function ServicesHeroSection() {
                 View Portfolio
               </Link>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="relative"
-          >
+          <div className="relative">
             <div className="overflow-hidden rounded-[32px] border border-white/10 bg-slate-900/70 shadow-[0_30px_80px_rgba(2,6,23,0.7)] backdrop-blur-xl">
               <Image
                 src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80"
                 alt="ADM Services"
                 width={1200}
                 height={800}
+                fetchPriority="high"
                 className="h-[320px] w-full object-cover sm:h-[420px] lg:h-[580px]"
               />
             </div>
@@ -124,7 +113,7 @@ export default function ServicesHeroSection() {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

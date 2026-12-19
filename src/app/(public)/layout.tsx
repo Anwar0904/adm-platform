@@ -14,7 +14,7 @@ export default function PublicLayout({
                 Skip to main content
             </a>
             <Navbar />
-            <main id="main-content" className="min-h-screen overflow-x-hidden">
+            <main id="main-content" className="min-h-screen">
                 {children}
             </main>
             <Footer />

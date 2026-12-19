@@ -40,6 +40,39 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
+  responsive-browser-regressions:
+    name: Responsive browser regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_URL: https://adm-responsive-test.invalid
+      JWT_ACCESS_SECRET: local-responsive-ux-access-secret-not-for-deployment
+      JWT_REFRESH_SECRET: local-responsive-ux-refresh-secret-not-for-deployment
+      MONGODB_URI: mongodb://127.0.0.1:27018/adm-ux-test?serverSelectionTimeoutMS=500
+      MONGODB_DB: adm-ux-test
+      UPSTASH_REDIS_REST_URL: https://redis-responsive-test.invalid
+      UPSTASH_REDIS_REST_TOKEN: local-responsive-ux-token
+      AUTH_RATE_LIMIT_KEY_SECRET: local-responsive-ux-key-secret-at-least-thirty-two-bytes
+      BLOB_READ_WRITE_TOKEN: local-responsive-ux-blob-token
+      EMAIL_NOTIFICATIONS_ENABLED: "false"
+      VERCEL_ENV: preview
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Upload browser traces after failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-browser-traces
+          path: ${{ runner.temp }}/adm-ux-playwright-results/
+          if-no-files-found: ignore
+
   production-build:
     name: Production build
     runs-on: ubuntu-latest
