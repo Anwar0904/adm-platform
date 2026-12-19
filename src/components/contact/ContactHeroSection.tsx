@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
     ArrowRight,
     CalendarCheck2,
@@ -27,19 +24,7 @@ export default function ContactHeroSection() {
                 <div className="grid items-center gap-20 lg:grid-cols-2">
                     {/* Left */}
 
-                    <motion.div
-                        initial={{
-                            opacity: 0,
-                            y: 40,
-                        }}
-                        animate={{
-                            opacity: 1,
-                            y: 0,
-                        }}
-                        transition={{
-                            duration: 0.7,
-                        }}
-                    >
+                    <div>
                         <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-5 py-2 text-sm font-semibold text-cyan-200 backdrop-blur-xl">
                             <Sparkles size={16} />
                             Let&apos;s Build Something Amazing
@@ -80,31 +65,18 @@ export default function ContactHeroSection() {
                             </Link>
                         </div>
 
-                    </motion.div>
+                    </div>
 
                     {/* Right */}
 
-                    <motion.div
-                        initial={{
-                            opacity: 0,
-                            x: 40,
-                        }}
-                        animate={{
-                            opacity: 1,
-                            x: 0,
-                        }}
-                        transition={{
-                            duration: 0.8,
-                        }}
-                        className="relative"
-                    >
-                        <div className="rounded-[36px] border border-white/10 bg-white/10 p-8 backdrop-blur-2xl shadow-[0_40px_100px_rgba(0,0,0,.35)]">
-                            <div className="rounded-3xl border border-slate-700 bg-slate-950 p-8 shadow-xl">
+                    <div className="relative min-w-0">
+                        <div className="w-full min-w-0 rounded-[36px] border border-white/10 bg-white/10 p-4 shadow-[0_40px_100px_rgba(0,0,0,.35)] backdrop-blur-2xl sm:p-8">
+                            <div className="min-w-0 rounded-3xl border border-slate-700 bg-slate-950 p-4 shadow-xl sm:p-8">
                                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-500/15">
                                     <CalendarCheck2 size={32} className="text-cyan-300" />
                                 </div>
 
-                                <p className="mt-6 text-3xl font-black text-white">Free Strategy Call</p>
+                                <p className="mt-6 text-2xl font-black text-white sm:text-3xl">Free Strategy Call</p>
 
                                 <p className="mt-4 leading-8 text-slate-300">
                                     Share the context for your technology, marketing, AI or data
@@ -118,20 +90,11 @@ export default function ContactHeroSection() {
 
                             {/* Floating Card */}
 
-                            <motion.div
-                                animate={{
-                                    y: [0, -12, 0],
-                                }}
-                                transition={{
-                                    duration: 5,
-                                    repeat: Infinity,
-                                }}
-                                className="absolute -left-8 -bottom-8 hidden rounded-3xl border border-white/10 bg-white/10 p-6 backdrop-blur-2xl lg:block"
-                            >
+                            <div className="absolute -left-8 -bottom-8 hidden rounded-3xl border border-white/10 bg-white/10 p-6 backdrop-blur-2xl lg:block">
                                 <p className="text-sm text-cyan-200">Technology · Marketing · AI · Data</p>
-                            </motion.div>
+                            </div>
                         </div>
-                    </motion.div>
+                    </div>
                 </div>
             </div>
         </section>

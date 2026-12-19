@@ -385,7 +385,7 @@ export default function Navbar() {
                         role="dialog"
                         aria-modal="true"
                         aria-label="Mobile navigation"
-                        className="absolute inset-x-0 top-0 flex h-screen flex-col bg-surface shadow-2xl"
+                        className="absolute inset-x-0 top-0 flex h-[100dvh] flex-col bg-surface shadow-2xl"
                     >
                         <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-5 sm:px-6">
                             <Link href="/" onClick={closeMenu} className="text-lg font-bold text-text">

@@ -58,7 +58,6 @@ html {
 body {
     margin: 0;
     min-width: 320px;
-    overflow-x: hidden;
     background:
         radial-gradient(circle at top left, rgba(59, 130, 246, 0.18), transparent 28%),
         radial-gradient(circle at bottom right, rgba(34, 211, 238, 0.12), transparent 30%),

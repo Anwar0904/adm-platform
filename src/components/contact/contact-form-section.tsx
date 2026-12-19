@@ -9,7 +9,6 @@ import {
     ContactFormSchema,
     ContactFormSchemaType,
 } from "@/validators/contact-form.validator";
-import { motion } from "framer-motion";
 
 import { Send } from "lucide-react";
 
@@ -114,12 +113,7 @@ export default function ContactFormSection() {
                 <div className="grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:gap-12">
                     {/* Left Side */}
 
-                    <motion.div
-                        initial={{ opacity: 0, x: -40 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="flex flex-col justify-center"
-                    >
+                    <div className="min-w-0 flex flex-col justify-center">
                         <span className="inline-flex w-fit rounded-full border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-200 sm:text-xs">
                             Send Project Inquiry
                         </span>
@@ -166,14 +160,11 @@ export default function ContactFormSection() {
                                 </p>
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
 
                     {/* Right Side */}
 
-                    <motion.form
-                        initial={{ opacity: 0, x: 40 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
+                    <form
                         onSubmit={handleSubmit(onSubmit)}
                         onChangeCapture={() => {
                             if (createLeadMutation.isPending) return;
@@ -189,7 +180,7 @@ export default function ContactFormSection() {
                                 trackPageView("contact_form_start");
                             }
                         }}
-                        className="rounded-[24px] border border-slate-800 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/30 sm:p-6 lg:p-8"
+                        className="min-w-0 rounded-[24px] border border-slate-800 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/30 sm:p-6 lg:p-8"
                         aria-busy={createLeadMutation.isPending}
                     >
                         <input {...register("websiteUrl")} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
@@ -399,7 +390,7 @@ export default function ContactFormSection() {
                                 We couldn&apos;t send your inquiry. Your details are still here; please try again.
                             </p>
                         )}
-                    </motion.form>
+                    </form>
                 </div>
 
             </div>
