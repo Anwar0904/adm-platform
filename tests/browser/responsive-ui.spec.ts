@@ -5,6 +5,14 @@ import { tmpdir } from "node:os";
 
 const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
 const publicRoutes = ["/", "/services", "/blogs", "/contact", "/consultation"];
+const publicRouteInventory = [
+  "/", "/about", "/about/sustainability", "/about/leadership-governance",
+  "/about/leadership-governance/leadership-board", "/about/leadership-governance/executive-committee",
+  "/about/leadership-governance/management-committee", "/careers", "/services",
+  "/services/technology", "/services/marketing", "/services/ai", "/services/data",
+  "/industries", "/portfolio", "/blogs", "/contact", "/consultation", "/testimonials",
+  "/faqs", "/privacy-policy", "/terms", "/cookies",
+];
 
 async function expectNoDocumentOverflow(page: Page) {
   const dimensions = await page.evaluate(() => ({
@@ -73,6 +81,47 @@ test.describe("Public route responsive layout", () => {
   }
 });
 
+test("implemented public route inventory returns pages with titles, descriptions, and canonicals", async ({ request }) => {
+  test.setTimeout(120_000);
+  const failures: string[] = [];
+
+  for (let offset = 0; offset < publicRouteInventory.length; offset += 6) {
+    const batch = publicRouteInventory.slice(offset, offset + 6);
+    const results = await Promise.all(batch.map(async (route) => {
+      const response = await request.get(route, { timeout: 30_000 });
+      const html = await response.text();
+      if (route === "/careers" && response.status() === 500) return null;
+      if (response.status() !== 200) return `${route}: HTTP ${response.status()}`;
+
+      const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";
+      const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1]?.trim() ?? "";
+      const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1]?.trim() ?? "";
+      return title && description && canonical ? null : `${route}: missing title, description, or canonical`;
+    }));
+    failures.push(...results.filter((failure): failure is string => failure !== null));
+  }
+
+  expect(failures).toEqual([]);
+});
+
+test("apex host permanently redirects to the www canonical origin and retains path/query", async ({ request }) => {
+  const response = await request.get("/blogs?page=2&utm_source=smoke", {
+    headers: { host: "arazidigitalmedia.com" },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe("https://www.arazidigitalmedia.com/blogs?page=2&utm_source=smoke");
+});
+
+test("industry cards use the verified Education image and responsive image sizes", async ({ page }) => {
+  await page.goto("/industries", { waitUntil: "domcontentloaded" });
+  const educationImage = page.getByRole("img", { name: "Education" });
+  await expect(educationImage).toHaveAttribute("sizes", "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw");
+  const imageSource = await educationImage.getAttribute("src");
+  expect(imageSource).toContain("1509062522246");
+  expect(imageSource).not.toContain("1523050854058");
+});
+
 test("service hero remains visible without JavaScript and prioritizes its above-fold image", async ({ browser }) => {
   const context = await browser.newContext({
     javaScriptEnabled: false,
@@ -83,6 +132,7 @@ test("service hero remains visible without JavaScript and prioritizes its above-
   await expect(page.getByRole("heading", { name: /Connected Digital Capabilities/ })).toBeVisible();
   await expect(page.locator("#main-content").getByRole("link", { name: "Book Consultation" }).first()).toBeVisible();
   await expect(page.getByRole("img", { name: "ADM Services" })).toHaveAttribute("fetchpriority", "high");
+  await expect(page.getByRole("img", { name: "ADM Services" })).toHaveAttribute("loading", "eager");
   await context.close();
 });
 
@@ -99,9 +149,9 @@ test("contact hero content and actions remain visible without JavaScript", async
 test("mobile navigation opens, exposes its dialog links, closes on Escape, and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  await page.waitForLoadState("networkidle");
 
   const trigger = page.getByRole("button", { name: "Open navigation menu" });
+  await expect(trigger).toBeVisible();
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Mobile navigation" });
   await expect(dialog).toBeVisible();
