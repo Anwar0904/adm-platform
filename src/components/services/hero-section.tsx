@@ -82,6 +82,8 @@ export default function ServicesHeroSection() {
                 alt="ADM Services"
                 width={1200}
                 height={800}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                loading="eager"
                 fetchPriority="high"
                 className="h-[320px] w-full object-cover sm:h-[420px] lg:h-[580px]"
               />
@@ -106,9 +108,9 @@ export default function ServicesHeroSection() {
                   className={`flex-1 text-center ${index !== stats.length - 1 ? "border-r border-slate-800" : ""
                     }`}
                 >
-                  <h4 className="text-2xl font-black text-blue-400">
+                  <p className="text-2xl font-black text-blue-400">
                     {item.value}
-                  </h4>
+                  </p>
                   <p className="mt-1 text-sm text-slate-300">{item.label}</p>
                 </div>
               ))}

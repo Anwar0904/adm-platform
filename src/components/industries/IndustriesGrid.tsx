@@ -15,7 +15,7 @@ import {
 
 const industries = [
     { title: "Healthcare", slug: "healthcare", description: "Healthcare platforms, patient management systems and digital workflows.", image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=900&q=80", icon: HeartPulse, color: "from-blue-600 to-cyan-500", tags: ["AI", "Cloud", "Workflows"] },
-    { title: "Education", slug: "education", description: "Learning platforms, virtual classrooms and digital learning tools.", image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=900&q=80", icon: GraduationCap, color: "from-indigo-600 to-blue-500", tags: ["LMS", "AI", "Analytics"] },
+    { title: "Education", slug: "education", description: "Learning platforms, virtual classrooms and digital learning tools.", image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&q=80", icon: GraduationCap, color: "from-indigo-600 to-blue-500", tags: ["LMS", "AI", "Analytics"] },
     { title: "Finance", slug: "finance", description: "Fintech applications, payment systems and financial automation.", image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=80", icon: Landmark, color: "from-blue-700 to-sky-500", tags: ["FinTech", "Payments", "Automation"] },
     { title: "E-Commerce", slug: "ecommerce", description: "Online stores, recommendations and customer experiences.", image: "https://images.unsplash.com/photo-1556740749-887f6717d7e4?w=900&q=80", icon: ShoppingCart, color: "from-cyan-600 to-blue-600", tags: ["Next.js", "Payments", "AI"] },
     { title: "Logistics", slug: "logistics", description: "Fleet management, warehouse workflows and supply-chain data.", image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80", icon: Truck, color: "from-sky-600 to-blue-600", tags: ["Tracking", "IoT", "Automation"] },
@@ -60,7 +60,13 @@ export default function IndustriesGrid() {
                                 className="group overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 shadow-[0_20px_60px_rgba(15,23,42,0.45)] transition-all duration-500 hover:-translate-y-3 hover:border-blue-400/50 hover:shadow-[0_30px_80px_rgba(59,130,246,.2)]"
                             >
                                 <div className="relative h-64 overflow-hidden">
-                                    <Image src={industry.image} alt={industry.title} fill className="object-cover transition duration-700 group-hover:scale-110" />
+                                    <Image
+                                        src={industry.image}
+                                        alt={industry.title}
+                                        fill
+                                        sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                                        className="object-cover transition duration-700 group-hover:scale-110"
+                                    />
                                     <div className={`absolute inset-0 bg-gradient-to-t ${industry.color} opacity-75`} />
                                     <div className="absolute left-6 top-6 rounded-2xl bg-slate-900/35 p-4 backdrop-blur-xl">
                                         <Icon className="h-8 w-8 text-white" />

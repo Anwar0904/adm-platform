@@ -8,10 +8,10 @@ import { publicProofVisibility } from "@/config/public-proof-visibility";
 import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 
 export const metadata = createPublicMetadata({
-    title: "Testimonials | Arazi Digital Media",
-    description: "Read testimonials and perspectives published by Arazi Digital Media about client experiences and project work.",
+    title: "Customer Stories | Arazi Digital Media",
+    description: "Explore Arazi Digital Media's Technology, Marketing, AI and Data capabilities while customer stories are reviewed for publication.",
     pathname: "/testimonials",
-    openGraphDescription: "Testimonials and perspectives published by Arazi Digital Media.",
+    openGraphDescription: "Customer stories are reviewed before publication. Explore Arazi Digital Media's connected digital capabilities.",
 });
 
 

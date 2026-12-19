@@ -124,9 +124,6 @@ function LeadershipProfile({
                     ) : (
                         <div className="flex h-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_35%,rgba(43,124,255,0.19),transparent_48%),linear-gradient(145deg,#0f223a,#071423)] text-brand-200">
                             <UserRound aria-hidden="true" size={54} strokeWidth={1.2} />
-                            <span className="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
-                                Portrait coming soon
-                            </span>
                         </div>
                     )}
                     <div

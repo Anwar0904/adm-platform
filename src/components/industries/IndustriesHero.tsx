@@ -107,7 +107,7 @@ export default function IndustriesHero() {
                                     <Building2 className="h-7 w-7 text-cyan-300" />
                                 </div>
                                 <div>
-                                    <h4 className="font-bold text-white">Enterprise Ready</h4>
+                                    <p className="font-bold text-white">Enterprise Ready</p>
                                     <p className="text-sm text-slate-300">Secure • Scalable • Future-proof</p>
                                 </div>
                             </div>
@@ -115,7 +115,7 @@ export default function IndustriesHero() {
                             <div className="mt-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-800/80 p-4">
                                 <ShieldCheck className="h-8 w-8 text-emerald-400" />
                                 <div>
-                                    <h5 className="font-semibold text-white">Trusted Delivery</h5>
+                                    <p className="font-semibold text-white">Trusted Delivery</p>
                                     <p className="text-sm text-slate-300">Enterprise-grade architecture</p>
                                 </div>
                             </div>
