@@ -4,10 +4,17 @@ import Hero from "@/components/service-detail/Hero";
 import { RelatedServices } from "@/components/service-detail/related-services";
 import { pillarServices, type PillarSlug } from "./pillar-services";
 import { ServiceDirectory } from "./service-directory";
+import { CANONICAL_SITE_URL } from "@/config/site";
+import { createBreadcrumbListJsonLd } from "@/lib/seo/structured-data";
 
 type PillarService = (typeof pillarServices)[PillarSlug];
 
 export default function PillarServicePage({ service, services = [], servicesUnavailable = false }: { service: PillarService; services?: Array<{ title: string; slug: string; shortDescription?: string; featuredImage?: { url?: string; alt?: string } | null }>; servicesUnavailable?: boolean }) {
+  const breadcrumbJsonLd = createBreadcrumbListJsonLd([
+    { name: "Home", url: `${CANONICAL_SITE_URL}/` },
+    { name: "Services", url: `${CANONICAL_SITE_URL}/services` },
+    { name: service.pillar, url: `${CANONICAL_SITE_URL}/services/${encodeURIComponent(service.slug)}` },
+  ]);
   const relatedServices = Object.values(pillarServices)
     .filter((item) => item.slug !== service.slug)
     .map((item) => ({
@@ -18,6 +25,7 @@ export default function PillarServicePage({ service, services = [], servicesUnav
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
       <Hero
         service={{
           ...service,

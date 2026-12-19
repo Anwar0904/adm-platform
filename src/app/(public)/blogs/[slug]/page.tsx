@@ -15,6 +15,7 @@ import RelatedArticles from "@/components/blog-detail/related-articles";
 import { articleHeadings } from "@/lib/content/sanitize-html";
 import { ApiError } from "@/lib/api/api-error";
 import ReducedMotionProvider from "@/components/ReducedMotionProvider";
+import { createBreadcrumbListJsonLd } from "@/lib/seo/structured-data";
 
 
 interface Props {
@@ -113,6 +114,11 @@ export default async function BlogDetailsPage({
     if (blog.publishedAt) articleJsonLd.datePublished = blog.publishedAt;
     if (blog.updatedAt) articleJsonLd.dateModified = blog.updatedAt;
     if (authorName) articleJsonLd.author = { "@type": "Person", name: authorName };
+    const breadcrumbJsonLd = createBreadcrumbListJsonLd([
+        { name: "Home", url: `${new URL(CANONICAL_SITE_URL).origin}/` },
+        { name: "Insights", url: `${new URL(CANONICAL_SITE_URL).origin}/blogs` },
+        { name: blog.title, url: articleUrl },
+    ]);
 
     const relatedResult = await PublicContentService.getBlogs({
         page: 1,
@@ -125,6 +131,7 @@ export default async function BlogDetailsPage({
     return (
         <ReducedMotionProvider>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }} />
             <BlogHero
                 blog={blog}
             />
