@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node scripts/run-tests.mjs && node --test scripts/security/preview-security-smoke.local.test.mjs",
+    "test:e2e": "playwright test",
     "preview:security-smoke": "node scripts/security/preview-security-smoke.local.mjs",
     "typecheck": "tsc --noEmit",
     "seed": "tsx src/database/seed.ts"
@@ -43,6 +44,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",

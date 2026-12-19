@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -71,6 +71,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     const pathname = usePathname();
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const sidebarTriggerRef = useRef<HTMLButtonElement>(null);
+    const sidebarPanelRef = useRef<HTMLElement>(null);
+    const previousBodyOverflow = useRef("");
     const [collapsed, setCollapsed] = useState(false);
     const [authorization, setAuthorization] = useState<AuthorizationState>({
         path: "",
@@ -122,6 +125,53 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         const timer = window.setTimeout(() => setSidebarOpen(false), 0);
         return () => window.clearTimeout(timer);
     }, [pathname]);
+
+    useEffect(() => {
+        if (!sidebarOpen) return;
+
+        const panel = sidebarPanelRef.current;
+        if (!panel) return;
+
+        previousBodyOverflow.current = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        const getFocusableElements = () => Array.from(
+            panel.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+        ).filter((element) => element.getClientRects().length > 0);
+
+        getFocusableElements()[0]?.focus();
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                setSidebarOpen(false);
+                sidebarTriggerRef.current?.focus();
+                return;
+            }
+
+            if (event.key !== "Tab") return;
+            const focusableElements = getFocusableElements();
+            const first = focusableElements[0];
+            const last = focusableElements.at(-1);
+            if (!first || !last) return;
+
+            if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.body.style.overflow = previousBodyOverflow.current;
+            document.removeEventListener("keydown", onKeyDown);
+        };
+    }, [sidebarOpen]);
 
     useEffect(() => {
         if (pathname === "/admin/login") {
@@ -360,6 +410,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             )}
 
             <aside
+                id="admin-navigation"
+                ref={sidebarPanelRef}
+                role={sidebarOpen ? "dialog" : undefined}
+                aria-modal={sidebarOpen ? true : undefined}
+                aria-label={sidebarOpen ? "Admin navigation" : undefined}
                 className={[
                     "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-800 bg-slate-950/95 transition-all duration-300",
                     collapsed ? "w-[84px]" : "w-[270px]",
@@ -391,6 +446,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                         <button
                             onClick={() => setSidebarOpen(false)}
                             className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 lg:hidden"
+                            aria-label="Close sidebar navigation"
                         >
                             <X size={18} />
                         </button>
@@ -424,6 +480,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                                                     ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                                                     : "text-slate-300 hover:bg-slate-800 hover:text-white",
                                             ].join(" ")}
+                                            aria-current={active ? "page" : undefined}
                                         >
                                             <Icon
                                                 size={19}
@@ -447,6 +504,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     <button
                         onClick={() => setCollapsed((value) => !value)}
                         className="flex w-full items-center justify-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        aria-expanded={!collapsed}
+                        aria-controls="admin-navigation"
                     >
                         {collapsed ? (
                             <PanelLeftOpen size={19} />
@@ -506,9 +566,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     <div className="flex h-20 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                         <div className="flex min-w-0 items-center gap-3">
                             <button
+                                ref={sidebarTriggerRef}
                                 onClick={() => setSidebarOpen(true)}
                                 className="rounded-xl p-2.5 text-slate-300 hover:bg-slate-800 lg:hidden"
-                                aria-label="Open sidebar"
+                                aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+                                aria-expanded={sidebarOpen}
+                                aria-controls="admin-navigation"
                             >
                                 <Menu size={21} />
                             </button>
