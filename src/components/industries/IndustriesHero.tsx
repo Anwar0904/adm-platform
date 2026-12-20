@@ -1,8 +1,5 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import {
     ArrowRight,
     Building2,
@@ -23,12 +20,7 @@ export default function IndustriesHero() {
 
             <div className="container relative mx-auto px-4 lg:px-8">
                 <div className="grid items-center gap-20 lg:grid-cols-2">
-                    <motion.div
-                        initial={{ opacity: 0, x: -40 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: .7 }}
-                    >
+                    <div>
                         <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-white/5 px-5 py-2 shadow-sm">
                             <Sparkles className="h-4 w-4 text-cyan-300" />
                             <span className="text-sm font-semibold text-blue-100">
@@ -66,42 +58,31 @@ export default function IndustriesHero() {
                             </Link>
                         </div>
 
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, x: 40 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: .7 }}
-                        className="relative"
-                    >
+                    <div className="relative">
                         <div className="overflow-hidden rounded-[40px] border border-white/10 bg-slate-900 shadow-[0_40px_100px_rgba(2,6,23,.65)]">
                             <Image
                                 src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&q=80"
                                 alt="Industries"
                                 width={900}
                                 height={700}
+                                sizes="(min-width: 1024px) 50vw, 100vw"
+                                loading="eager"
+                                fetchPriority="high"
                                 className="h-[600px] w-full object-cover"
                             />
                         </div>
 
-                        <motion.div
-                            animate={{ y: [0, -12, 0] }}
-                            transition={{ repeat: Infinity, duration: 4 }}
-                            className="absolute -left-8 top-10 hidden w-64 rounded-3xl border border-white/10 bg-slate-900/85 p-6 shadow-xl backdrop-blur-xl lg:block"
-                        >
+                        <div className="absolute -left-8 top-10 hidden w-64 rounded-3xl border border-white/10 bg-slate-900/85 p-6 shadow-xl backdrop-blur-xl lg:block">
                             <BrainCircuit className="mb-4 h-10 w-10 text-cyan-300" />
                             <p className="font-bold text-white">AI-Driven Solutions</p>
                             <p className="mt-2 text-sm leading-6 text-slate-300">
                                 Smart automation and intelligent workflows customized for each business domain.
                             </p>
-                        </motion.div>
+                        </div>
 
-                        <motion.div
-                            animate={{ y: [0, 10, 0] }}
-                            transition={{ repeat: Infinity, duration: 5 }}
-                            className="absolute -bottom-8 right-0 hidden w-72 rounded-3xl border border-white/10 bg-slate-900/85 p-6 shadow-xl backdrop-blur-xl lg:block"
-                        >
+                        <div className="absolute -bottom-8 right-0 hidden w-72 rounded-3xl border border-white/10 bg-slate-900/85 p-6 shadow-xl backdrop-blur-xl lg:block">
                             <div className="flex items-center gap-4">
                                 <div className="rounded-2xl bg-blue-500/15 p-3">
                                     <Building2 className="h-7 w-7 text-cyan-300" />
@@ -119,8 +100,8 @@ export default function IndustriesHero() {
                                     <p className="text-sm text-slate-300">Enterprise-grade architecture</p>
                                 </div>
                             </div>
-                        </motion.div>
-                    </motion.div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

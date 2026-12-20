@@ -66,6 +66,42 @@ test("public blog view increments bypass editorial timestamp middleware", async 
     assert.deepEqual(update, { $inc: { views: 1 } });
 });
 
+test("public industries query only published non-deleted records and hides non-public related services", async (context) => {
+    let filter: Record<string, unknown> | undefined;
+    let servicePopulate: Record<string, unknown> | undefined;
+    const query = {
+        select() { return this; },
+        populate(options: Record<string, unknown>) { if (options.path === "services") servicePopulate = options; return this; },
+        sort() { return this; }, skip() { return this; }, limit() { return this; },
+        then(resolve: (records: unknown[]) => unknown) { return Promise.resolve([{ slug: "healthcare" }]).then(resolve); },
+    };
+    context.mock.method(Industry, "find", (value: Record<string, unknown>) => { filter = value; return query as never; });
+    context.mock.method(Industry, "countDocuments", async () => 1 as never);
+
+    const result = await PublicContentService.getIndustries({ page: 1, limit: 10 });
+    assert.deepEqual(filter, { status: "published", isDeleted: false });
+    assert.deepEqual(servicePopulate?.match, { status: "published", isDeleted: false });
+    assert.equal(result.industries[0].slug, "healthcare");
+});
+
+test("industry discovery query selects only directory and sitemap fields", async (context) => {
+    let projection = "";
+    let filter: Record<string, unknown> | undefined;
+    const query = {
+        select(value: string) { projection = value; return this; },
+        populate() { return this; },
+        sort() { return this; }, skip() { return this; }, limit() { return this; },
+        then(resolve: (records: unknown[]) => unknown) { return Promise.resolve([{ title: "Approved Industry", slug: "approved-industry" }]).then(resolve); },
+    };
+    context.mock.method(Industry, "find", (value: Record<string, unknown>) => { filter = value; return query as never; });
+    context.mock.method(Industry, "countDocuments", async () => 1 as never);
+
+    const result = await PublicContentService.getIndustryDiscoveryRecords({ page: 1, limit: 100 });
+    assert.deepEqual(filter, { status: "published", isDeleted: false });
+    assert.equal(projection, "title slug shortDescription featuredImage status updatedAt seo.canonicalUrl seo.robots");
+    assert.equal(result.industries[0].slug, "approved-industry");
+});
+
 test("public consultation submissions are persisted as consultation requests", async (context) => {
     const captured: Array<Record<string, unknown>> = [];
     context.mock.method(mongoose, "connect", async (...args: Parameters<typeof mongoose.connect>) => {

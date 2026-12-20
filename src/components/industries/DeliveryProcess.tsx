@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { Search, PencilRuler, Code2, Rocket, BarChart3, ArrowRight } from "lucide-react";
 
 const steps = [
@@ -36,11 +33,11 @@ export default function DeliveryProcess() {
                 <div className="relative mt-20">
                     <div className="absolute left-7 top-0 hidden h-full w-1 bg-gradient-to-b from-blue-500 via-cyan-400 to-blue-700 lg:block" />
                     <div className="space-y-12">
-                        {steps.map((step, index) => {
+                        {steps.map((step) => {
                             const Icon = step.icon;
 
                             return (
-                                <motion.div key={step.id} initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.08 }} className="group flex flex-col gap-8 lg:flex-row">
+                                <div key={step.id} className="group flex flex-col gap-8 lg:flex-row">
                                     <div className="relative flex-shrink-0">
                                         <div className={`flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br ${step.color} shadow-xl transition duration-500 group-hover:scale-110`}>
                                             <Icon className="h-8 w-8 text-white" />
@@ -66,13 +63,13 @@ export default function DeliveryProcess() {
                                             ))}
                                         </div>
                                     </div>
-                                </motion.div>
+                                </div>
                             );
                         })}
                     </div>
                 </div>
 
-                <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mt-24 rounded-[36px] bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 p-10 text-white shadow-2xl">
+                <div className="mt-24 rounded-[36px] bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 p-10 text-white shadow-2xl">
                     <div className="flex flex-col items-center justify-between gap-10 lg:flex-row">
                         <div>
                             <h3 className="text-4xl font-black">
@@ -95,7 +92,7 @@ export default function DeliveryProcess() {
                             </div>
                         </div>
                     </div>
-                </motion.div>
+                </div>
             </div>
         </section>
     );

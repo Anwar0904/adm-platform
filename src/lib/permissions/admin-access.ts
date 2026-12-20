@@ -14,6 +14,7 @@ export const ADMIN_NAVIGATION: AdminNavigationItem[] = [
     { section: "Content", label: "Categories", href: "/admin/categories", permission: PERMISSIONS.CATEGORY_READ },
     { section: "Content", label: "Tags", href: "/admin/tags", permission: PERMISSIONS.TAG_READ },
     { section: "Content", label: "Services", href: "/admin/services", permission: PERMISSIONS.SERVICE_READ },
+    { section: "Content", label: "Industries", href: "/admin/industries", permission: PERMISSIONS.INDUSTRY_READ },
     { section: "Content", label: "Portfolio", href: "/admin/portfolio", permission: PERMISSIONS.PORTFOLIO_READ },
     { section: "Content", label: "Team", href: "/admin/team", permission: PERMISSIONS.TEAM_MEMBER_READ },
     { section: "Content", label: "Testimonials", href: "/admin/testimonials", permission: PERMISSIONS.TESTIMONIAL_READ },

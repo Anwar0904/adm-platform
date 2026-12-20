@@ -42,3 +42,20 @@ export function createServiceJsonLd(input: {
 
   return serializeJsonLd({ "@context": "https://schema.org", "@graph": [service, breadcrumbs] });
 }
+
+export function createIndustryJsonLd(input: {
+  name: string;
+  description?: string;
+  url: string;
+}) {
+  const origin = new URL(CANONICAL_SITE_URL).origin;
+  return serializeJsonLd({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${input.url}#webpage`,
+    name: input.name,
+    ...(input.description?.trim() ? { description: input.description.trim() } : {}),
+    url: input.url,
+    isPartOf: { "@id": `${origin}/#website` },
+  });
+}

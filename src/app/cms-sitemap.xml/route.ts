@@ -12,16 +12,17 @@ const MAX_URLS = 50_000;
 export async function GET(): Promise<Response> {
   try {
     await connectDB();
-    const [blogsFirst, servicesFirst, careers, pagesFirst] = await Promise.all([
+    const [blogsFirst, servicesFirst, careers, pagesFirst, industriesFirst] = await Promise.all([
       PublicContentService.getBlogs({ page: 1, limit: PAGE_SIZE }),
       PublicContentService.getServices({ page: 1, limit: PAGE_SIZE }),
       CareerService.getPublicCareers({ limit: MAX_URLS + 1 }),
       PublicContentService.getPages({ page: 1, limit: PAGE_SIZE }),
+      PublicContentService.getIndustryDiscoveryRecords({ page: 1, limit: PAGE_SIZE }),
     ]);
-    if (blogsFirst.pagination.total + servicesFirst.pagination.total + careers.length + pagesFirst.pagination.total > MAX_URLS) {
+    if (blogsFirst.pagination.total + servicesFirst.pagination.total + careers.length + pagesFirst.pagination.total + industriesFirst.pagination.total > MAX_URLS) {
       throw new Error("CMS sitemap exceeds the 50,000 URL protocol limit.");
     }
-    const [blogs, services, pages] = await Promise.all([
+    const [blogs, services, pages, industries] = await Promise.all([
       collectSitemapPages(
         async (page, limit) => {
           const result = await PublicContentService.getBlogs({ page, limit });
@@ -58,11 +59,23 @@ export async function GET(): Promise<Response> {
           recordKey: (page) => page.slug,
         }
       ),
+      collectSitemapPages(
+        async (page, limit) => {
+          const result = await PublicContentService.getIndustryDiscoveryRecords({ page, limit });
+          return { pagination: result.pagination, records: result.industries };
+        },
+        { pagination: industriesFirst.pagination, records: industriesFirst.industries },
+        {
+          pageSize: PAGE_SIZE,
+          maxRecords: MAX_URLS,
+          recordKey: (industry) => industry.slug,
+        }
+      ),
     ]);
 
     return new Response(
       renderSitemapXml(
-        createDynamicSitemapEntries(blogs, services, careers, pages)
+        createDynamicSitemapEntries(blogs, services, careers, pages, industries)
       ),
       {
         headers: {

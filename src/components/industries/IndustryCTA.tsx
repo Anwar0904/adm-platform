@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { ArrowRight, CalendarDays, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -14,46 +11,13 @@ export default function IndustryCTA() {
 
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.12),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(255,255,255,0.08),transparent_35%)]" />
 
-            <motion.div
-                animate={{
-                    rotate: 360,
-                }}
-                transition={{
-                    repeat: Infinity,
-                    duration: 60,
-                    ease: "linear",
-                }}
-                className="absolute -left-40 -top-40 h-[420px] w-[420px] rounded-full border border-white/10"
-            />
+            <div aria-hidden="true" className="absolute -left-40 -top-40 h-[420px] w-[420px] rounded-full border border-white/10" />
 
-            <motion.div
-                animate={{
-                    rotate: -360,
-                }}
-                transition={{
-                    repeat: Infinity,
-                    duration: 80,
-                    ease: "linear",
-                }}
-                className="absolute -bottom-56 -right-40 h-[520px] w-[520px] rounded-full border border-white/10"
-            />
+            <div aria-hidden="true" className="absolute -bottom-56 -right-40 h-[520px] w-[520px] rounded-full border border-white/10" />
 
             <div className="relative container mx-auto px-4 lg:px-8">
 
-                <motion.div
-                    initial={{
-                        opacity: 0,
-                        y: 40,
-                    }}
-                    whileInView={{
-                        opacity: 1,
-                        y: 0,
-                    }}
-                    viewport={{
-                        once: true,
-                    }}
-                    className="mx-auto max-w-5xl text-center"
-                >
+                <div className="mx-auto max-w-5xl text-center">
 
                     <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm font-semibold text-white backdrop-blur-md">
                         Let&apos;s Build Something Extraordinary
@@ -99,7 +63,7 @@ export default function IndustryCTA() {
 
                     </div>
 
-                </motion.div>
+                </div>
 
             </div>
 

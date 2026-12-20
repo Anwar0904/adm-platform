@@ -162,7 +162,7 @@ class IndustryService {
         userId: string
     ) {
         if (data.status === CONTENT_STATUS.PUBLISHED) this.assertPublicationReady(data as unknown as Record<string, unknown>);
-        const slug = generateSlug(data.title);
+        const slug = data.slug ? generateSlug(data.slug) : generateSlug(data.title);
 
         const exists =
             await IndustryRepository.slugExists(
@@ -237,28 +237,6 @@ class IndustryService {
                 404,
                 "Industry not found."
             );
-        }
-
-        if (data.title) {
-            const slug =
-                generateSlug(data.title);
-
-            if (slug !== industry.slug) {
-                const exists =
-                    await IndustryRepository.slugExists(
-                        slug,
-                        id
-                    );
-
-                if (exists) {
-                    throw new ApiError(
-                        409,
-                        "Slug already exists."
-                    );
-                }
-            }
-
-            industry.slug = slug;
         }
 
         Object.assign(

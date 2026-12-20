@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
-const publicRoutes = ["/", "/services", "/blogs", "/contact", "/consultation"];
+const publicRoutes = ["/", "/services", "/industries", "/blogs", "/contact", "/consultation"];
 const publicRouteInventory = [
   "/", "/about", "/about/sustainability", "/about/leadership-governance",
   "/about/leadership-governance/leadership-board", "/about/leadership-governance/executive-committee",
@@ -115,11 +115,30 @@ test("apex host permanently redirects to the www canonical origin and retains pa
 
 test("industry cards use the verified Education image and responsive image sizes", async ({ page }) => {
   await page.goto("/industries", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("img", { name: "Industries" })).toHaveAttribute("fetchpriority", "high");
   const educationImage = page.getByRole("img", { name: "Education" });
   await expect(educationImage).toHaveAttribute("sizes", "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw");
   const imageSource = await educationImage.getAttribute("src");
   expect(imageSource).toContain("1509062522246");
   expect(imageSource).not.toContain("1523050854058");
+});
+
+test("industry content and native FAQ controls work without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+  const page = await context.newPage();
+  await page.goto("/industries", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: /Solutions Built For Your Industry/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Modern Technologies/ })).toBeVisible();
+  await expect(page.getByText("ADM Methodology")).toBeVisible();
+  const faq = page.getByText("Can ADM build software specifically for my industry?");
+  const faqDisclosure = faq.locator("xpath=ancestor::details");
+  await expect(faqDisclosure).toHaveAttribute("open", "");
+  await faq.click();
+  await expect(faqDisclosure).not.toHaveAttribute("open");
+  await faq.click();
+  await expect(faqDisclosure).toHaveAttribute("open", "");
+  await expectNoDocumentOverflow(page);
+  await context.close();
 });
 
 test("service hero remains visible without JavaScript and prioritizes its above-fold image", async ({ browser }) => {
@@ -227,4 +246,34 @@ test("admin mobile sidebar is operable without document overflow", async ({ page
   expect(tableScroll.overflowX).toBe("auto");
   expect(tableScroll.scrollWidth).toBeGreaterThan(tableScroll.clientWidth);
   await page.screenshot({ path: join(directory, "admin-leads-375.png"), fullPage: true });
+});
+
+test("Industries CMS admin route renders for an authorized editor on mobile", async ({ page }) => {
+  await page.context().addCookies([
+    { name: "adm_access_token", value: "isolated-ui-fixture", url: "http://localhost:3102" },
+  ]);
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/auth/me") {
+      await route.fulfill({ json: { success: true, data: { name: "Isolated UX Test", email: "ux-test@example.invalid", role: { name: "Content Editor", permissions: ["industry.read", "industry.create", "industry.update", "industry.delete", "service.read"] } } } });
+      return;
+    }
+    if (url.pathname === "/api/services") {
+      await route.fulfill({ json: { success: true, data: { services: [
+        { _id: "published-service", title: "Published Service", slug: "published-service", status: "published" },
+        { _id: "draft-service", title: "Draft Service", slug: "draft-service", status: "draft" },
+      ], pagination: { page: 1, limit: 100, total: 2, totalPages: 1 } } } });
+      return;
+    }
+    await route.fulfill({ json: { success: true, data: { industries: [], services: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } } } });
+  });
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto("/admin/industries", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("main").getByRole("heading", { name: "Industries", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add Industry" })).toBeVisible();
+  await page.getByRole("button", { name: "Add Industry" }).click();
+  const relatedServices = page.getByRole("group", { name: "Related published services" });
+  await expect(relatedServices.getByLabel("Published Service")).toBeVisible();
+  await expect(relatedServices.getByLabel("Draft Service")).toHaveCount(0);
+  await expectNoDocumentOverflow(page);
 });

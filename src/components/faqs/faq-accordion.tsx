@@ -5,26 +5,22 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 
-import {
-    faqCategories,
-    faqs,
-} from "@/lib/dummy/faqs";
+type FaqItem = { id: string; category: string; question: string; answer: string };
 
-export default function FAQAccordion() {
-    const [category, setCategory] =
-        useState("general");
+export default function FAQAccordion({ faqs }: { faqs: FaqItem[] }) {
+    const categories = useMemo(() => [...new Set(faqs.map((faq) => faq.category))], [faqs]);
+    const [category, setCategory] = useState("");
 
-    const [open, setOpen] =
-        useState<string | null>("1");
+    const [open, setOpen] = useState<string | null>(null);
 
+    const selectedCategory = categories.includes(category) ? category : categories[0] ?? "";
     const filtered = useMemo(
         () =>
             faqs.filter(
                 (faq) =>
-                    faq.category ===
-                    category
+                    faq.category === selectedCategory
             ),
-        [category]
+        [selectedCategory, faqs]
     );
 
     return (
@@ -32,27 +28,27 @@ export default function FAQAccordion() {
             <div className="container mx-auto max-w-5xl px-4">
                 <h2 className="sr-only">Frequently asked questions</h2>
                 <div className="mb-12 flex flex-wrap justify-center gap-3">
-                    {faqCategories.map(
+                    {categories.map(
                         (item) => (
                             <button
-                                key={item.id}
+                                key={item}
+                                aria-pressed={selectedCategory === item}
                                 onClick={() =>
-                                    setCategory(
-                                        item.id
-                                    )
+                                    setCategory(item)
                                 }
-                                className={`rounded-full px-6 py-3 text-sm font-semibold transition-all ${category ===
-                                        item.id
+                                className={`rounded-full px-6 py-3 text-sm font-semibold transition-all ${selectedCategory ===
+                                        item
                                         ? "bg-blue-600 text-white shadow-lg"
                                         : "border border-slate-200 bg-white text-slate-700 hover:border-blue-600 hover:text-blue-600"
                                     }`}
                             >
-                                {item.title}
+                                {item}
                             </button>
                         )
                     )}
                 </div>
 
+                {!filtered.length && <p role="status" className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-slate-600">No published FAQs are available right now.</p>}
                 <div className="space-y-5">
                     {filtered.map(
                         (faq) => {
@@ -69,6 +65,9 @@ export default function FAQAccordion() {
                                     className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
                                 >
                                     <button
+                                        type="button"
+                                        aria-expanded={isOpen}
+                                        aria-controls={`faq-answer-${faq.id}`}
                                         onClick={() =>
                                             setOpen(
                                                 isOpen
@@ -115,7 +114,7 @@ export default function FAQAccordion() {
                                                     duration: .25,
                                                 }}
                                             >
-                                                <div className="border-t border-slate-100 px-7 pb-7 pt-5">
+                                                <div id={`faq-answer-${faq.id}`} className="border-t border-slate-100 px-7 pb-7 pt-5">
                                                     <p className="leading-8 text-slate-600">
                                                         {
                                                             faq.answer
