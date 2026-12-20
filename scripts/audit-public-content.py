@@ -26,6 +26,12 @@ SITEMAPS = ("/sitemap.xml", "/cms-sitemap.xml")
 PRIVATE_PREFIXES = ("/admin", "/api", "/auth", "/checkout")
 MAX_RESPONSE_BYTES = 2_000_000
 MAX_LINKS = 200
+MAX_IMAGES = 200
+REMOTE_IMAGE_HOSTS = (
+    "encrypted-tbn0.gstatic.com",
+    "images.unsplash.com",
+    "randomuser.me",
+)
 
 # These patterns target unmistakable editorial placeholders or instructions.
 # General terms such as API, test, testing, dummy dataset, or placeholder API
@@ -48,9 +54,11 @@ class SameOriginRedirectHandler(HTTPRedirectHandler):
     def __init__(self, origin: str):
         super().__init__()
         self.origin = origin
+        self.history: list[dict[str, object]] = []
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         resolved = urljoin(req.full_url, newurl)
+        self.history.append({"status": code, "from": req.full_url, "to": resolved})
         if origin_of(resolved) != self.origin:
             raise HTTPError(req.full_url, code, "Cross-origin redirect not followed", headers, fp)
         return super().redirect_request(req, fp, code, msg, headers, resolved)
@@ -85,6 +93,7 @@ class PageParser(HTMLParser):
         self.headings: list[tuple[int, str]] = []
         self.main_count = 0
         self.anchors: list[dict[str, str]] = []
+        self.images: list[dict[str, str]] = []
         self.text_parts: list[str] = []
         self._title_depth = 0
         self._skip_depth = 0
@@ -124,8 +133,18 @@ class PageParser(HTMLParser):
             self._heading_parts = []
         if name == "a":
             self._anchor = {"href": values.get("href", ""), "text": "", "aria_label": values.get("aria-label", ""), "title": values.get("title", ""), "image_alt": ""}
-        if name == "img" and self._anchor is not None:
-            self._anchor["image_alt"] += values.get("alt", "")
+        if name == "img":
+            image = {"src": values.get("src", "").strip(), "alt": values.get("alt", "").strip()}
+            if image["src"]: self.images.append(image)
+            for candidate in values.get("srcset", "").split(","):
+                candidate_url = candidate.strip().split(" ", 1)[0]
+                if candidate_url: self.images.append({"src": candidate_url, "alt": image["alt"]})
+            if self._anchor is not None: self._anchor["image_alt"] += image["alt"]
+        if name == "source":
+            for candidate in values.get("srcset", "").split(","):
+                candidate_url = candidate.strip().split(" ", 1)[0]
+                if candidate_url: self.images.append({"src": candidate_url, "alt": ""})
+            if values.get("src", "").strip(): self.images.append({"src": values["src"].strip(), "alt": ""})
         if name == "button":
             self._button = {"text": "", "aria_label": values.get("aria-label", ""), "title": values.get("title", "")}
 
@@ -173,17 +192,20 @@ class PageParser(HTMLParser):
 def fetch(url: str, opener, timeout: int, method: str = "GET") -> dict:
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xml,text/plain,*/*"}, method=method)
     started = time.monotonic()
+    handler = next((item for item in opener.handlers if isinstance(item, SameOriginRedirectHandler)), None)
+    history_start = len(handler.history) if handler else 0
     try:
         with opener.open(request, timeout=timeout) as response:
             body = response.read(MAX_RESPONSE_BYTES + 1)
             truncated = len(body) > MAX_RESPONSE_BYTES
             if truncated: body = body[:MAX_RESPONSE_BYTES]
-            return {"status": response.status, "final_url": response.geturl(), "content_type": response.headers.get("Content-Type", ""), "body": body, "seconds": round(time.monotonic() - started, 3), "truncated": truncated}
+            return {"status": response.status, "final_url": response.geturl(), "content_type": response.headers.get("Content-Type", ""), "body": body, "seconds": round(time.monotonic() - started, 3), "truncated": truncated, "redirect_chain": handler.history[history_start:] if handler else []}
     except HTTPError as error:
-        return {"status": error.code, "final_url": error.geturl(), "content_type": error.headers.get("Content-Type", "") if error.headers else "", "body": b"", "seconds": round(time.monotonic() - started, 3), "truncated": False, "error": "http_error"}
+        error.close()
+        return {"status": error.code, "final_url": error.geturl(), "content_type": error.headers.get("Content-Type", "") if error.headers else "", "body": b"", "seconds": round(time.monotonic() - started, 3), "truncated": False, "error": "http_error", "redirect_chain": handler.history[history_start:] if handler else []}
     except (URLError, TimeoutError, OSError) as error:
         reason = getattr(error, "reason", error)
-        return {"status": None, "final_url": url, "content_type": "", "body": b"", "seconds": round(time.monotonic() - started, 3), "truncated": False, "error": type(reason).__name__}
+        return {"status": None, "final_url": url, "content_type": "", "body": b"", "seconds": round(time.monotonic() - started, 3), "truncated": False, "error": type(reason).__name__, "redirect_chain": handler.history[history_start:] if handler else []}
 
 
 def parse_sitemap(body: bytes, base: str) -> list[str]:
@@ -195,6 +217,8 @@ def parse_sitemap_entries(body: bytes, base: str) -> list[dict[str, str]]:
         root = ElementTree.fromstring(body)
     except ElementTree.ParseError:
         return []
+    root_type = root.tag.rsplit("}", 1)[-1]
+    entry_type = "sitemap" if root_type == "sitemapindex" else "url"
     entries = []
     for url_node in root:
         if url_node.tag.rsplit("}", 1)[-1] not in {"url", "sitemap"}:
@@ -202,7 +226,7 @@ def parse_sitemap_entries(body: bytes, base: str) -> list[dict[str, str]]:
         values = {element.tag.rsplit("}", 1)[-1]: (element.text or "").strip() for element in url_node}
         canonical = canonicalize_url(values.get("loc", ""), origin_of(base))
         if canonical:
-            entries.append({"url": canonical, "lastmod": values.get("lastmod", "")})
+            entries.append({"url": canonical, "lastmod": values.get("lastmod", ""), "type": entry_type})
     return entries
 
 
@@ -210,15 +234,29 @@ def text_words(value: str) -> set[str]:
     return {word for word in re.findall(r"[a-z0-9]+", value.lower()) if len(word) > 2 and word not in TITLE_STOP_WORDS}
 
 
-def inspect_page(url: str, opener, timeout: int, origin: str) -> tuple[dict, list[str]]:
+def image_opener(url: str, same_origin_opener, site_origin: str):
+    parts = urlsplit(url)
+    hostname = (parts.hostname or "").lower().rstrip(".")
+    if parts.username or parts.password:
+        return None
+    if origin_of(url) == site_origin:
+        return same_origin_opener
+    if parts.scheme != "https":
+        return None
+    if hostname not in REMOTE_IMAGE_HOSTS and not hostname.endswith(".public.blob.vercel-storage.com"):
+        return None
+    return build_opener(SameOriginRedirectHandler(origin_of(url)))
+
+
+def inspect_page(url: str, opener, timeout: int, origin: str) -> tuple[dict, list[str], list[str]]:
     response = fetch(url, opener, timeout)
-    page = {key: response[key] for key in ("status", "final_url", "content_type", "seconds", "truncated")}
+    page = {key: response[key] for key in ("status", "final_url", "content_type", "seconds", "truncated", "redirect_chain")}
     page["url"] = url
     page["issues"] = []
     if response.get("error"): page["issues"].append({"severity": "medium", "code": "request-failed", "evidence": response["error"]})
     if response["status"] != 200 or "html" not in response["content_type"].lower():
         if response["status"] == 200: page["issues"].append({"severity": "medium", "code": "not-html", "evidence": response["content_type"]})
-        return page, []
+        return page, [], []
 
     parser = PageParser()
     parser.feed(response["body"].decode("utf-8", errors="replace"))
@@ -307,7 +345,12 @@ def inspect_page(url: str, opener, timeout: int, origin: str) -> tuple[dict, lis
         resolved = urljoin(url, href)
         normalized = canonicalize_url(resolved, origin)
         if normalized: links.append(normalized)
-    return page, links
+    images = []
+    for image in parser.images:
+        resolved = urljoin(url, image["src"])
+        if urlsplit(resolved).scheme in {"http", "https"} and not urlsplit(resolved).username and not urlsplit(resolved).password:
+            images.append(resolved)
+    return page, links, images
 
 
 def audit(args) -> dict:
@@ -322,16 +365,32 @@ def audit(args) -> dict:
     started = time.monotonic()
 
     robots = fetch(urljoin(base + "/", "robots.txt"), opener, args.timeout)
+    robots_text = robots["body"].decode("utf-8", errors="replace")
+    robots_sitemaps = [
+        canonicalize_url(urljoin(base + "/", match.group(1).strip()), origin)
+        for match in re.finditer(r"(?im)^\s*sitemap:\s*(\S+)", robots_text)
+    ]
+    sitemap_queue = deque(dict.fromkeys(
+        [urljoin(base + "/", path.lstrip("/")) for path in SITEMAPS]
+        + [url for url in robots_sitemaps if url]
+    ))
     sitemap_urls: list[str] = []
     sitemap_results = []
     sitemap_entries = []
-    for path in SITEMAPS:
-        result = fetch(urljoin(base + "/", path.lstrip("/")), opener, args.timeout)
-        sitemap_results.append({"url": urljoin(base + "/", path.lstrip("/")), "status": result["status"], "content_type": result["content_type"], "seconds": result["seconds"]})
+    visited_sitemaps: set[str] = set()
+    while sitemap_queue and len(visited_sitemaps) < 20:
+        sitemap_url = sitemap_queue.popleft()
+        if sitemap_url in visited_sitemaps: continue
+        visited_sitemaps.add(sitemap_url)
+        result = fetch(sitemap_url, opener, args.timeout)
+        sitemap_results.append({"url": sitemap_url, "status": result["status"], "content_type": result["content_type"], "seconds": result["seconds"], "redirect_chain": result.get("redirect_chain", [])})
         if result["status"] == 200:
-            entries = parse_sitemap_entries(result["body"], base)
-            sitemap_entries.extend(entries)
-            sitemap_urls.extend(entry["url"] for entry in entries)
+            for entry in parse_sitemap_entries(result["body"], base):
+                if entry["type"] == "sitemap":
+                    sitemap_queue.append(entry["url"])
+                else:
+                    sitemap_entries.append(entry | {"source_sitemap": sitemap_url})
+                    sitemap_urls.append(entry["url"])
 
     seed_urls = [urlunsplit((parts.scheme, parts.netloc, parts.path or "/", "", ""))]
     seed_urls.extend(sitemap_urls)
@@ -339,12 +398,14 @@ def audit(args) -> dict:
     visited: set[str] = set()
     pages = []
     discovered_links: set[str] = set()
+    discovered_images: set[str] = set()
     while queue and len(pages) < args.max_pages:
         url = queue.popleft()
         if url in visited: continue
         visited.add(url)
-        page, links = inspect_page(url, opener, args.timeout, origin)
+        page, links, images = inspect_page(url, opener, args.timeout, origin)
         pages.append(page)
+        discovered_images.update(images)
         for link in links:
             discovered_links.add(link)
             if link not in visited and link not in queue and len(visited) + len(queue) < args.max_pages:
@@ -352,15 +413,33 @@ def audit(args) -> dict:
 
     link_checks = []
     if args.check_internal_links:
-        candidates = sorted(discovered_links - visited)[:args.max_links]
+        candidates = sorted(discovered_links)[:args.max_links]
         for url in candidates:
             response = fetch(url, opener, args.timeout, method="HEAD")
+            method_used = "HEAD"
             status = response["status"]
             if status in (405, 501):
                 response = fetch(url, opener, args.timeout, method="GET")
+                method_used = "GET"
                 status = response["status"]
-            if status is None or status >= 400:
-                link_checks.append({"url": url, "status": status, "severity": "medium", "error": response.get("error", "http_error")})
+            link_checks.append({"url": url, "status": status, "final_url": response["final_url"], "method": method_used, "ok": status is not None and 200 <= status < 400, "redirect_chain": response.get("redirect_chain", []), **({"error": response["error"]} if response.get("error") else {})})
+
+    image_checks = []
+    skipped_images = []
+    if args.check_images:
+        for url in sorted(discovered_images)[:args.max_images]:
+            resource_opener = image_opener(url, opener, origin)
+            if resource_opener is None:
+                skipped_images.append({"url": url, "reason": "origin_not_in_public_image_allowlist"})
+                continue
+            response = fetch(url, resource_opener, args.timeout, method="HEAD")
+            method_used = "HEAD"
+            status = response["status"]
+            if status in (405, 501):
+                response = fetch(url, resource_opener, args.timeout, method="GET")
+                method_used = "GET"
+                status = response["status"]
+            image_checks.append({"url": url, "status": status, "final_url": response["final_url"], "method": method_used, "ok": status is not None and 200 <= status < 400, "redirect_chain": response.get("redirect_chain", []), **({"error": response["error"]} if response.get("error") else {})})
 
     issues = [issue | {"url": page["url"]} for page in pages for issue in page["issues"]]
     suspected_codes = {"suspected-placeholder-content", "title-route-mismatch", "title-h1-mismatch", "possibly-empty-or-unavailable-public-section"}
@@ -374,34 +453,64 @@ def audit(args) -> dict:
     suspected_content = [issue for issue in issues if issue["classification"] == "suspected-content"]
     confirmed_defects = [issue for issue in issues if issue["classification"] == "observed-defect"]
     review_items = [issue for issue in issues if issue["classification"] == "review"]
+    orphan_urls = sorted(set(sitemap_urls) - discovered_links - {seed_urls[0]})
+    broken_links = [check for check in link_checks if not check["ok"]]
+    missing_images = [check for check in image_checks if check["status"] in (404, 410)]
+    unavailable_images = [check for check in image_checks if not check["ok"] and check not in missing_images]
+    redirect_chains = [
+        {"scope": scope, "url": item.get("url", ""), "hops": item.get("redirect_chain", [])}
+        for scope, items in (("page", pages), ("internal_link", link_checks), ("image", image_checks))
+        for item in items if item.get("redirect_chain")
+    ]
+    unexpected_server_errors = [
+        {"url": page["url"], "status": page["status"], "final_url": page["final_url"]}
+        for page in pages if isinstance(page["status"], int) and page["status"] >= 500
+    ]
+    discovered_page_urls = set(seed_urls) | set(sitemap_urls) | discovered_links
+    successful_pages = [page for page in pages if page["status"] == 200 and "html" in page["content_type"].lower()]
     return {
         "base_url": base,
         "started_at_epoch": int(time.time()),
         "elapsed_seconds": round(time.monotonic() - started, 3),
-        "limits": {"max_pages": args.max_pages, "max_links": args.max_links if args.check_internal_links else 0, "timeout_seconds": args.timeout, "response_bytes": MAX_RESPONSE_BYTES},
+        "limits": {"max_pages": args.max_pages, "max_links": args.max_links if args.check_internal_links else 0, "max_images": args.max_images if args.check_images else 0, "timeout_seconds": args.timeout, "response_bytes": MAX_RESPONSE_BYTES},
         "robots": {"status": robots["status"], "content_type": robots["content_type"]},
+        "robots_sitemaps": [url for url in robots_sitemaps if url],
         "sitemaps": sitemap_results,
         "sitemap_entries": sitemap_entries,
-        "summary": {"pages_audited": len(pages), "sitemap_urls": len(set(sitemap_urls)), "internal_links_discovered": len(discovered_links), "internal_links_checked": len(link_checks) + (min(len(discovered_links - visited), args.max_links) if args.check_internal_links else 0), "issues": len(issues), "observed_defects": len(confirmed_defects), "suspected_content": len(suspected_content), "review_items": len(review_items), "high": sum(issue["severity"] == "high" for issue in issues), "medium": sum(issue["severity"] == "medium" for issue in issues), "low": sum(issue["severity"] == "low" for issue in issues), "link_failures": len(link_checks)},
+        "summary": {"pages_discovered": len(discovered_page_urls), "pages_audited": len(pages), "pages_successfully_checked": len(successful_pages), "sitemap_urls": len(set(sitemap_urls)), "internal_links_discovered": len(discovered_links), "unique_internal_links_checked": len(link_checks), "internal_links_unchecked_due_to_limit": max(0, len(discovered_links) - len(link_checks)), "broken_internal_links": len(broken_links), "images_discovered": len(discovered_images), "images_checked": len(image_checks), "images_unchecked": max(0, len(discovered_images) - len(image_checks)), "missing_images": len(missing_images), "unavailable_images": len(unavailable_images), "orphan_pages": len(orphan_urls), "redirect_chains": len(redirect_chains), "unexpected_server_errors": len(unexpected_server_errors), "issues": len(issues), "observed_defects": len(confirmed_defects), "suspected_content": len(suspected_content), "review_items": len(review_items), "high": sum(issue["severity"] == "high" for issue in issues), "medium": sum(issue["severity"] == "medium" for issue in issues), "low": sum(issue["severity"] == "low" for issue in issues)},
         "pages": pages,
         "issues": issues,
         "observed_defects": confirmed_defects,
         "suspected_content": suspected_content,
         "review_items": review_items,
-        "broken_internal_links": link_checks,
-        "network_policy": "GET/HEAD only; same-origin URLs and redirects only; no credentials or form submissions",
+        "internal_link_checks": link_checks,
+        "broken_internal_links": broken_links,
+        "image_checks": image_checks,
+        "missing_images": missing_images,
+        "unavailable_images": unavailable_images,
+        "skipped_images": skipped_images,
+        "orphan_urls": orphan_urls,
+        "redirect_chains": redirect_chains,
+        "unexpected_server_errors": unexpected_server_errors,
+        "network_policy": "bounded GET/HEAD only; same-origin pages and links; images limited to site origin and configured public image hosts; no credentials, forms, or writes",
     }
 
 
 def render_text(report: dict) -> str:
     summary = report["summary"]
-    lines = [f"Public content audit: {report['base_url']}", f"Pages: {summary['pages_audited']} (from {summary['sitemap_urls']} sitemap URLs); issues: {summary['issues']} (observed {summary['observed_defects']}, suspected content {summary['suspected_content']}, review {summary['review_items']}; high {summary['high']}, medium {summary['medium']}, low {summary['low']}); checked-link failures: {summary['link_failures']}."]
+    lines = [f"Public content audit: {report['base_url']}", f"Pages discovered/audited/successfully checked: {summary['pages_discovered']}/{summary['pages_audited']}/{summary['pages_successfully_checked']}; unique internal links checked: {summary['unique_internal_links_checked']} ({summary['broken_internal_links']} broken); images discovered/checked/missing/unavailable: {summary['images_discovered']}/{summary['images_checked']}/{summary['missing_images']}/{summary['unavailable_images']}; orphans: {summary['orphan_pages']}; redirect chains: {summary['redirect_chains']}; unexpected server errors: {summary['unexpected_server_errors']}; issues: {summary['issues']} (observed {summary['observed_defects']}, suspected content {summary['suspected_content']}, review {summary['review_items']}; high {summary['high']}, medium {summary['medium']}, low {summary['low']})."]
     for issue in report["issues"]:
         evidence = f" — {issue['evidence']}" if "evidence" in issue else ""
         classification = issue.get("classification", "observed-defect")
         lines.append(f"[{issue['severity'].upper()} · {classification}] {issue['code']} {issue['url']}{evidence}")
     for issue in report["broken_internal_links"]:
         lines.append(f"[MEDIUM] broken-internal-link {issue['url']} — HTTP {issue['status']}")
+    for image in report["missing_images"]:
+        lines.append(f"[MEDIUM] missing-image {image['url']} — HTTP {image['status']}")
+    for chain in report["redirect_chains"]:
+        lines.append(f"[INFO] redirect-chain {chain['scope']} {chain['url']} — {len(chain['hops'])} hop(s)")
+    for url in report["orphan_urls"]:
+        lines.append(f"[INFO] sitemap-orphan {url}")
     if len(lines) == 2: lines.append("No rule-based issues were found; review source-specific and editorial accuracy separately.")
     return "\n".join(lines)
 
@@ -413,10 +522,12 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=8, help="Per-request timeout in seconds (1-30).")
     parser.add_argument("--check-internal-links", action="store_true", help="HEAD-check discovered same-origin links only; falls back to bounded GET if HEAD is unsupported.")
     parser.add_argument("--max-links", type=int, default=MAX_LINKS, help="Maximum discovered same-origin links to check (1-200).")
+    parser.add_argument("--check-images", action="store_true", help="Check same-origin and configured public image URLs using HEAD, with bounded GET fallback.")
+    parser.add_argument("--max-images", type=int, default=MAX_IMAGES, help="Maximum discovered images to check (1-200).")
     parser.add_argument("--format", choices=("text", "json", "both"), default="both", help="Output a readable summary, structured JSON, or both.")
     args = parser.parse_args()
-    if not 1 <= args.max_pages <= 500 or not 1 <= args.timeout <= 30 or not 1 <= args.max_links <= MAX_LINKS:
-        parser.error("Limits out of range: pages 1-500, timeout 1-30 seconds, max links 1-200.")
+    if not 1 <= args.max_pages <= 500 or not 1 <= args.timeout <= 30 or not 1 <= args.max_links <= MAX_LINKS or not 1 <= args.max_images <= MAX_IMAGES:
+        parser.error("Limits out of range: pages 1-500, timeout 1-30 seconds, max links 1-200, max images 1-200.")
     try:
         report = audit(args)
     except ValueError as error:
@@ -426,7 +537,7 @@ def main() -> int:
     if args.format == "both": print("\n--- JSON ---")
     if args.format in ("json", "both"):
         print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if report["summary"]["high"] or report["summary"]["link_failures"] else 0
+    return 1 if report["summary"]["high"] or report["summary"]["broken_internal_links"] else 0
 
 
 if __name__ == "__main__":

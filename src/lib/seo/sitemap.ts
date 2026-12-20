@@ -28,7 +28,6 @@ const publicStaticPaths = [
   "/portfolio",
   "/industries",
   "/blogs",
-  "/testimonials",
   "/contact",
   "/consultation",
   "/faqs",

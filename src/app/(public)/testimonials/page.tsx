@@ -12,6 +12,7 @@ export const metadata = createPublicMetadata({
     description: "Explore Arazi Digital Media's Technology, Marketing, AI and Data capabilities while customer stories are reviewed for publication.",
     pathname: "/testimonials",
     openGraphDescription: "Customer stories are reviewed before publication. Explore Arazi Digital Media's connected digital capabilities.",
+    robots: { index: false, follow: true },
 });
 
 
