@@ -4,7 +4,6 @@ import IndustriesHero from "@/components/industries/IndustriesHero";
 import IndustryCTA from "@/components/industries/IndustryCTA";
 import IndustryFaq from "@/components/industries/IndustryFaq";
 import TechnologyExpertise from "@/components/industries/TechnologyExpertise";
-import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 import { createPublicMetadata } from "@/lib/seo/metadata";
 import { connectDB } from "@/lib/db";
 import PublicContentService from "@/services/public-content.service";
@@ -23,7 +22,7 @@ export default async function IndustriesPage() {
     let industriesUnavailable = false;
     try {
         await connectDB();
-        const result = await PublicContentService.getIndustries({ page: 1, limit: 100 });
+        const result = await PublicContentService.getIndustryDiscoveryRecords({ page: 1, limit: 100 });
         industries = result.industries.map((industry) => ({
             title: industry.title,
             slug: industry.slug,
@@ -37,13 +36,13 @@ export default async function IndustriesPage() {
         console.error("Published industry content unavailable; showing the existing curated industry list.");
     }
     return (
-        <ReducedMotionProvider>
+        <>
             <IndustriesHero />
             <IndustriesGrid industries={industries} cmsUnavailable={industriesUnavailable} />
             <TechnologyExpertise />
             <DeliveryProcess />
             <IndustryFaq />
             <IndustryCTA />
-        </ReducedMotionProvider>
+        </>
     )
 }

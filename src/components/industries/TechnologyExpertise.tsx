@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import {
     BrainCircuit,
     Blocks,
@@ -109,30 +106,12 @@ export default function TechnologyExpertise() {
 
                 <div className="mt-20 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
 
-                    {technologies.map((tech, index) => {
+                    {technologies.map((tech) => {
                         const Icon = tech.icon;
 
                         return (
-                            <motion.div
+                            <div
                                 key={tech.title}
-                                initial={{
-                                    opacity: 0,
-                                    y: 30,
-                                }}
-                                whileInView={{
-                                    opacity: 1,
-                                    y: 0,
-                                }}
-                                viewport={{
-                                    once: true,
-                                }}
-                                transition={{
-                                    delay: index * 0.05,
-                                }}
-                                whileHover={{
-                                    y: -10,
-                                    scale: 1.02,
-                                }}
                                 className="group relative overflow-hidden rounded-[28px] border border-white/10 bg-white/5 p-8 backdrop-blur-xl transition-all duration-500 hover:border-blue-400/40"
                             >
 
@@ -154,7 +133,7 @@ export default function TechnologyExpertise() {
                                     className={`absolute bottom-0 left-0 h-1 w-full scale-x-0 bg-gradient-to-r ${tech.color} transition-transform duration-500 group-hover:scale-x-100`}
                                 />
 
-                            </motion.div>
+                            </div>
                         );
                     })}
 
@@ -162,20 +141,7 @@ export default function TechnologyExpertise() {
 
                 {/* Bottom Stack */}
 
-                <motion.div
-                    initial={{
-                        opacity: 0,
-                        y: 30,
-                    }}
-                    whileInView={{
-                        opacity: 1,
-                        y: 0,
-                    }}
-                    viewport={{
-                        once: true,
-                    }}
-                    className="mt-20 rounded-[36px] border border-blue-500/20 bg-gradient-to-r from-blue-600/10 via-slate-900 to-cyan-500/10 p-10 backdrop-blur-xl"
-                >
+                <div className="mt-20 rounded-[36px] border border-blue-500/20 bg-gradient-to-r from-blue-600/10 via-slate-900 to-cyan-500/10 p-10 backdrop-blur-xl">
 
                     <div className="flex flex-col items-center justify-between gap-8 lg:flex-row">
 
@@ -227,7 +193,7 @@ export default function TechnologyExpertise() {
 
                     </div>
 
-                </motion.div>
+                </div>
 
             </div>
 

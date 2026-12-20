@@ -17,7 +17,7 @@ export async function GET(): Promise<Response> {
       PublicContentService.getServices({ page: 1, limit: PAGE_SIZE }),
       CareerService.getPublicCareers({ limit: MAX_URLS + 1 }),
       PublicContentService.getPages({ page: 1, limit: PAGE_SIZE }),
-      PublicContentService.getIndustries({ page: 1, limit: PAGE_SIZE }),
+      PublicContentService.getIndustryDiscoveryRecords({ page: 1, limit: PAGE_SIZE }),
     ]);
     if (blogsFirst.pagination.total + servicesFirst.pagination.total + careers.length + pagesFirst.pagination.total + industriesFirst.pagination.total > MAX_URLS) {
       throw new Error("CMS sitemap exceeds the 50,000 URL protocol limit.");
@@ -61,7 +61,7 @@ export async function GET(): Promise<Response> {
       ),
       collectSitemapPages(
         async (page, limit) => {
-          const result = await PublicContentService.getIndustries({ page, limit });
+          const result = await PublicContentService.getIndustryDiscoveryRecords({ page, limit });
           return { pagination: result.pagination, records: result.industries };
         },
         { pagination: industriesFirst.pagination, records: industriesFirst.industries },

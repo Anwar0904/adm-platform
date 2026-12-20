@@ -115,11 +115,30 @@ test("apex host permanently redirects to the www canonical origin and retains pa
 
 test("industry cards use the verified Education image and responsive image sizes", async ({ page }) => {
   await page.goto("/industries", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("img", { name: "Industries" })).toHaveAttribute("fetchpriority", "high");
   const educationImage = page.getByRole("img", { name: "Education" });
   await expect(educationImage).toHaveAttribute("sizes", "(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw");
   const imageSource = await educationImage.getAttribute("src");
   expect(imageSource).toContain("1509062522246");
   expect(imageSource).not.toContain("1523050854058");
+});
+
+test("industry content and native FAQ controls work without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+  const page = await context.newPage();
+  await page.goto("/industries", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: /Solutions Built For Your Industry/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Modern Technologies/ })).toBeVisible();
+  await expect(page.getByText("ADM Methodology")).toBeVisible();
+  const faq = page.getByText("Can ADM build software specifically for my industry?");
+  const faqDisclosure = faq.locator("xpath=ancestor::details");
+  await expect(faqDisclosure).toHaveAttribute("open", "");
+  await faq.click();
+  await expect(faqDisclosure).not.toHaveAttribute("open");
+  await faq.click();
+  await expect(faqDisclosure).toHaveAttribute("open", "");
+  await expectNoDocumentOverflow(page);
+  await context.close();
 });
 
 test("service hero remains visible without JavaScript and prioritizes its above-fold image", async ({ browser }) => {
