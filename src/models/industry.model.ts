@@ -171,7 +171,7 @@ IndustrySchema.index({
 });
 
 IndustrySchema.pre("validate", function () {
-  if (this.isModified("title") || !this.slug) {
+  if (!this.slug) {
     this.slug = generateSlug(this.title);
   }
 });

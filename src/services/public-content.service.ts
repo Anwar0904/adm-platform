@@ -302,14 +302,14 @@ class PublicContentService {
     async getIndustries(query: Pagination) {
         const filter = contentFilter(query);
         const [industries, total] = await Promise.all([
-            Industry.find(filter).select(publicFields).populate("featuredImage").populate("services", "title slug").sort({ sortOrder: 1, createdAt: -1 }).skip((query.page - 1) * query.limit).limit(query.limit),
+            Industry.find(filter).select(publicFields).populate({ path: "featuredImage", match: { isDeleted: false } }).populate({ path: "services", select: "title slug featured", match: { status: CONTENT_STATUS.PUBLISHED, isDeleted: false } }).sort({ sortOrder: 1, createdAt: -1, _id: 1 }).skip((query.page - 1) * query.limit).limit(query.limit),
             Industry.countDocuments(filter),
         ]);
         return { industries, pagination: pagination(query.page, query.limit, total) };
     }
 
     async getIndustryBySlug(slug: string) {
-        const industry = await Industry.findOne({ slug, status: CONTENT_STATUS.PUBLISHED, isDeleted: false }).select(publicFields).populate("featuredImage").populate("gallery").populate("services", "title slug featured");
+        const industry = await Industry.findOne({ slug, status: CONTENT_STATUS.PUBLISHED, isDeleted: false }).select(publicFields).populate({ path: "featuredImage", match: { isDeleted: false } }).populate({ path: "gallery", match: { isDeleted: false } }).populate({ path: "services", select: "title slug featured", match: { status: CONTENT_STATUS.PUBLISHED, isDeleted: false } });
         if (!industry) throw new ApiError(404, "Industry not found.");
         return industry;
     }

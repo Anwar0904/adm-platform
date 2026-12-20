@@ -40,6 +40,7 @@ export function createDynamicSitemapEntries(
     seo?: { canonicalUrl?: string; robots?: string };
   }>,
   pages: unknown = [],
+  industries: unknown = [],
 ): MetadataRoute.Sitemap {
   const blogRoutes = createPublishedContentSitemapEntries(
     CANONICAL_SITE_URL,
@@ -62,6 +63,13 @@ export function createDynamicSitemapEntries(
     "monthly",
     0.6
   );
+  const industryRoutes = createPublishedContentSitemapEntries(
+    CANONICAL_SITE_URL,
+    "industries",
+    getSitemapContentRecords(industries),
+    "monthly",
+    0.6
+  );
   const careerRoutes = createPublishedContentSitemapEntries(
     CANONICAL_SITE_URL,
     "careers",
@@ -76,7 +84,7 @@ export function createDynamicSitemapEntries(
   );
 
   const staticUrls = new Set(createStaticSitemapEntries(CANONICAL_SITE_URL).map((entry) => entry.url));
-  return uniqueSitemapEntries([...blogRoutes, ...serviceRoutes, ...careerRoutes, ...pageRoutes])
+  return uniqueSitemapEntries([...blogRoutes, ...serviceRoutes, ...careerRoutes, ...pageRoutes, ...industryRoutes])
     .filter((entry) => !staticUrls.has(entry.url));
 }
 

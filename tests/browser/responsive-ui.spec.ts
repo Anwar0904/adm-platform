@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
-const publicRoutes = ["/", "/services", "/blogs", "/contact", "/consultation"];
+const publicRoutes = ["/", "/services", "/industries", "/blogs", "/contact", "/consultation"];
 const publicRouteInventory = [
   "/", "/about", "/about/sustainability", "/about/leadership-governance",
   "/about/leadership-governance/leadership-board", "/about/leadership-governance/executive-committee",
@@ -227,4 +227,23 @@ test("admin mobile sidebar is operable without document overflow", async ({ page
   expect(tableScroll.overflowX).toBe("auto");
   expect(tableScroll.scrollWidth).toBeGreaterThan(tableScroll.clientWidth);
   await page.screenshot({ path: join(directory, "admin-leads-375.png"), fullPage: true });
+});
+
+test("Industries CMS admin route renders for an authorized editor on mobile", async ({ page }) => {
+  await page.context().addCookies([
+    { name: "adm_access_token", value: "isolated-ui-fixture", url: "http://localhost:3102" },
+  ]);
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/auth/me") {
+      await route.fulfill({ json: { success: true, data: { name: "Isolated UX Test", email: "ux-test@example.invalid", role: { name: "Content Editor", permissions: ["industry.read", "industry.create", "industry.update", "industry.delete", "service.read"] } } } });
+      return;
+    }
+    await route.fulfill({ json: { success: true, data: { industries: [], services: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } } } });
+  });
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.goto("/admin/industries", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("main").getByRole("heading", { name: "Industries", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add Industry" })).toBeVisible();
+  await expectNoDocumentOverflow(page);
 });

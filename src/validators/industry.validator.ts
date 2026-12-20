@@ -11,6 +11,13 @@ import { SeoSchema } from "./seo.validator";
 
 export const CreateIndustrySchema =
     z.object({
+        slug: z.string()
+            .trim()
+            .min(1)
+            .max(200)
+            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+            .optional(),
+
         title: z
             .string()
             .min(3)
@@ -62,8 +69,10 @@ export const CreateIndustrySchema =
             .optional(),
     });
 
+// Slugs are immutable after creation so editing a title does not silently
+// break existing public URLs. Changing a slug requires an explicit redirect plan.
 export const UpdateIndustrySchema =
-    CreateIndustrySchema.partial();
+    CreateIndustrySchema.omit({ slug: true }).partial();
 
 export const IndustryQuerySchema =
     z.object({

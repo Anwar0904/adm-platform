@@ -111,6 +111,17 @@ test("dynamic sitemap includes published CMS routes and current open careers", (
   assert.ok(!urls.some((url) => url.endsWith("/blogs/draft-post")));
 });
 
+test("dynamic sitemap includes only published, indexable CMS industries", () => {
+  const entries = createDynamicSitemapEntries([], [], [], [], [
+    { slug: "healthcare", status: "published", updatedAt: "2026-12-19" },
+    { slug: "draft-industry", status: "draft" },
+    { slug: "private", status: "published", seo: { robots: "noindex,follow" } },
+    { slug: "external-canonical", status: "published", seo: { canonicalUrl: "https://publisher.example/industry" } },
+  ]);
+  assert.deepEqual(entries.map(({ url }) => url), ["https://www.arazidigitalmedia.com/industries/healthcare"]);
+  assert.equal(new Date(entries[0].lastModified as Date | string).toISOString(), "2026-12-19T00:00:00.000Z");
+});
+
 test("dynamic sitemap omits routes already published in the static sitemap", () => {
   const entries = createDynamicSitemapEntries([], [
     { slug: "technology", status: "published" },

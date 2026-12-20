@@ -49,3 +49,10 @@ test("each admin navigation item has a canonical permission identifier", () => {
         assert.ok(item.permission && canonical.has(item.permission), `${item.href} needs a canonical permission`);
     }
 });
+
+test("Industries navigation and direct access require industry.read", () => {
+    const route = ADMIN_NAVIGATION.find((item) => item.href === "/admin/industries");
+    assert.equal(route?.permission, PERMISSIONS.INDUSTRY_READ);
+    assert.equal(canAccessAdminRoute("/admin/industries", [PERMISSIONS.INDUSTRY_READ], "content_editor"), true);
+    assert.equal(canAccessAdminRoute("/admin/industries", [PERMISSIONS.SERVICE_READ], "content_editor"), false);
+});
