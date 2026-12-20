@@ -145,7 +145,9 @@ export default function IndustriesManagement() {
                     availableServices = readItems(serviceResult.data, ["services"]).flatMap((value) => {
                         const item = record(value);
                         const id = idOf(item);
-                        return id && typeof item.title === "string" && typeof item.slug === "string" ? [{ _id: id, title: item.title, slug: item.slug }] : [];
+                        return item.status === "published" && id && typeof item.title === "string" && typeof item.slug === "string"
+                            ? [{ _id: id, title: item.title, slug: item.slug }]
+                            : [];
                     });
                 }
             }

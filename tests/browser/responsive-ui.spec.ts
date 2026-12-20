@@ -239,11 +239,22 @@ test("Industries CMS admin route renders for an authorized editor on mobile", as
       await route.fulfill({ json: { success: true, data: { name: "Isolated UX Test", email: "ux-test@example.invalid", role: { name: "Content Editor", permissions: ["industry.read", "industry.create", "industry.update", "industry.delete", "service.read"] } } } });
       return;
     }
+    if (url.pathname === "/api/services") {
+      await route.fulfill({ json: { success: true, data: { services: [
+        { _id: "published-service", title: "Published Service", slug: "published-service", status: "published" },
+        { _id: "draft-service", title: "Draft Service", slug: "draft-service", status: "draft" },
+      ], pagination: { page: 1, limit: 100, total: 2, totalPages: 1 } } } });
+      return;
+    }
     await route.fulfill({ json: { success: true, data: { industries: [], services: [], pagination: { page: 1, limit: 100, total: 0, totalPages: 0 } } } });
   });
   await page.setViewportSize({ width: 320, height: 812 });
   await page.goto("/admin/industries", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("main").getByRole("heading", { name: "Industries", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add Industry" })).toBeVisible();
+  await page.getByRole("button", { name: "Add Industry" }).click();
+  const relatedServices = page.getByRole("group", { name: "Related published services" });
+  await expect(relatedServices.getByLabel("Published Service")).toBeVisible();
+  await expect(relatedServices.getByLabel("Draft Service")).toHaveCount(0);
   await expectNoDocumentOverflow(page);
 });
