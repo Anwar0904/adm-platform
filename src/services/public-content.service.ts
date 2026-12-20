@@ -312,7 +312,7 @@ class PublicContentService {
         const filter = contentFilter(query);
         const [industries, total] = await Promise.all([
             Industry.find(filter)
-                .select("title slug shortDescription featuredImage status updatedAt seo.canonicalUrl seo.robots")
+                  .select("title slug shortDescription featuredImage technologies status updatedAt seo.canonicalUrl seo.robots")
                 .populate({ path: "featuredImage", select: "url alt", match: { isDeleted: false } })
                 .sort({ sortOrder: 1, createdAt: -1, _id: 1 })
                 .skip((query.page - 1) * query.limit)

@@ -272,6 +272,10 @@ test("Industries CMS admin route renders for an authorized editor on mobile", as
   await expect(page.getByRole("main").getByRole("heading", { name: "Industries", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add Industry" })).toBeVisible();
   await page.getByRole("button", { name: "Add Industry" }).click();
+  await expect(page.getByLabel("Industry title")).toBeVisible();
+  await expect(page.getByLabel("Technologies and capabilities (comma-separated)")).toBeVisible();
+  await expect(page.getByLabel("Publication status")).toHaveValue("draft");
+  await expect(page.getByText("The selected media item's alternative text is used on public cards and detail pages.", { exact: false })).toBeVisible();
   const relatedServices = page.getByRole("group", { name: "Related published services" });
   await expect(relatedServices.getByLabel("Published Service")).toBeVisible();
   await expect(relatedServices.getByLabel("Draft Service")).toHaveCount(0);

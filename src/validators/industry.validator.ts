@@ -49,6 +49,8 @@ export const CreateIndustrySchema =
             .array(z.string())
             .default([]),
 
+        technologies: z.array(z.string().trim().min(1).max(60)).max(30).default([]),
+
         faqs: z
             .array(FAQSchema)
             .default([]),

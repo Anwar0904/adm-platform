@@ -1,28 +1,16 @@
 import Link from "next/link";
 import { Building2, Cpu, Factory, GraduationCap, HeartPulse, Landmark, ShoppingCart, Truck } from "lucide-react";
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
+import { INDUSTRY_DIRECTORY_CATALOG, normalizeIndustryTitle } from "@/constants/industry-directory-catalog";
 
 type CmsIndustry = {
     title: string;
     slug: string;
     shortDescription: string;
     featuredImage?: { url?: string; alt?: string } | null;
+    technologies?: string[];
 };
-
-const curatedIndustries = [
-    { title: "Healthcare", slug: "healthcare", description: "Healthcare platforms, patient management systems and digital workflows.", image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=900&q=80", icon: HeartPulse, color: "from-blue-600 to-cyan-500", tags: ["AI", "Cloud", "Workflows"] },
-    { title: "Education", slug: "education", description: "Learning platforms, virtual classrooms and digital learning tools.", image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=900&q=80", icon: GraduationCap, color: "from-indigo-600 to-blue-500", tags: ["LMS", "AI", "Analytics"] },
-    { title: "Finance", slug: "finance", description: "Fintech applications, payment systems and financial automation.", image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=80", icon: Landmark, color: "from-blue-700 to-sky-500", tags: ["FinTech", "Payments", "Automation"] },
-    { title: "E-Commerce", slug: "ecommerce", description: "Online stores, recommendations and customer experiences.", image: "https://images.unsplash.com/photo-1556740749-887f6717d7e4?w=900&q=80", icon: ShoppingCart, color: "from-cyan-600 to-blue-600", tags: ["Next.js", "Payments", "AI"] },
-    { title: "Logistics", slug: "logistics", description: "Fleet management, warehouse workflows and supply-chain data.", image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80", icon: Truck, color: "from-sky-600 to-blue-600", tags: ["Tracking", "IoT", "Automation"] },
-    { title: "Real Estate", slug: "real-estate", description: "Property portals, customer systems and digital property experiences.", image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=900&q=80", icon: Building2, color: "from-blue-500 to-indigo-600", tags: ["CRM", "Portal", "Maps"] },
-    { title: "Manufacturing", slug: "manufacturing", description: "Manufacturing systems, connected workflows and operational data.", image: "https://images.unsplash.com/photo-1565008447742-97f6f38c985c?w=900&q=80", icon: Factory, color: "from-cyan-700 to-blue-700", tags: ["IoT", "AI", "ERP"] },
-    { title: "Technology", slug: "technology", description: "SaaS platforms, cloud architecture and software products.", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80", icon: Cpu, color: "from-indigo-600 to-cyan-500", tags: ["Cloud", "SaaS", "DevOps"] },
-];
-
-function normalizeName(value: string) {
-    return value.toLowerCase().replace(/\b(updated|industry|sector)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
-}
+const icons = { healthcare: HeartPulse, education: GraduationCap, finance: Landmark, commerce: ShoppingCart, logistics: Truck, "real-estate": Building2, manufacturing: Factory, technology: Cpu };
 
 export default function IndustriesGrid({ industries = [], cmsUnavailable = false }: { industries?: CmsIndustry[]; cmsUnavailable?: boolean }) {
     const dynamic = industries.map((industry) => ({
@@ -32,14 +20,16 @@ export default function IndustriesGrid({ industries = [], cmsUnavailable = false
         image: industry.featuredImage?.url ?? null,
         alt: industry.featuredImage?.alt || industry.title,
         color: "from-blue-600 to-cyan-500",
-        tags: [] as string[],
+        tags: industry.technologies ?? [],
         cms: true,
         icon: Building2,
     }));
-    const currentNames = new Set(dynamic.map((industry) => normalizeName(industry.title)));
-    const curated = curatedIndustries
-        .filter((industry) => !currentNames.has(normalizeName(industry.title)))
-        .map((industry) => ({ ...industry, alt: industry.title, cms: false }));
+    const currentNames = new Set(dynamic.map((industry) => normalizeIndustryTitle(industry.title)));
+    // Keep previously visible cards during the owner-reviewed draft migration.
+    // A published CMS record replaces its matching legacy card automatically.
+    const curated = INDUSTRY_DIRECTORY_CATALOG
+        .filter((industry) => !currentNames.has(normalizeIndustryTitle(industry.title)))
+        .map((industry) => ({ ...industry, description: industry.shortDescription, image: industry.imageUrl, alt: industry.title, cms: false, tags: [...industry.technologies], icon: icons[industry.icon] }));
     const visible = [...dynamic, ...curated];
 
     return <section className="bg-slate-950 py-24">

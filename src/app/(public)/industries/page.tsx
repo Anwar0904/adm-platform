@@ -18,7 +18,7 @@ export const metadata = createPublicMetadata({
 });
 
 export default async function IndustriesPage() {
-    let industries: Array<{ title: string; slug: string; shortDescription: string; featuredImage?: { url?: string; alt?: string } | null }> = [];
+    let industries: Array<{ title: string; slug: string; shortDescription: string; technologies?: string[]; featuredImage?: { url?: string; alt?: string } | null }> = [];
     let industriesUnavailable = false;
     try {
         await connectDB();
@@ -27,6 +27,7 @@ export default async function IndustriesPage() {
             title: industry.title,
             slug: industry.slug,
             shortDescription: industry.shortDescription,
+            technologies: industry.technologies ?? [],
             featuredImage: industry.featuredImage && typeof industry.featuredImage === "object"
                 ? { url: "url" in industry.featuredImage && typeof industry.featuredImage.url === "string" ? industry.featuredImage.url : undefined, alt: "alt" in industry.featuredImage && typeof industry.featuredImage.alt === "string" ? industry.featuredImage.alt : undefined }
                 : null,

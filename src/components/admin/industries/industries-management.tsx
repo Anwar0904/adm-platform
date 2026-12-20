@@ -17,6 +17,7 @@ type Industry = {
     content: string;
     featuredImage?: Media;
     services: Array<string | { _id?: string; id?: string; title?: string }>;
+    technologies: string[];
     status: Status;
     featured: boolean;
     sortOrder: number;
@@ -29,6 +30,7 @@ type Form = {
     content: string;
     featuredImage: string | null;
     services: string[];
+    technologies: string;
     status: Status;
     featured: boolean;
     sortOrder: number;
@@ -39,7 +41,7 @@ type AuthUser = { role?: { name?: string | null; permissions?: string[] } };
 
 const emptyForm = (): Form => ({
     title: "", slug: "", shortDescription: "", content: "", featuredImage: null,
-    services: [], status: "draft", featured: false, sortOrder: 0,
+    services: [], technologies: "", status: "draft", featured: false, sortOrder: 0,
     seo: { metaTitle: "", metaDescription: "", keywords: "", canonicalUrl: "", robots: "index,follow" },
 });
 
@@ -66,6 +68,7 @@ function asIndustry(value: unknown): Industry | null {
         content: typeof item.content === "string" ? item.content : "",
         featuredImage: (item.featuredImage as Media) ?? null,
         services: Array.isArray(item.services) ? item.services as Industry["services"] : [],
+        technologies: Array.isArray(item.technologies) ? item.technologies.filter((value): value is string => typeof value === "string") : [],
         status: item.status === "published" || item.status === "archived" ? item.status : "draft",
         featured: item.featured === true,
         sortOrder: Number.isFinite(Number(item.sortOrder)) ? Number(item.sortOrder) : 0,
@@ -179,6 +182,7 @@ export default function IndustriesManagement() {
             title: item.title, slug: item.slug, shortDescription: item.shortDescription, content: item.content,
             featuredImage: idOf(item.featuredImage) || null,
             services: item.services.map(idOf).filter(Boolean), status: item.status, featured: item.featured,
+            technologies: item.technologies.join(", "),
             sortOrder: item.sortOrder,
             seo: {
                 metaTitle: item.seo?.metaTitle || item.title,
@@ -202,6 +206,7 @@ export default function IndustriesManagement() {
             content: form.content.trim(),
             featuredImage: form.featuredImage || null,
             services: form.services,
+            technologies: form.technologies.split(",").map((value) => value.trim()).filter(Boolean),
             status: form.status,
             featured: form.featured,
             sortOrder: Number(form.sortOrder),
@@ -260,6 +265,8 @@ export default function IndustriesManagement() {
                 <Field label="Short description" htmlFor="industry-short-description"><textarea id="industry-short-description" required minLength={10} maxLength={300} rows={3} value={form.shortDescription} onChange={(event) => setForm((current) => ({ ...current, shortDescription: event.target.value }))} className="input min-h-24 resize-y py-3" /></Field>
                 <Field label="Page content" htmlFor="industry-content"><textarea id="industry-content" required minLength={20} rows={9} value={form.content} onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))} className="input min-h-52 resize-y py-3 font-mono text-xs" /><span className="mt-1 block text-xs text-slate-500">HTML is sanitized before public rendering. Draft content is not public.</span></Field>
                 <MediaPicker value={form.featuredImage} onChange={(featuredImage) => setForm((current) => ({ ...current, featuredImage }))} label="Featured image" description="Choose approved media from the shared library." accept="image" />
+                <div className="-mt-2 rounded-xl bg-slate-50 px-4 py-3"><h3 className="text-sm font-bold text-slate-700">Featured image alt text</h3><p className="mt-1 text-sm text-slate-600">The selected media item&apos;s alternative text is used on public cards and detail pages. Update it in Media Library if it needs correction.</p></div>
+                <Field label="Technologies and capabilities (comma-separated)" htmlFor="industry-technologies"><input id="industry-technologies" value={form.technologies} onChange={(event) => setForm((current) => ({ ...current, technologies: event.target.value }))} placeholder="AI, Cloud, Analytics" className="input" /></Field>
                 {canReadServices && <fieldset className="rounded-2xl border border-slate-200 p-4"><legend className="px-2 text-sm font-bold text-slate-800">Related published services</legend>{services.length ? <div className="grid gap-2 sm:grid-cols-2">{services.map((service) => <label key={service._id} className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 hover:bg-slate-50"><input type="checkbox" checked={form.services.includes(service._id)} onChange={(event) => setForm((current) => ({ ...current, services: event.target.checked ? [...new Set([...current.services, service._id])] : current.services.filter((id) => id !== service._id) }))} /><span className="text-sm text-slate-700">{service.title}</span></label>)}</div> : <p className="text-sm text-slate-500">No related services are available.</p>}</fieldset>}
                 <section className="rounded-2xl border border-slate-200 p-4"><h3 className="font-bold text-slate-900">Search metadata</h3><div className="mt-4 grid gap-4 sm:grid-cols-2"><Field label="Meta title" htmlFor="industry-meta-title"><input id="industry-meta-title" maxLength={70} value={form.seo.metaTitle} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, metaTitle: event.target.value } }))} className="input" /></Field><Field label="Meta description" htmlFor="industry-meta-description"><textarea id="industry-meta-description" maxLength={170} rows={3} value={form.seo.metaDescription} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, metaDescription: event.target.value } }))} className="input min-h-20 py-3" /></Field><Field label="Keywords (comma-separated)" htmlFor="industry-keywords"><input id="industry-keywords" value={form.seo.keywords} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, keywords: event.target.value } }))} className="input" /></Field><Field label="Canonical URL (optional)" htmlFor="industry-canonical"><input id="industry-canonical" type="url" value={form.seo.canonicalUrl} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, canonicalUrl: event.target.value } }))} className="input" placeholder="https://..." /></Field><Field label="Robots" htmlFor="industry-robots"><select id="industry-robots" value={form.seo.robots} onChange={(event) => setForm((current) => ({ ...current, seo: { ...current.seo, robots: event.target.value } }))} className="input"><option value="index,follow">Index, follow</option><option value="noindex,follow">Noindex, follow</option></select></Field><Field label="Display order" htmlFor="industry-sort-order"><input id="industry-sort-order" type="number" min={0} step={1} value={form.sortOrder} onChange={(event) => setForm((current) => ({ ...current, sortOrder: Number(event.target.value) }))} className="input" /></Field></div></section>
                 <div className="grid gap-4 sm:grid-cols-2"><Field label="Publication status" htmlFor="industry-status"><select id="industry-status" value={form.status} onChange={(event) => setForm((current) => ({ ...current, status: event.target.value as Status }))} className="input"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></Field><label className="flex min-h-11 items-center gap-3 rounded-xl border border-slate-200 px-4"><input type="checkbox" checked={form.featured} onChange={(event) => setForm((current) => ({ ...current, featured: event.target.checked }))} /><span className="text-sm font-bold text-slate-800">Featured industry</span></label></div>

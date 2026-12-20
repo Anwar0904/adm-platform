@@ -26,6 +26,8 @@ export interface IIndustry {
 
   services: Types.ObjectId[];
 
+  technologies: string[];
+
   faqs: IFAQ[];
 
   seo: ISeo;

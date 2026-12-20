@@ -13,6 +13,7 @@ import {
 import { PERMISSIONS } from "@/constants/permissions";
 import { handleApiError } from "@/lib/api/error-handler";
 import { requirePermission } from "@/lib/auth/require-auth";
+import { revalidateIndustrySurfaces } from "@/lib/industries/revalidate-industry-surfaces";
 
 export async function GET(
     request: NextRequest
@@ -66,6 +67,8 @@ export async function POST(
                 data,
                 user.id
             );
+
+        revalidateIndustrySurfaces([industry.slug]);
 
         return ApiResponse.created(
             industry

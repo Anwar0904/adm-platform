@@ -98,7 +98,7 @@ test("industry discovery query selects only directory and sitemap fields", async
 
     const result = await PublicContentService.getIndustryDiscoveryRecords({ page: 1, limit: 100 });
     assert.deepEqual(filter, { status: "published", isDeleted: false });
-    assert.equal(projection, "title slug shortDescription featuredImage status updatedAt seo.canonicalUrl seo.robots");
+    assert.equal(projection, "title slug shortDescription featuredImage technologies status updatedAt seo.canonicalUrl seo.robots");
     assert.equal(result.industries[0].slug, "approved-industry");
 });
 
