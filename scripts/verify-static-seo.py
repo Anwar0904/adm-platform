@@ -91,7 +91,7 @@ metadata_routes = (
     "/about/leadership-governance/management-committee", "/services",
     "/services/technology", "/services/marketing", "/services/ai", "/services/data",
     "/industries", "/portfolio", "/blogs", "/contact", "/consultation",
-    "/faqs", "/privacy-policy", "/terms", "/cookies", "/testimonials",
+    "/faqs", "/privacy-policy", "/terms", "/cookies",
 )
 route_metadata = {}
 for path in metadata_routes:
@@ -120,6 +120,13 @@ for path in metadata_routes:
     route_metadata[path] = {"title": parser.title.strip(), "canonical": parser.canonical}
 
 assert len({item["title"] for item in route_metadata.values()}) == len(route_metadata), "metadata titles must be unique across smoke routes"
+
+testimonial_status, _, testimonial_headers, testimonial_body, _ = fetch("/testimonials")
+assert testimonial_status == 200, f"/testimonials status: {testimonial_status}"
+testimonial_parser = MetadataParser()
+testimonial_parser.feed(testimonial_body.decode("utf-8", errors="replace"))
+assert "noindex" in testimonial_parser.meta.get("robots", "").lower(), "unapproved customer stories should remain outside search results"
+assert "/testimonials" not in locations, "unapproved customer stories should not be submitted in the sitemap"
 
 for path, canonical in (
     ("/blogs?page=2", f"{canonical_origin}/blogs?page=2"),

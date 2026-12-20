@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/run-tests.mjs && node --test scripts/security/preview-security-smoke.local.test.mjs",
+    "test": "node scripts/run-tests.mjs && node --test scripts/security/preview-security-smoke.local.test.mjs && python -m unittest scripts.test_audit_public_content",
     "test:e2e": "playwright test",
     "preview:security-smoke": "node scripts/security/preview-security-smoke.local.mjs",
     "typecheck": "tsc --noEmit",

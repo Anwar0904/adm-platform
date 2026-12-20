@@ -17,7 +17,7 @@ test("static sitemap includes implemented public routes without fabricated dates
   const urls = entries.map(({ url }) => url);
 
   assert.ok(urls.includes("https://example.com/"));
-  assert.ok(urls.includes("https://example.com/testimonials"));
+  assert.ok(!urls.includes("https://example.com/testimonials"));
   assert.ok(urls.includes("https://example.com/cookies"));
   assert.ok(!urls.includes("https://example.com/team"));
   assert.ok(entries.every(({ lastModified }) => lastModified === undefined));
