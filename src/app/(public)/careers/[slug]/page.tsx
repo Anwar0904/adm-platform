@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 import { CANONICAL_SITE_URL } from "@/config/site";

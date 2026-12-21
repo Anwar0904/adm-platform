@@ -306,3 +306,129 @@ test("Industries CMS admin route renders for an authorized editor on mobile", as
   await expect(page.getByLabel("Industry title")).toBeVisible();
   await expectNoDocumentOverflow(page);
 });
+
+test("authorized isolated industry CMS fixture covers create, edit, publish, unpublish, sitemap, and delete", async ({ page }) => {
+  const records: Array<Record<string, unknown>> = [];
+  let nextId = 0;
+  const json = (status: number, value: unknown) => ({
+    status,
+    contentType: "application/json",
+    body: JSON.stringify(value),
+  });
+  const result = (data: unknown, message = "ok") => ({ success: true, message, data });
+  const requestJson = (path: string) => page.evaluate(async (url) => {
+    const response = await fetch(url);
+    return { status: response.status, body: await response.json() };
+  }, path);
+  const requestText = (path: string) => page.evaluate(async (url) => {
+    const response = await fetch(url);
+    return { status: response.status, body: await response.text() };
+  }, path);
+
+  await page.context().addCookies([
+    { name: "adm_access_token", value: "isolated-industry-editor-session", url: "http://localhost:3102" },
+  ]);
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    const method = route.request().method();
+    if (url.pathname === "/api/auth/me") {
+      await route.fulfill(json(200, result({
+        name: "Isolated Industry Editor",
+        role: { name: "Content Editor", permissions: ["industry.read", "industry.create", "industry.update", "industry.delete"] },
+      })));
+      return;
+    }
+    if (url.pathname === "/api/industries" && method === "GET") {
+      await route.fulfill(json(200, result({ industries: records, pagination: { page: 1, limit: 100, total: records.length, totalPages: 1 } })));
+      return;
+    }
+    if (url.pathname === "/api/industries" && method === "POST") {
+      const payload = route.request().postDataJSON() as Record<string, unknown>;
+      const saved = { ...payload, _id: `isolated-industry-${++nextId}` };
+      records.push(saved);
+      await route.fulfill(json(201, result(saved)));
+      return;
+    }
+    const adminMatch = /^\/api\/industries\/([^/]+)$/.exec(url.pathname);
+    if (adminMatch && method === "PATCH") {
+      const index = records.findIndex((record) => record._id === adminMatch[1]);
+      if (index < 0) {
+        await route.fulfill(json(404, { success: false, message: "Industry not found." }));
+        return;
+      }
+      records[index] = { ...records[index], ...route.request().postDataJSON() as Record<string, unknown> };
+      await route.fulfill(json(200, result(records[index])));
+      return;
+    }
+    if (adminMatch && method === "DELETE") {
+      const index = records.findIndex((record) => record._id === adminMatch[1]);
+      if (index >= 0) records.splice(index, 1);
+      await route.fulfill(json(200, result(null, "Industry deleted successfully.")));
+      return;
+    }
+    if (url.pathname === "/api/public/industries") {
+      const industries = records.filter((record) => record.status === "published");
+      await route.fulfill(json(200, result({ industries, pagination: { page: 1, limit: 100, total: industries.length, totalPages: 1 } })));
+      return;
+    }
+    const publicMatch = /^\/api\/public\/industries\/([^/]+)$/.exec(url.pathname);
+    if (publicMatch) {
+      const industry = records.find((record) => record.status === "published" && record.slug === publicMatch[1]);
+      await route.fulfill(industry
+        ? json(200, result(industry))
+        : json(404, { success: false, message: "Industry not found." }));
+      return;
+    }
+    await route.continue();
+  });
+  await page.route("**/cms-sitemap.xml", async (route) => {
+    const urls = records
+      .filter((record) => record.status === "published" && record.seo && typeof record.seo === "object" && (record.seo as Record<string, unknown>).robots !== "noindex,follow")
+      .map((record) => `<url><loc>https://www.arazidigitalmedia.com/industries/${record.slug}</loc></url>`)
+      .join("");
+    await route.fulfill({ status: 200, contentType: "application/xml", body: `<urlset>${urls}</urlset>` });
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/industries", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Add Industry" }).click();
+  await page.getByLabel("Industry title").fill("Education QA");
+  await page.getByLabel("Short description").fill("Isolated lifecycle fixture description.");
+  await page.getByLabel("Page content").fill("<h2>Fixture overview</h2><p>Isolated test content.</p>");
+  await page.getByRole("button", { name: "Create industry" }).click();
+  await expect(page.getByRole("status")).toContainText("Industry created.");
+  await expect(page.getByRole("heading", { name: "Education QA", exact: true })).toBeVisible();
+  expect(records[0].status).toBe("draft");
+
+  const draftList = await requestJson("/api/public/industries");
+  expect(draftList.body.data.industries).toEqual([]);
+  const draftDetail = await requestJson("/api/public/industries/education-qa");
+  expect(draftDetail.status).toBe(404);
+  expect((await requestText("/cms-sitemap.xml")).body).not.toContain("/industries/education-qa");
+
+  await page.getByRole("button", { name: "Edit Education QA" }).click();
+  await page.getByLabel("Industry title").fill("Education QA Revised");
+  await page.getByLabel("Publication status").selectOption("published");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByRole("status")).toContainText("Industry updated.");
+  await expect(page.getByRole("heading", { name: "Education QA Revised", exact: true })).toBeVisible();
+  const publishedList = await requestJson("/api/public/industries");
+  expect(publishedList.body.data.industries.map((record: Record<string, unknown>) => record.slug)).toEqual(["education-qa"]);
+  expect((await requestJson("/api/public/industries/education-qa")).status).toBe(200);
+  expect((await requestText("/cms-sitemap.xml")).body).toContain("/industries/education-qa");
+
+  await page.getByRole("button", { name: "Edit Education QA Revised" }).click();
+  await page.getByLabel("Publication status").selectOption("draft");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  expect((await requestJson("/api/public/industries")).body.data.industries).toEqual([]);
+  expect((await requestJson("/api/public/industries/education-qa")).status).toBe(404);
+  expect((await requestText("/cms-sitemap.xml")).body).not.toContain("/industries/education-qa");
+
+  await page.getByRole("button", { name: "Delete Education QA Revised" }).click();
+  const deleteDialog = page.getByRole("dialog", { name: "Delete industry?" });
+  await deleteDialog.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Industry deleted.");
+  await expect(page.getByRole("heading", { name: "No industries yet" })).toBeVisible();
+  expect(records).toEqual([]);
+  await expectNoDocumentOverflow(page);
+});

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import Image from "next/image";
 import {
     ArrowRight,

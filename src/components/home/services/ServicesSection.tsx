@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import {
   ArrowRight,
   BarChart3,
@@ -332,6 +332,7 @@ function ServiceCard({
         {/* Learn More */}
         <Link
           href={`/services/${service.slug}`}
+          aria-label={`Learn more about ${service.title}`}
           className="
             group/link
             mt-5
@@ -354,6 +355,7 @@ function ServiceCard({
           Learn More
 
           <ArrowRight
+            aria-hidden="true"
             className="
               h-4
               w-4

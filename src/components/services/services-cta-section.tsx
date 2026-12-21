@@ -1,7 +1,7 @@
 
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 

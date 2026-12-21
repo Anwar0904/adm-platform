@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarDays, MessageCircle } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 
 export default function IndustryCTA() {
     return (

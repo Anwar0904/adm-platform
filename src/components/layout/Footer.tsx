@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import { publicRoutes } from "@/config/site";
 import { ArrowUpRight } from "lucide-react";
 import { companyContact } from "@/config/company-contact";
