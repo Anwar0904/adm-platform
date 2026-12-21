@@ -106,7 +106,13 @@ function CareerRow({ career }: { career: CareerListing }) {
   );
 }
 
-export default function CareersPage({ careers }: { careers: CareerListing[] }) {
+export default function CareersPage({
+  careers,
+  databaseUnavailable = false,
+}: {
+  careers: CareerListing[];
+  databaseUnavailable?: boolean;
+}) {
   return (
     <div className="overflow-hidden bg-surface text-text">
       <section
@@ -284,7 +290,19 @@ export default function CareersPage({ careers }: { careers: CareerListing[] }) {
             </p>
           </div>
 
-          {careers.length > 0 ? (
+          {databaseUnavailable ? (
+            <div
+              role="alert"
+              className="my-9 border-l-2 border-cyan-400 py-2 pl-5 sm:my-12 sm:pl-7"
+            >
+              <h3 className="text-xl font-medium leading-tight tracking-[-0.04em] text-text sm:text-2xl">
+                Current positions are temporarily unavailable.
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-text-muted sm:text-base">
+                Please try again in a moment.
+              </p>
+            </div>
+          ) : careers.length > 0 ? (
             <div>
               {careers.map((career) => (
                 <CareerRow key={career.slug} career={career} />

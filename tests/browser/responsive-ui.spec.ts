@@ -3,7 +3,8 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
-const widths = [320, 360, 375, 390, 414, 768, 1024, 1280, 1440, 1920];
+// 640 CSS px approximates a 1280 px viewport at 200% browser zoom.
+const widths = [320, 360, 375, 390, 414, 640, 768, 1024, 1280, 1440, 1920];
 const publicRoutes = ["/", "/services", "/industries", "/blogs", "/contact", "/consultation"];
 const publicRouteInventory = [
   "/", "/about", "/about/sustainability", "/about/leadership-governance",
@@ -90,7 +91,6 @@ test("implemented public route inventory returns pages with titles, descriptions
     const results = await Promise.all(batch.map(async (route) => {
       const response = await request.get(route, { timeout: 30_000 });
       const html = await response.text();
-      if (route === "/careers" && response.status() === 500) return null;
       if (response.status() !== 200) return `${route}: HTTP ${response.status()}`;
 
       const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";
@@ -301,5 +301,8 @@ test("Industries CMS admin route renders for an authorized editor on mobile", as
   const relatedServices = page.getByRole("group", { name: "Related published services" });
   await expect(relatedServices.getByLabel("Published Service")).toBeVisible();
   await expect(relatedServices.getByLabel("Draft Service")).toHaveCount(0);
+  await expectNoDocumentOverflow(page);
+  await page.setViewportSize({ width: 640, height: 812 });
+  await expect(page.getByLabel("Industry title")).toBeVisible();
   await expectNoDocumentOverflow(page);
 });

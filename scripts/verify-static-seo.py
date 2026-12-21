@@ -2,6 +2,8 @@ import json
 import os
 import time
 import urllib.request
+from urllib.error import HTTPError
+from urllib.parse import urljoin, urlsplit
 from html.parser import HTMLParser
 import xml.etree.ElementTree as ET
 
@@ -56,6 +58,21 @@ def fetch(path):
     with urllib.request.urlopen(request, timeout=10) as response:
         body = response.read()
         return response.status, response.headers.get("Content-Type", ""), dict(response.headers), body, time.monotonic() - start
+
+
+class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        return None
+
+
+def fetch_without_redirects(path):
+    request = urllib.request.Request(f"{base_url}{path}", headers={"User-Agent": "adm-ci-smoke/1.0"})
+    opener = urllib.request.build_opener(NoRedirectHandler)
+    try:
+        with opener.open(request, timeout=10) as response:
+            return response.status, dict(response.headers), response.read()
+    except HTTPError as response:
+        return response.code, dict(response.headers), response.read()
 
 
 robots_status, robots_type, _, robots_body, _ = fetch("/robots.txt")
@@ -132,7 +149,17 @@ for path, canonical in (
     ("/blogs?page=2", f"{canonical_origin}/blogs?page=2"),
     ("/services?page=2", f"{canonical_origin}/services?page=2"),
 ):
-    status, _, headers, body, _ = fetch(path)
+    status, headers, body = fetch_without_redirects(path)
+    if status in (307, 308):
+        destination = urlsplit(urljoin(f"{base_url}/", headers.get("Location", "")))
+        base = urlsplit(base_url)
+        expected_path = path.split("?", 1)[0]
+        assert destination.scheme == base.scheme and destination.netloc == base.netloc, f"pagination redirect escaped the site origin: {path}"
+        assert destination.path == expected_path, f"pagination redirect left its directory: {path} -> {destination.geturl()}"
+        assert destination.query == "", f"pagination redirect retained a non-canonical query: {path} -> {destination.geturl()}"
+        allowed_fragments = {"all-services"} if expected_path == "/services" else {""}
+        assert destination.fragment in allowed_fragments, f"pagination redirect retained an unexpected fragment: {path} -> {destination.geturl()}"
+        continue
     assert status == 200, f"paginated route status: {path} {status}"
     assert "noindex" not in headers.get("X-Robots-Tag", "").lower(), f"paginated route blocked by response header: {path}"
     parser = MetadataParser()

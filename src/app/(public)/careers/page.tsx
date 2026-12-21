@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import CareersPage from "@/components/careers/CareersPage";
 import { createPublicMetadata } from "@/lib/seo/metadata";
 import CareerService from "@/services/career.service";
+import type { PublicCareerListing } from "@/services/career.service";
 
 export const metadata = createPublicMetadata({
   title: "Careers at ADM | Build What's Next for the Digital Economy",
@@ -14,7 +15,23 @@ export const metadata = createPublicMetadata({
 
 export default async function CareersRoute() {
   await connection();
-  const careers = await CareerService.getPublicCareers();
+  let careers: PublicCareerListing[] = [];
+  let databaseUnavailable = false;
 
-  return <CareersPage careers={careers} />;
+  try {
+    careers = await CareerService.getPublicCareers();
+  } catch (error) {
+    const isDatabaseUnavailable =
+      typeof error === "object" &&
+      error !== null &&
+      "statusCode" in error &&
+      error.statusCode === 503;
+
+    if (!isDatabaseUnavailable) throw error;
+
+    console.error("Unable to load public careers (database unavailable).");
+    databaseUnavailable = true;
+  }
+
+  return <CareersPage careers={careers} databaseUnavailable={databaseUnavailable} />;
 }
