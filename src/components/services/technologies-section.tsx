@@ -73,7 +73,7 @@ export default function TechnologiesSection() {
                 transition={{ delay: index * .05 }}
                 className="group rounded-3xl border border-white/10 bg-slate-900/70 p-8 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:border-blue-400/40 hover:shadow-xl"
               >
-                <Icon className="mx-auto text-5xl text-blue-300 transition group-hover:scale-110" />
+                <Icon aria-hidden="true" className="mx-auto text-5xl text-blue-300 transition group-hover:scale-110" />
 
                 <p className="mt-6 text-center font-semibold text-slate-100">
                   {tech.name}

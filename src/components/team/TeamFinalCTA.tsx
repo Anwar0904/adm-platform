@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import { ArrowRight, CalendarDays } from "lucide-react";
 
 export default function TeamFinalCTA() {

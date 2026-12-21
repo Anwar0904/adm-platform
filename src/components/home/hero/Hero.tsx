@@ -113,13 +113,13 @@ export default function Hero() {
           </div>
 
           {/* phone mockup — bottom right */}
-          <div className="absolute top-[43%] right-[15%] h-[40%] w-[30%] overflow-hidden rounded-[2rem] border-4 border-white/20 shadow-2xl shadow-black/40">
+          <div className="absolute top-[43%] right-[15%] h-[40%] w-[20%] overflow-hidden rounded-[2rem] border-4 border-white/20 shadow-2xl shadow-black/40">
             <Image
               src="/home/app-screen.jpeg"
               alt="Mobile app screen reading Digital Experience Reimagined"
               fill
-              sizes="(max-width: 1024px) 30vw, 22vw"
-              className="object-fill"
+              sizes="(max-width: 500px) 20vw, 100px"
+              className="object-cover"
             />
           </div>
 

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/api/api-error";
 import { connectDB } from "@/lib/db";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/PublicRouteLink";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Hero from "@/components/service-detail/Hero";
 import { RelatedServices } from "@/components/service-detail/related-services";

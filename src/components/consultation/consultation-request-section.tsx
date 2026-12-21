@@ -362,7 +362,7 @@ export default function ConsultationRequestSection() {
                                     </div>
 
                                     <div>
-                                        <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                                        <p className="text-xs font-bold uppercase tracking-widest text-slate-600">
                                             Step {step.number}
                                         </p>
 
