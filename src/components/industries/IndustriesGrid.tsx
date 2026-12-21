@@ -1,19 +1,14 @@
 import Link from "next/link";
 import { Building2, Cpu, Factory, GraduationCap, HeartPulse, Landmark, ShoppingCart, Truck } from "lucide-react";
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
-import { INDUSTRY_DIRECTORY_CATALOG, normalizeIndustryTitle } from "@/constants/industry-directory-catalog";
+import { buildIndustryDirectoryCards, type PublishedIndustryCardSource } from "@/lib/industries/industry-directory";
 
-type CmsIndustry = {
-    title: string;
-    slug: string;
-    shortDescription: string;
-    featuredImage?: { url?: string; alt?: string } | null;
-    technologies?: string[];
-};
+type CmsIndustry = PublishedIndustryCardSource;
 const icons = { healthcare: HeartPulse, education: GraduationCap, finance: Landmark, commerce: ShoppingCart, logistics: Truck, "real-estate": Building2, manufacturing: Factory, technology: Cpu };
 
 export default function IndustriesGrid({ industries = [], cmsUnavailable = false }: { industries?: CmsIndustry[]; cmsUnavailable?: boolean }) {
-    const dynamic = industries.map((industry) => ({
+    const directory = buildIndustryDirectoryCards(industries);
+    const dynamic = directory.published.map((industry) => ({
         title: industry.title,
         slug: industry.slug,
         description: industry.shortDescription,
@@ -24,11 +19,9 @@ export default function IndustriesGrid({ industries = [], cmsUnavailable = false
         cms: true,
         icon: Building2,
     }));
-    const currentNames = new Set(dynamic.map((industry) => normalizeIndustryTitle(industry.title)));
     // Keep previously visible cards during the owner-reviewed draft migration.
     // A published CMS record replaces its matching legacy card automatically.
-    const curated = INDUSTRY_DIRECTORY_CATALOG
-        .filter((industry) => !currentNames.has(normalizeIndustryTitle(industry.title)))
+    const curated = directory.legacy
         .map((industry) => ({ ...industry, description: industry.shortDescription, image: industry.imageUrl, alt: industry.title, cms: false, tags: [...industry.technologies], icon: icons[industry.icon] }));
     const visible = [...dynamic, ...curated];
 
@@ -46,13 +39,13 @@ export default function IndustriesGrid({ industries = [], cmsUnavailable = false
                     const content = <>
                         <div className="relative h-64 overflow-hidden bg-slate-800">
                             {industry.image && <CmsMediaImage src={industry.image} alt={industry.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" loading="lazy" className="object-cover transition duration-500 group-hover:scale-105" />}
-                            <div aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t ${industry.color} opacity-70`} />
-                            <div aria-hidden="true" className="absolute left-6 top-6 rounded-2xl bg-slate-900/40 p-4 backdrop-blur-xl"><Icon className="h-8 w-8 text-white" /></div>
-                            <div className="absolute bottom-6 left-6"><h3 className="text-2xl font-bold text-white">{industry.title}</h3><p className="mt-2 text-white/90">{industry.cms ? "View industry overview" : "Explore the context"}</p></div>
+                            <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${industry.color} opacity-70`} />
+                            <div aria-hidden="true" className="pointer-events-none absolute left-6 top-6 rounded-2xl bg-slate-900/40 p-4 backdrop-blur-xl"><Icon className="h-8 w-8 text-white" /></div>
+                            <div className="pointer-events-none absolute bottom-6 left-6"><h3 className="text-2xl font-bold text-white">{industry.title}</h3><p className="mt-2 text-white/90">{industry.cms ? "View industry overview" : "Explore the context"}</p></div>
                         </div>
                         <div className="p-7"><p className="leading-7 text-slate-300">{industry.description}</p>{industry.tags.length > 0 && <div className="mt-6 flex flex-wrap gap-2">{industry.tags.map((tag) => <span key={tag} className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-200">{tag}</span>)}</div>}</div>
                     </>;
-                    return industry.cms ? <Link key={`cms-${industry.slug}`} href={`/industries/${encodeURIComponent(industry.slug)}`} aria-label={`Read ${industry.title} industry overview`} className="group min-w-0 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 shadow-[0_20px_60px_rgba(15,23,42,0.45)] transition hover:-translate-y-1 hover:border-blue-400/50 hover:shadow-[0_30px_80px_rgba(59,130,246,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">{content}</Link>
+                    return industry.cms ? <Link key={`cms-${industry.slug}`} href={`/industries/${encodeURIComponent(industry.slug)}`} aria-label={`Read ${industry.title} industry overview`} className="group block h-full min-w-0 cursor-pointer overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 shadow-[0_20px_60px_rgba(15,23,42,0.45)] transition hover:-translate-y-1 hover:border-blue-400/50 hover:shadow-[0_30px_80px_rgba(59,130,246,.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">{content}</Link>
                         : <article key={`curated-${industry.slug}`} className="group min-w-0 overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 shadow-[0_20px_60px_rgba(15,23,42,0.45)] transition hover:-translate-y-1 hover:border-blue-400/50 hover:shadow-[0_30px_80px_rgba(59,130,246,.2)]">{content}</article>;
                 })}
             </div>

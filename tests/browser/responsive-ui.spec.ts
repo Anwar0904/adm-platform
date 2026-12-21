@@ -123,6 +123,28 @@ test("industry cards use the verified Education image and responsive image sizes
   expect(imageSource).not.toContain("1523050854058");
 });
 
+test("published industry cards navigate through their full card area on mobile and desktop", async ({ browser, baseURL }) => {
+  const probeContext = await browser.newContext({ baseURL });
+  const probe = await probeContext.newPage();
+  await probe.goto("/industries", { waitUntil: "domcontentloaded" });
+  const count = await probe.locator('a[aria-label^="Read "][href^="/industries/"]').count();
+  await probeContext.close();
+  test.skip(count === 0, "The isolated browser database has no published CMS industry fixture.");
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    const context = await browser.newContext({ baseURL, viewport });
+    const page = await context.newPage();
+    await page.goto("/industries", { waitUntil: "domcontentloaded" });
+    const card = page.locator('a[aria-label^="Read "][href^="/industries/"]').first();
+    const destination = await card.getAttribute("href");
+    expect(destination).toMatch(/^\/industries\/[a-z0-9-]+$/);
+    await card.locator(".relative.h-64").click({ position: { x: 12, y: 12 } });
+    await expect(page).toHaveURL((url) => url.pathname === destination);
+    await expect(page.locator("main h1")).toBeVisible();
+    await context.close();
+  }
+});
+
 test("industry content and native FAQ controls work without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
   const page = await context.newPage();

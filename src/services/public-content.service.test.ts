@@ -102,6 +102,16 @@ test("industry discovery query selects only directory and sitemap fields", async
     assert.equal(result.industries[0].slug, "approved-industry");
 });
 
+test("unpublished or deleted industries cannot resolve through the public detail lookup", async (context) => {
+    let filter: Record<string, unknown> | undefined;
+    context.mock.method(Industry, "findOne", (value: Record<string, unknown>) => {
+        filter = value;
+        return resolvedQuery(null) as never;
+    });
+    await assert.rejects(PublicContentService.getIndustryBySlug("education"), /Industry not found/);
+    assert.deepEqual(filter, { slug: "education", status: "published", isDeleted: false });
+});
+
 test("public consultation submissions are persisted as consultation requests", async (context) => {
     const captured: Array<Record<string, unknown>> = [];
     context.mock.method(mongoose, "connect", async (...args: Parameters<typeof mongoose.connect>) => {
