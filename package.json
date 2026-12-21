@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "preview:security-smoke": "node scripts/security/preview-security-smoke.local.mjs",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx src/database/seed.ts"
+    "seed": "tsx src/database/seed.ts",
+    "industries:import": "tsx scripts/import-industry-drafts.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.7.1",

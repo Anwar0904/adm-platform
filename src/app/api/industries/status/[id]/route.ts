@@ -12,6 +12,7 @@ import IndustryService from "@/services/industry.service";
 import { StatusSchema } from "@/validators/status.validator";
 
 import { PERMISSIONS } from "@/constants/permissions";
+import { revalidateIndustrySurfaces } from "@/lib/industries/revalidate-industry-surfaces";
 
 type Params = {
     params: Promise<{
@@ -43,6 +44,8 @@ export async function PATCH(
                 id,
                 data.status
             );
+
+        revalidateIndustrySurfaces([industry.slug]);
 
         return ApiResponse.success(
             industry

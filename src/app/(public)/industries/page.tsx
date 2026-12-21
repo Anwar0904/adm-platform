@@ -7,6 +7,7 @@ import TechnologyExpertise from "@/components/industries/TechnologyExpertise";
 import { createPublicMetadata } from "@/lib/seo/metadata";
 import { connectDB } from "@/lib/db";
 import PublicContentService from "@/services/public-content.service";
+import type { PublishedIndustryCardSource } from "@/lib/industries/industry-directory";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export const metadata = createPublicMetadata({
 });
 
 export default async function IndustriesPage() {
-    let industries: Array<{ title: string; slug: string; shortDescription: string; featuredImage?: { url?: string; alt?: string } | null }> = [];
+    let industries: PublishedIndustryCardSource[] = [];
     let industriesUnavailable = false;
     try {
         await connectDB();
@@ -27,6 +28,9 @@ export default async function IndustriesPage() {
             title: industry.title,
             slug: industry.slug,
             shortDescription: industry.shortDescription,
+            technologies: industry.technologies ?? [],
+            status: industry.status,
+            isDeleted: industry.isDeleted,
             featuredImage: industry.featuredImage && typeof industry.featuredImage === "object"
                 ? { url: "url" in industry.featuredImage && typeof industry.featuredImage.url === "string" ? industry.featuredImage.url : undefined, alt: "alt" in industry.featuredImage && typeof industry.featuredImage.alt === "string" ? industry.featuredImage.alt : undefined }
                 : null,

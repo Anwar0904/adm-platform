@@ -76,6 +76,15 @@ const IndustrySchema =
         },
       ],
 
+      technologies: {
+        type: [String],
+        default: [],
+        validate: {
+          validator: (values: string[]) => values.length <= 30 && values.every((value) => value.trim().length > 0 && value.length <= 60),
+          message: "Industry technologies must contain up to 30 non-empty labels of at most 60 characters.",
+        },
+      },
+
       faqs: {
         type: [FAQSchema],
         default: [],

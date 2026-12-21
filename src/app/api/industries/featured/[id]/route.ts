@@ -10,6 +10,7 @@ import {
 import IndustryService from "@/services/industry.service";
 
 import { PERMISSIONS } from "@/constants/permissions";
+import { revalidateIndustrySurfaces } from "@/lib/industries/revalidate-industry-surfaces";
 
 import { z } from "zod";
 
@@ -48,6 +49,8 @@ export async function PATCH(
                 id,
                 data.featured
             );
+
+        revalidateIndustrySurfaces([industry.slug]);
 
         return ApiResponse.success(
             industry

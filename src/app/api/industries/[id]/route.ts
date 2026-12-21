@@ -14,6 +14,7 @@ import {
 } from "@/validators/industry.validator";
 
 import { PERMISSIONS } from "@/constants/permissions";
+import { revalidateIndustrySurfaces } from "@/lib/industries/revalidate-industry-surfaces";
 
 type Params = {
     params: Promise<{
@@ -76,6 +77,8 @@ export async function PATCH(
                 user.id
             );
 
+        revalidateIndustrySurfaces([industry.slug]);
+
         return ApiResponse.success(
             industry
         );
@@ -97,9 +100,13 @@ export async function DELETE(
         const { id } =
             await params;
 
+        const industry = await IndustryService.getIndustryById(id);
+
         await IndustryService.deleteIndustry(
             id
         );
+
+        revalidateIndustrySurfaces([industry.slug]);
 
         return ApiResponse.success(
             null,
