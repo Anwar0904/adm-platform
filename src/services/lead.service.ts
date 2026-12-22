@@ -558,6 +558,27 @@ class LeadService {
         return true;
     }
 
+    async addNote(id: string, content: string, userId: string) {
+        if (!Types.ObjectId.isValid(id)) {
+            throw new ApiError(400, "Invalid lead ID.");
+        }
+        if (!Types.ObjectId.isValid(userId)) {
+            throw new ApiError(400, "Invalid user ID.");
+        }
+
+        const note = content.trim();
+        if (!note) throw new ApiError(400, "Note cannot be empty.");
+        if (note.length > 5000) throw new ApiError(400, "Note cannot exceed 5000 characters.");
+
+        const lead = await LeadRepository.addNote(id, {
+            note,
+            createdAt: new Date(),
+            createdBy: new Types.ObjectId(userId),
+        });
+        if (!lead) throw new ApiError(404, "Lead not found.");
+        return lead;
+    }
+
     async restoreLead(id: string) {
         if (!Types.ObjectId.isValid(id)) {
             throw new ApiError(

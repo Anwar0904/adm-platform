@@ -9,6 +9,7 @@ import {
 
 import { leadInquiryLabel } from "@/lib/leads/lead-inquiry-label";
 import { emailNotificationDiagnosticLabel } from "@/lib/email/notification-diagnostic";
+import { readAdminApiResponse } from "@/lib/admin/read-api-response";
 import { LEAD_STATUS, type LeadSource as LeadSourceValue, type LeadStatus as LeadStatusValue } from "@/enums";
 
 type LeadStatus = LeadStatusValue | "proposal" | "negotiation";
@@ -108,12 +109,6 @@ interface Consultation {
     }[];
     createdAt: string;
     updatedAt: string;
-}
-
-interface ApiResult<T> {
-    success: boolean;
-    data: T;
-    message?: string;
 }
 
 interface LeadListResponse {
@@ -409,8 +404,7 @@ export default function ConsultationsPage() {
                         }
                     );
 
-                const result =
-                    (await response.json()) as ApiResult<ConsultationListResponse>;
+                const result = await readAdminApiResponse<ConsultationListResponse>(response, "Failed to load consultations.");
 
                 if (
                     !response.ok ||
@@ -495,8 +489,7 @@ export default function ConsultationsPage() {
                         }
                     );
 
-                const result =
-                    (await response.json()) as ApiResult<LeadListResponse>;
+                const result = await readAdminApiResponse<LeadListResponse>(response, "Failed to load leads.");
 
                 if (
                     !response.ok ||
@@ -636,7 +629,7 @@ export default function ConsultationsPage() {
         try {
             const response =
                 await fetch(
-                    `/api/consultations/${id}/status`,
+                    `/api/consultations/status/${id}`,
                     {
                         method: "PATCH",
                         headers: {
@@ -652,8 +645,7 @@ export default function ConsultationsPage() {
                     }
                 );
 
-            const result =
-                (await response.json()) as ApiResult<Consultation>;
+            const result = await readAdminApiResponse<Consultation>(response, "Failed to update consultation.");
 
             if (
                 !response.ok ||
@@ -710,8 +702,7 @@ export default function ConsultationsPage() {
                     }
                 );
 
-            const result =
-                (await response.json()) as ApiResult<Lead>;
+            const result = await readAdminApiResponse<Lead>(response, "Failed to update lead.");
 
             if (
                 !response.ok ||
@@ -751,7 +742,7 @@ export default function ConsultationsPage() {
         try {
             const response =
                 await fetch(
-                    `/api/leads/${id}/contacted`,
+                    `/api/leads/contacted/${id}`,
                     {
                         method: "PATCH",
                         credentials:
@@ -759,8 +750,7 @@ export default function ConsultationsPage() {
                     }
                 );
 
-            const result =
-                (await response.json()) as ApiResult<Lead>;
+            const result = await readAdminApiResponse<Lead>(response, "Failed to mark lead as contacted.");
 
             if (
                 !response.ok ||
@@ -815,8 +805,7 @@ export default function ConsultationsPage() {
                 }
             );
 
-        const result =
-            (await response.json()) as ApiResult<Consultation>;
+        const result = await readAdminApiResponse<Consultation>(response, "Failed to add consultation note.");
 
         if (
             !response.ok ||
@@ -866,8 +855,7 @@ export default function ConsultationsPage() {
                 }
             );
 
-        const result =
-            (await response.json()) as ApiResult<Lead>;
+        const result = await readAdminApiResponse<Lead>(response, "Failed to add lead note.");
 
         if (
             !response.ok ||
@@ -918,8 +906,7 @@ export default function ConsultationsPage() {
                     }
                 );
 
-            const result =
-                (await response.json()) as ApiResult<null>;
+            const result = await readAdminApiResponse<null>(response, "Failed to delete lead.");
 
             if (
                 !response.ok ||
@@ -3101,8 +3088,7 @@ function CreateLeadModal({
                     }
                 );
 
-            const result =
-                (await response.json()) as ApiResult<Lead>;
+            const result = await readAdminApiResponse<Lead>(response, "Failed to create lead.");
 
             if (
                 !response.ok ||
@@ -3474,8 +3460,7 @@ function CreateConsultationModal({
                     }
                 );
 
-            const result =
-                (await response.json()) as ApiResult<Consultation>;
+            const result = await readAdminApiResponse<Consultation>(response, "Failed to create consultation.");
 
             if (
                 !response.ok ||

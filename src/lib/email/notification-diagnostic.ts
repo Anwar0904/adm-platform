@@ -22,6 +22,19 @@ const suppressionLabels: Record<string, string> = {
   "recipient-invalid": "recipient is invalid or suppressed",
 };
 
+const deliveryFailureLabels: Record<string, string> = {
+  "network-failure": "provider connection failed; retry state is recorded",
+  "provider-failed": "provider request failed; retry state is recorded",
+  "provider-http-408": "provider timed out; retry state is recorded",
+  "provider-http-409": "provider reported a request conflict; retry state is recorded",
+  "provider-http-425": "provider is temporarily unavailable; retry state is recorded",
+  "provider-http-429": "provider rate limit reached; retry state is recorded",
+  "provider-http-400": "provider rejected the email request; review sender configuration",
+  "provider-http-401": "provider rejected authentication; review the server-side API key",
+  "provider-http-403": "provider rejected the sender or account; review sender verification",
+  "attempt-limit": "delivery retry limit reached; review provider configuration",
+};
+
 export function emailNotificationDiagnosticLabel(
   status: EmailNotificationStatus | undefined,
   reasonCode: string | undefined,
@@ -29,6 +42,8 @@ export function emailNotificationDiagnosticLabel(
   if (status === "suppressed") {
     return suppressionLabels[reasonCode ?? ""] ?? "delivery was suppressed; review notification configuration";
   }
-  if (status === "failed") return "delivery failed; review provider configuration and retry state";
+  if (status === "failed" || status === "pending") {
+    return deliveryFailureLabels[reasonCode ?? ""] ?? (status === "failed" ? "delivery failed; review provider configuration and retry state" : "");
+  }
   return "";
 }

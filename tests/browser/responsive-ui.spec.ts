@@ -432,3 +432,127 @@ test("authorized isolated industry CMS fixture covers create, edit, publish, unp
   expect(records).toEqual([]);
   await expectNoDocumentOverflow(page);
 });
+
+test("authorized isolated lead and consultation fixtures cover View, Add Note, Mark Contacted, and Delete API contracts", async ({ page }) => {
+  const leadId = "isolated-lead-1";
+  const consultationId = "isolated-consultation-1";
+  const calls: Array<{ method: string; path: string }> = [];
+  let deleted = false;
+  const lead: Record<string, unknown> = {
+    _id: leadId,
+    fullName: "Fixture Lead",
+    email: "fixture@example.invalid",
+    phone: "555-0100",
+    projectTitle: "Isolated test project",
+    inquiryType: "contact",
+    message: "This lead exists only in the browser fixture.",
+    status: "new",
+    source: "website",
+    createdAt: "2026-12-20T10:00:00.000Z",
+    notes: [],
+    emailNotifications: { admin: { status: "suppressed", lastErrorCode: "NOTIFICATIONS_DISABLED" }, customer: { status: "suppressed", lastErrorCode: "NOTIFICATIONS_DISABLED" } },
+  };
+  const consultation: Record<string, unknown> = {
+    _id: consultationId,
+    lead,
+    scheduledAt: "2027-01-10T15:00:00.000Z",
+    duration: 30,
+    meetingType: "zoom",
+    status: "scheduled",
+    notes: [],
+    createdAt: "2026-12-20T10:00:00.000Z",
+    updatedAt: "2026-12-20T10:00:00.000Z",
+  };
+  const json = (status: number, data: unknown, message = "ok") => ({
+    status,
+    contentType: "application/json",
+    body: JSON.stringify({ success: status < 400, message, data }),
+  });
+
+  await page.context().addCookies([
+    { name: "adm_access_token", value: "isolated-lead-editor-session", url: "http://localhost:3102" },
+  ]);
+  await page.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    const method = route.request().method();
+    calls.push({ method, path: url.pathname });
+
+    if (url.pathname === "/api/auth/me") {
+      await route.fulfill(json(200, {
+        name: "Isolated Lead Editor",
+        role: { name: "Super Admin", permissions: ["lead.read", "lead.update", "lead.delete", "consultation.read", "consultation.update"] },
+      }));
+      return;
+    }
+    if (url.pathname === "/api/leads" && method === "GET") {
+      const leads = deleted ? [] : [lead];
+      await route.fulfill(json(200, { leads, pagination: { page: 1, limit: 10, total: leads.length, totalPages: 1 } }));
+      return;
+    }
+    if (url.pathname === "/api/consultations" && method === "GET") {
+      await route.fulfill(json(200, { consultations: [consultation], pagination: { page: 1, limit: 10, total: 1, totalPages: 1 } }));
+      return;
+    }
+    if (url.pathname === `/api/consultations/${consultationId}/notes` && method === "POST") {
+      const payload = route.request().postDataJSON() as { content: string };
+      (consultation.notes as unknown[]).push({ content: payload.content, createdAt: "2026-12-20T11:00:00.000Z" });
+      await route.fulfill(json(200, consultation, "Consultation note added successfully."));
+      return;
+    }
+    if (url.pathname === `/api/leads/${leadId}/notes` && method === "POST") {
+      const payload = route.request().postDataJSON() as { note: string };
+      (lead.notes as unknown[]).push({ note: payload.note, createdAt: "2026-12-20T11:00:00.000Z" });
+      await route.fulfill(json(200, lead, "Lead note added successfully."));
+      return;
+    }
+    if (url.pathname === `/api/consultations/status/${consultationId}` && method === "PATCH") {
+      consultation.status = (route.request().postDataJSON() as { status: string }).status;
+      await route.fulfill(json(200, consultation));
+      return;
+    }
+    if (url.pathname === `/api/leads/contacted/${leadId}` && method === "PATCH") {
+      lead.contactedAt = "2026-12-20T11:00:00.000Z";
+      await route.fulfill(json(200, lead, "Lead marked as contacted."));
+      return;
+    }
+    if (url.pathname === `/api/leads/${leadId}` && method === "DELETE") {
+      deleted = true;
+      await route.fulfill(json(200, null, "Lead deleted successfully."));
+      return;
+    }
+    await route.fulfill(json(404, null, "Fixture API route not found."));
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/admin/consultations", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Consultations", exact: true }).click();
+  await page.getByRole("button", { name: /Fixture Lead/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Fixture Lead", exact: true })).toBeVisible();
+  await page.locator("select").last().selectOption("completed");
+  await expect.poll(() => consultation.status).toBe("completed");
+  await page.getByRole("button", { name: /Add Note/ }).click();
+  await page.getByPlaceholder("Write a note about this consultation...").fill("Consultation fixture note");
+  await page.getByRole("button", { name: "Add Note", exact: true }).click();
+  await expect(page.getByText("Consultation fixture note")).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).last().click();
+
+  await page.getByRole("button", { name: "Leads", exact: true }).click();
+  await page.getByRole("button", { name: /Fixture Lead/ }).first().click();
+  await expect(page.getByText("This lead exists only in the browser fixture.")).toBeVisible();
+  await page.getByRole("button", { name: /Add Note/ }).click();
+  await page.getByPlaceholder("Write a note about this lead...").fill("Lead fixture note");
+  await page.getByRole("button", { name: "Add Note", exact: true }).click();
+  await expect(page.getByText("Lead fixture note")).toBeVisible();
+  await page.getByRole("button", { name: "Mark Contacted" }).click();
+  await expect(page.getByRole("button", { name: "Mark Contacted" })).toHaveCount(0);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete Lead" }).click();
+  await expect(page.getByText("No leads found.")).toBeVisible();
+
+  expect(calls).toContainEqual({ method: "PATCH", path: `/api/consultations/status/${consultationId}` });
+  expect(calls).toContainEqual({ method: "POST", path: `/api/consultations/${consultationId}/notes` });
+  expect(calls).toContainEqual({ method: "POST", path: `/api/leads/${leadId}/notes` });
+  expect(calls).toContainEqual({ method: "PATCH", path: `/api/leads/contacted/${leadId}` });
+  expect(calls).toContainEqual({ method: "DELETE", path: `/api/leads/${leadId}` });
+  await expectNoDocumentOverflow(page);
+});

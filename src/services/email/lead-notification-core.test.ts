@@ -64,6 +64,22 @@ test("administrator notification escapes untrusted fields and includes reference
   assert.match(sent[0]?.key ?? "", /^adm-[a-f0-9]{64}$/);
 });
 
+test("accepts the production ADM display-name sender and does not require webhook configuration to send", async () => {
+  const env = { ...enabled, EMAIL_NOTIFICATIONS_ENABLED: " TRUE ", EMAIL_FROM: "Arazi Digital Media <notifications@arazidigitalmedia.com>", RESEND_WEBHOOK_SECRET: undefined };
+  assert.equal(notificationConfiguration(env).configured, true);
+  const { processor, sent } = createProcessor({ env });
+  await processor(baseLead, "admin");
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]?.message.from, "Arazi Digital Media <notifications@arazidigitalmedia.com>");
+});
+
+test("only an explicit true value enables delivery", async () => {
+  for (const value of [undefined, "false", "1", "yes", "enabled"]) {
+    assert.equal(notificationConfiguration({ ...enabled, EMAIL_NOTIFICATIONS_ENABLED: value }).enabled, false);
+  }
+  assert.equal(notificationConfiguration({ ...enabled, EMAIL_NOTIFICATIONS_ENABLED: " TrUe " }).enabled, true);
+});
+
 test("disabled configuration suppresses delivery by default", async () => {
   const { processor, sent, updates } = createProcessor({ env: { ...enabled, EMAIL_NOTIFICATIONS_ENABLED: undefined } });
   await processor(baseLead, "admin");
