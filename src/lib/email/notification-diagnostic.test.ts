@@ -15,3 +15,9 @@ test("email diagnostics never expose unknown provider error details or report re
   assert.equal(emailNotificationDiagnosticLabel("accepted", ""), "");
   assert.equal(emailNotificationDiagnosticLabel("delivered", ""), "");
 });
+
+test("known delivery error codes become safe owner actions without exposing provider response text", () => {
+  assert.equal(emailNotificationDiagnosticLabel("failed", "provider-http-401"), "provider rejected authentication; review the server-side API key");
+  assert.equal(emailNotificationDiagnosticLabel("pending", "provider-http-429"), "provider rate limit reached; retry state is recorded");
+  assert.equal(emailNotificationDiagnosticLabel("failed", "provider response contained secret and recipient@example.invalid"), "delivery failed; review provider configuration and retry state");
+});

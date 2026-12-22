@@ -106,6 +106,18 @@ class LeadRepository {
             .populate("assignedTo")
             .populate("interestedServices");
     }
+
+    async addNote(id: string, note: { note: string; createdAt: Date; createdBy: Types.ObjectId }) {
+        return Lead.findOneAndUpdate(
+            { _id: new Types.ObjectId(id), isDeleted: false },
+            { $push: { notes: note } },
+            { new: true, runValidators: true }
+        )
+            .populate("interestedServices")
+            .populate("assignedTo")
+            .populate("createdBy")
+            .populate("updatedBy");
+    }
 }
 
 const leadRepository = new LeadRepository();
