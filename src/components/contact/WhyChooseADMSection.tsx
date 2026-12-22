@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import {
     BrainCircuit,
     ShieldCheck,
@@ -53,19 +50,7 @@ export default function WhyChooseADMSection() {
                 <div className="grid items-center gap-20 lg:grid-cols-[0.95fr_1.25fr]">
                     {/* LEFT */}
 
-                    <motion.div
-                        initial={{
-                            opacity: 0,
-                            x: -40,
-                        }}
-                        whileInView={{
-                            opacity: 1,
-                            x: 0,
-                        }}
-                        viewport={{
-                            once: true,
-                        }}
-                    >
+                    <div>
                         <span className="rounded-full border border-blue-400/30 bg-blue-500/10 px-5 py-2 text-sm font-semibold text-blue-200">
                             Why ADM
                         </span>
@@ -94,34 +79,17 @@ export default function WhyChooseADMSection() {
                                 </div>
                             ))}
                         </div>
-                    </motion.div>
+                    </div>
 
                     {/* RIGHT */}
 
                     <div className="grid gap-7 sm:grid-cols-2">
-                        {reasons.map((reason, index) => {
+                        {reasons.map((reason) => {
                             const Icon = reason.icon;
 
                             return (
-                                <motion.div
+                                <div
                                     key={reason.title}
-                                    initial={{
-                                        opacity: 0,
-                                        y: 40,
-                                    }}
-                                    whileInView={{
-                                        opacity: 1,
-                                        y: 0,
-                                    }}
-                                    whileHover={{
-                                        y: -10,
-                                    }}
-                                    viewport={{
-                                        once: true,
-                                    }}
-                                    transition={{
-                                        delay: index * 0.08,
-                                    }}
                                     className="group relative overflow-hidden rounded-[32px] border border-slate-800 bg-slate-900/70 p-8 shadow-sm transition-all hover:shadow-2xl"
                                 >
                                     <div className={`absolute inset-0 bg-gradient-to-br ${reason.color} opacity-0 transition duration-500 group-hover:opacity-100`} />
@@ -139,7 +107,7 @@ export default function WhyChooseADMSection() {
                                             <ArrowUpRight size={18} className="ml-2 transition group-hover:translate-x-1 group-hover:-translate-y-1" />
                                         </div>
                                     </div>
-                                </motion.div>
+                                </div>
                             );
                         })}
                     </div>

@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
     ArrowRight,
     CalendarDays,
@@ -24,20 +21,7 @@ export default function ContactFinalCTASection() {
             <div className="absolute right-0 bottom-0 h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-[180px]" />
 
             <div className="container mx-auto px-4 lg:px-8">
-                <motion.div
-                    initial={{
-                        opacity: 0,
-                        y: 50,
-                    }}
-                    whileInView={{
-                        opacity: 1,
-                        y: 0,
-                    }}
-                    viewport={{
-                        once: true,
-                    }}
-                    className="relative overflow-hidden rounded-[42px] border border-white/10 bg-white/5 p-10 backdrop-blur-xl lg:p-16"
-                >
+                <div className="relative overflow-hidden rounded-[42px] border border-white/10 bg-white/5 p-10 backdrop-blur-xl lg:p-16">
                     {/* Floating Decorations */}
 
                     <Sparkles className="absolute left-10 top-10 h-8 w-8 text-cyan-300/30" />
@@ -109,7 +93,7 @@ export default function ContactFinalCTASection() {
                             </p>
                         </div>
                     </div>
-                </motion.div>
+                </div>
             </div>
         </section>
     );

@@ -1,10 +1,7 @@
 
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 
 const services = [
   {
@@ -45,11 +42,7 @@ export default function ServicesGridSection() {
   return (
     <section className="bg-slate-950 py-24 text-white">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+        <div
           className="mx-auto mb-16 max-w-3xl text-center"
         >
           <span className="rounded-full border border-blue-500/40 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-200">
@@ -66,20 +59,13 @@ export default function ServicesGridSection() {
           <p className="mt-6 text-lg leading-8 text-slate-300">
             Explore ADM&apos;s connected Technology, Marketing, AI and Data capabilities. Each engagement is shaped around the organization&apos;s goals and requirements.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-          {services.map((service, index) => (
-            <motion.div
+          {services.map((service) => (
+            <div
               key={service.title}
               id={service.title.toLowerCase()}
-              initial={{ opacity: 0, y: 35 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.6,
-                delay: index * 0.08,
-              }}
               className="group scroll-mt-28 overflow-hidden rounded-3xl border border-white/10 bg-slate-900/70 shadow-[0_22px_60px_rgba(15,23,42,0.45)] transition-all duration-500 hover:-translate-y-2 hover:border-blue-400/50 hover:shadow-[0_25px_80px_rgba(37,99,235,0.25)]"
             >
               <div className="relative overflow-hidden">
@@ -88,6 +74,7 @@ export default function ServicesGridSection() {
                   alt={service.title}
                   width={900}
                   height={600}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                   className="h-64 w-full object-cover transition duration-700 group-hover:scale-110"
                 />
 
@@ -107,12 +94,12 @@ export default function ServicesGridSection() {
                   href={service.href}
                   className="inline-flex items-center gap-2 font-semibold text-blue-300 transition-all group-hover:gap-4"
                 >
-                  Learn More
+                  Explore {service.title} services
 
                   <ArrowRight className="h-5 w-5" />
                 </Link>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

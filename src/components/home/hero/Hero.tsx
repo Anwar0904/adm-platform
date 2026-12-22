@@ -85,7 +85,7 @@ export default function Hero() {
               src="/home/building.jpeg"
               alt="Modern glass building at dusk"
               fill
-              sizes="(max-width: 1024px) 60vw, 30vw"
+              sizes="(max-width: 640px) 80vw, (max-width: 1024px) 60vw, 30vw"
               className="object-cover"
             />
           </div>

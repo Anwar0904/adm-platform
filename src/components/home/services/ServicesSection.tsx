@@ -332,7 +332,6 @@ function ServiceCard({
         {/* Learn More */}
         <Link
           href={`/services/${service.slug}`}
-          aria-label={`Learn more about ${service.title}`}
           className="
             group/link
             mt-5
@@ -352,7 +351,7 @@ function ServiceCard({
             sm:text-base
           "
         >
-          Learn More
+          Explore {service.title} services
 
           <ArrowRight
             aria-hidden="true"

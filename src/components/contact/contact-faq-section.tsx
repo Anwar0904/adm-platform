@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-import { motion, AnimatePresence } from "framer-motion";
 
 import {
     Search,
@@ -101,6 +100,7 @@ export default function ContactFAQSection() {
                         />
 
                         <input
+                            aria-label="Search contact questions"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search questions..."
@@ -116,12 +116,14 @@ export default function ContactFAQSection() {
                         const opened = active === index;
 
                         return (
-                            <motion.div
+                            <div
                                 key={faq.question}
-                                layout
                                 className="overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/70 shadow-sm"
                             >
                                 <button
+                                    type="button"
+                                    aria-expanded={opened}
+                                    aria-controls={`contact-faq-${index}`}
                                     onClick={() =>
                                         setActive(
                                             opened ? null : index
@@ -137,43 +139,15 @@ export default function ContactFAQSection() {
                                         <h3 className="mt-4 text-xl font-bold text-white">{faq.question}</h3>
                                     </div>
 
-                                    <motion.div
-                                        animate={{
-                                            rotate: opened
-                                                ? 180
-                                                : 0,
-                                        }}
-                                    >
-                                        <ChevronDown />
-                                    </motion.div>
+                                    <ChevronDown className={`transition-transform ${opened ? "rotate-180" : ""}`} aria-hidden="true" />
                                 </button>
 
-                                <AnimatePresence>
-                                    {opened && (
-                                        <motion.div
-                                            initial={{
-                                                opacity: 0,
-                                                height: 0,
-                                            }}
-                                            animate={{
-                                                opacity: 1,
-                                                height: "auto",
-                                            }}
-                                            exit={{
-                                                opacity: 0,
-                                                height: 0,
-                                            }}
-                                            transition={{
-                                                duration: 0.25,
-                                            }}
-                                        >
-                                            <div className="border-t border-slate-800 px-8 pb-8 pt-6 leading-8 text-slate-300">
-                                                {faq.answer}
-                                            </div>
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
-                            </motion.div>
+                                <div id={`contact-faq-${index}`} hidden={!opened}>
+                                    <div className="border-t border-slate-800 px-8 pb-8 pt-6 leading-8 text-slate-300">
+                                        {faq.answer}
+                                    </div>
+                                </div>
+                            </div>
                         );
                     })}
                 </div>
