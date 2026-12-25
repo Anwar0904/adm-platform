@@ -12,32 +12,95 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-export type CapabilityGroup = "core" | "specialized";
-export type CapabilityAvailability = "active" | "coming-soon";
-
 export type CapabilityMenuEntry = {
     id: string;
     title: string;
-    description: string;
     icon: LucideIcon;
-    group: CapabilityGroup;
-    displayOrder: number;
-    availability: CapabilityAvailability;
-    href?: string;
+    href: string;
+    routeReady: boolean;
+    overview?: string;
 };
 
-export const capabilityMenuEntries = ([
-    { id: "technology", title: "Technology", description: "Web, mobile & software", icon: Code2, group: "core", displayOrder: 1, availability: "active", href: "/services/technology" },
-    { id: "marketing", title: "Marketing", description: "SEO, advertising & growth", icon: Megaphone, group: "core", displayOrder: 2, availability: "active", href: "/services/marketing" },
-    { id: "artificial-intelligence", title: "Artificial Intelligence", description: "AI agents & automation", icon: BrainCircuit, group: "core", displayOrder: 3, availability: "active", href: "/services/ai" },
-    { id: "data-intelligence", title: "Data & Intelligence", description: "Analytics & business intelligence", icon: ChartNoAxesCombined, group: "core", displayOrder: 4, availability: "active", href: "/services/data" },
-    { id: "enterprise-solutions", title: "Enterprise Solutions", description: "Business systems & integration", icon: Building2, group: "specialized", displayOrder: 5, availability: "coming-soon" },
-    { id: "media-creative", title: "Media & Creative", description: "Branding, design & production", icon: Clapperboard, group: "specialized", displayOrder: 6, availability: "coming-soon" },
-    { id: "cloud-cybersecurity", title: "Cloud & Cybersecurity", description: "Infrastructure & protection", icon: ShieldCheck, group: "specialized", displayOrder: 7, availability: "coming-soon" },
-    { id: "digital-commerce", title: "Digital Commerce", description: "Online stores & marketplaces", icon: ShoppingBag, group: "specialized", displayOrder: 8, availability: "coming-soon" },
-    { id: "marketing-technology", title: "Marketing Technology", description: "CRM & marketing automation", icon: Workflow, group: "specialized", displayOrder: 9, availability: "coming-soon" },
-    { id: "research-innovation", title: "Research & Innovation", description: "Research, strategy & advisory", icon: Lightbulb, group: "specialized", displayOrder: 10, availability: "coming-soon" },
-] satisfies CapabilityMenuEntry[]).sort((a, b) => a.displayOrder - b.displayOrder);
+export const capabilityMenuEntries = [
+    {
+        id: "technology",
+        title: "Technology",
+        icon: Code2,
+        href: "/services/technology",
+        routeReady: true,
+    },
+    {
+        id: "marketing",
+        title: "Marketing",
+        icon: Megaphone,
+        href: "/services/marketing",
+        routeReady: true,
+    },
+    {
+        id: "artificial-intelligence",
+        title: "Artificial Intelligence",
+        icon: BrainCircuit,
+        href: "/services/ai",
+        routeReady: true,
+    },
+    {
+        id: "data-intelligence",
+        title: "Data & Intelligence",
+        icon: ChartNoAxesCombined,
+        href: "/services/data",
+        routeReady: true,
+    },
+    {
+        id: "marketing-technology",
+        title: "Marketing Technology & Automation",
+        icon: Workflow,
+        href: "/services/marketing-technology",
+        routeReady: false,
+        overview: "Customer platforms, campaign systems, and marketing automation workflows.",
+    },
+    {
+        id: "enterprise-solutions",
+        title: "Enterprise Solutions",
+        icon: Building2,
+        href: "/services/enterprise-solutions",
+        routeReady: false,
+        overview: "Enterprise applications, connected business systems, and platform integration.",
+    },
+    {
+        id: "media-creative",
+        title: "Media & Creative",
+        icon: Clapperboard,
+        href: "/services/media-creative",
+        routeReady: false,
+        overview: "Brand identity, visual design, and creative content for digital experiences.",
+    },
+    {
+        id: "cloud-cybersecurity",
+        title: "Cloud & Cybersecurity",
+        icon: ShieldCheck,
+        href: "/services/cloud-cybersecurity",
+        routeReady: false,
+        overview: "Cloud infrastructure, platform resilience, and cybersecurity practices.",
+    },
+    {
+        id: "digital-commerce",
+        title: "Digital Commerce",
+        icon: ShoppingBag,
+        href: "/services/ecommerce",
+        routeReady: false,
+        overview: "Commerce platforms and digital storefronts for online customer journeys.",
+    },
+    {
+        id: "research-innovation",
+        title: "Research & Innovation",
+        icon: Lightbulb,
+        href: "/services/research-innovation",
+        routeReady: false,
+        overview: "Research and strategy to explore opportunities, technologies, and new ideas.",
+    },
+] satisfies CapabilityMenuEntry[];
 
-export const coreCapabilities = capabilityMenuEntries.filter((entry) => entry.group === "core");
-export const specializedSolutions = capabilityMenuEntries.filter((entry) => entry.group === "specialized");
+export const capabilityColumns = [
+    capabilityMenuEntries.slice(0, 5),
+    capabilityMenuEntries.slice(5),
+] as const;

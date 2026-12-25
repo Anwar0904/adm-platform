@@ -217,19 +217,32 @@ test("capabilities mega menu supports desktop keyboard, pointer, dismissal, and 
   await expect(panel).toHaveAttribute("aria-hidden", "false");
   await expect.poll(() => panel.evaluate((element) => getComputedStyle(element).transitionProperty)).toBe("none");
 
+  await expect(panel.getByRole("heading", { name: "Our Capabilities" })).toBeVisible();
   const expected = [
     ["Technology", "/services/technology"], ["Marketing", "/services/marketing"],
     ["Artificial Intelligence", "/services/ai"], ["Data & Intelligence", "/services/data"],
   ] as const;
   for (const [title, href] of expected) {
-    await expect(panel.getByRole("link", { name: new RegExp(title) })).toHaveAttribute("href", href);
+    await expect(panel.getByRole("link", { name: title, exact: true })).toHaveAttribute("href", href);
   }
-  for (const title of ["Enterprise Solutions", "Media & Creative", "Cloud & Cybersecurity", "Digital Commerce", "Marketing Technology", "Research & Innovation"]) {
-    const item = panel.getByText(title, { exact: true });
-    await expect(item).toBeVisible();
-    await expect(item.locator("xpath=ancestor::a[1]")).toHaveCount(0);
-    await expect(item.locator("xpath=ancestor::*[@tabindex][1]")).toHaveCount(0);
+  const futureCapabilities = [
+    ["Marketing Technology & Automation", "Customer platforms, campaign systems, and marketing automation workflows."],
+    ["Enterprise Solutions", "Enterprise applications, connected business systems, and platform integration."],
+    ["Media & Creative", "Brand identity, visual design, and creative content for digital experiences."],
+    ["Cloud & Cybersecurity", "Cloud infrastructure, platform resilience, and cybersecurity practices."],
+    ["Digital Commerce", "Commerce platforms and digital storefronts for online customer journeys."],
+    ["Research & Innovation", "Research and strategy to explore opportunities, technologies, and new ideas."],
+  ];
+  for (const [title, overview] of futureCapabilities) {
+    const capability = panel.getByRole("button", { name: title, exact: true });
+    await expect(capability).toHaveAttribute("aria-expanded", "false");
+    await capability.click();
+    await expect(capability).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.getByRole("region", { name: title })).toContainText(overview);
+    await expect(panel.getByRole("link", { name: "Discuss this capability" })).toHaveAttribute("href", "/consultation");
   }
+  await expect(panel.getByText(/Coming soon/i)).toHaveCount(0);
+  await expect(panel.getByRole("heading", { name: /Core Capabilities|Specialized Solutions/ })).toHaveCount(0);
   await expect(panel.getByRole("link", { name: /Explore All Services/ })).toHaveAttribute("href", "/services");
   await expect(panel.getByRole("link", { name: /Discuss Your Project/ })).toHaveAttribute("href", "/consultation");
   await page.keyboard.press("Escape");
@@ -261,7 +274,8 @@ test("capabilities menu remains usable without overflow at required mobile, tabl
       await trigger.click();
       const panel = page.locator('[id="desktop-capabilities-submenu"]');
       await expect(panel).toHaveAttribute("aria-hidden", "false");
-      await expect(panel.getByRole("heading", { name: "Specialized Solutions" })).toBeVisible();
+      await expect(panel.getByRole("heading", { name: "Our Capabilities" })).toBeVisible();
+      await expect(panel.getByText(/Coming soon/i)).toHaveCount(0);
       const panelBounds = await panel.boundingBox();
       expect(panelBounds).not.toBeNull();
       expect(panelBounds!.x).toBeGreaterThanOrEqual(8);
@@ -278,12 +292,19 @@ test("capabilities menu remains usable without overflow at required mobile, tabl
       await page.getByRole("button", { name: "Open navigation menu" }).click();
       const dialog = page.getByRole("dialog", { name: "Mobile navigation" });
       await dialog.getByRole("button", { name: "Capabilities" }).click();
-      await expect(dialog.getByRole("heading", { name: "Core Capabilities" })).toBeVisible();
-      const specializedToggle = dialog.getByRole("button", { name: /Specialized Solutions/ });
-      await expect(specializedToggle).toBeVisible();
-      await specializedToggle.click();
-      await expect(specializedToggle).toHaveAttribute("aria-expanded", "true");
-      await expect(dialog.getByText("Research & Innovation", { exact: true })).toBeVisible();
+      await expect(dialog.getByRole("heading", { name: "Our Capabilities" })).toBeVisible();
+      for (const title of [
+        "Technology", "Marketing", "Artificial Intelligence", "Data & Intelligence",
+        "Marketing Technology & Automation", "Enterprise Solutions", "Media & Creative",
+        "Cloud & Cybersecurity", "Digital Commerce", "Research & Innovation",
+      ]) {
+        await expect(dialog.getByRole(title === "Technology" || title === "Marketing" || title === "Artificial Intelligence" || title === "Data & Intelligence" ? "link" : "button", { name: title, exact: true })).toBeVisible();
+      }
+      await expect(dialog.getByText(/Coming soon/i)).toHaveCount(0);
+      const enterprise = dialog.getByRole("button", { name: "Enterprise Solutions" });
+      await enterprise.click();
+      await expect(enterprise).toHaveAttribute("aria-expanded", "true");
+      await expect(dialog.getByRole("region", { name: "Enterprise Solutions" })).toContainText("Enterprise applications");
       const mobileNavigation = dialog.getByRole("navigation", { name: "Mobile navigation" });
       await mobileNavigation.evaluate((element) => { element.scrollTop = 0; });
       const exploreServices = dialog.getByRole("link", { name: "Explore All Services" });
@@ -330,7 +351,7 @@ test("mobile capability navigation closes after selecting an action and supports
   await capabilityTrigger.focus();
   await page.keyboard.press("Space");
   await expect(capabilityTrigger).toHaveAttribute("aria-expanded", "true");
-  await expect(dialog.getByRole("link", { name: "Technology Web, mobile & software" })).toHaveAttribute("href", "/services/technology");
+  await expect(dialog.getByRole("link", { name: "Technology", exact: true })).toHaveAttribute("href", "/services/technology");
   await dialog.getByRole("link", { name: "Discuss Your Project" }).click();
   await expect(page).toHaveURL(/\/consultation$/);
   await expect(dialog).toBeHidden();
