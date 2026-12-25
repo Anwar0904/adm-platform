@@ -1,12 +1,8 @@
 import {
-    BrainCircuit,
-    BarChart3,
     Briefcase,
     Building2,
-    Code2,
     FolderKanban,
     Leaf,
-    Megaphone,
     Newspaper,
     Phone,
     Scale,
@@ -77,42 +73,7 @@ export const navigation: NavigationItem[] = [
         title: "Capabilities",
         href: "/services",
         mega: true,
-        items: [
-            {
-                title: "Technology",
-                description:
-                    "Digital platforms, software and engineering",
-                href: "/services/technology",
-                icon: Code2,
-            },
-            {
-                title: "Marketing",
-                description:
-                    "SEO, paid media, social media and content",
-                href: "/services/marketing",
-                icon: Megaphone,
-            },
-            {
-                title: "AI",
-                description:
-                    "Applied AI, agents, integrations and automation",
-                href: "/services/ai",
-                icon: BrainCircuit,
-            },
-            {
-                title: "Data",
-                description:
-                    "Analytics, business intelligence and reporting",
-                href: "/services/data",
-                icon: BarChart3,
-            },
-            {
-                title: "View All Services",
-                description: "Browse every published service",
-                href: "/services#all-services",
-                icon: Briefcase,
-            },
-        ],
+        items: [],
     },
     {
         title: "Industries",
