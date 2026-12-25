@@ -368,6 +368,21 @@
     background: #ffffff;
 }
 
+.public-cms-media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    margin: -28px -28px 24px;
+    background: #edf0eb;
+}
+
+.public-cms-media-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--field-green);
+}
+
 .public-cms-card h3 {
     font-size: 1.55rem;
 }
