@@ -3,7 +3,6 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 
 const faqs = [
@@ -56,6 +55,9 @@ export default function FAQPreviewSection() {
               className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70"
             >
               <button
+                type="button"
+                aria-expanded={open === index}
+                aria-controls={`services-faq-${index}`}
                 onClick={() => setOpen(open === index ? -1 : index)}
                 className="flex w-full items-center justify-between p-6 text-left text-white"
               >
@@ -69,20 +71,11 @@ export default function FAQPreviewSection() {
                 />
               </button>
 
-              <AnimatePresence>
-                {open === index && (
-                  <motion.div
-                    initial={{ height: 0 }}
-                    animate={{ height: "auto" }}
-                    exit={{ height: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <p className="px-6 pb-6 text-slate-300">
-                      {faq.answer}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div id={`services-faq-${index}`} className="overflow-hidden" hidden={open !== index}>
+                <p className="px-6 pb-6 text-slate-300">
+                  {faq.answer}
+                </p>
+              </div>
             </div>
           ))}
         </div>

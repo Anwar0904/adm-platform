@@ -1,7 +1,3 @@
-"use client";
-
-import CountUp from "react-countup";
-
 type Props = {
   number: string;
   label: string;
@@ -11,9 +7,6 @@ export default function StatCard({
   number,
   label,
 }: Props) {
-  const value = parseInt(number, 10);
-  const suffix = number.replace(/[0-9]/g, "");
-
   return (
     <div
       className="
@@ -35,13 +28,7 @@ export default function StatCard({
       "
     >
       <h3 className="text-3xl font-black tracking-tight text-cyan-300 sm:text-4xl lg:text-5xl">
-        <CountUp
-          end={value}
-          duration={2}
-          enableScrollSpy
-          scrollSpyOnce
-        />
-        {suffix}
+        {number}
       </h3>
 
       <p className="mt-2 text-sm leading-6 text-slate-300 sm:mt-3">

@@ -1,7 +1,4 @@
 
-"use client";
-
-import { motion } from "framer-motion";
 import {
   BrainCircuit,
   ShieldCheck,
@@ -59,12 +56,7 @@ export default function WhyADMSection() {
       <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
         <div className="grid items-center gap-20 lg:grid-cols-2">
           {/* Left */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
+          <div>
             <span className="rounded-full border border-blue-500/40 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-300">
               Why ADM
             </span>
@@ -111,23 +103,16 @@ export default function WhyADMSection() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right */}
           <div className="grid gap-6 sm:grid-cols-2">
-            {features.map((item, index) => {
+            {features.map((item) => {
               const Icon = item.icon;
 
               return (
-                <motion.div
+                <div
                   key={item.title}
-                  initial={{ opacity: 0, y: 35 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{
-                    duration: 0.6,
-                    delay: index * 0.08,
-                  }}
                   className="group rounded-3xl border border-slate-800 bg-white/5 p-8 backdrop-blur transition-all duration-500 hover:border-blue-500/40 hover:bg-blue-500/10 hover:-translate-y-2"
                 >
                   <div className="mb-6 inline-flex rounded-2xl bg-blue-600/20 p-4">
@@ -141,7 +126,7 @@ export default function WhyADMSection() {
                   <p className="leading-7 text-slate-400">
                     {item.description}
                   </p>
-                </motion.div>
+                </div>
               );
             })}
           </div>

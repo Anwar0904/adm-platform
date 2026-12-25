@@ -6,7 +6,6 @@ import ServicesCTASection from "@/components/services/services-cta-section";
 import ServicesGridSection from "@/components/services/services-grid-section";
 import TechnologiesSection from "@/components/services/technologies-section";
 import WhyADMSection from "@/components/services/why-adm-section";
-import ReducedMotionProvider from "@/components/ReducedMotionProvider";
 import { ServiceDirectory } from "@/components/services/service-directory";
 import { connectDB } from "@/lib/db";
 import PublicContentService from "@/services/public-content.service";
@@ -39,7 +38,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   if (directoryRedirect) redirect(directoryRedirect);
 
   return (
-    <ReducedMotionProvider>
+    <>
       <div className="min-h-screen">
         <ServicesHeroSection />
         <ServicesGridSection />
@@ -50,6 +49,6 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
         <FAQPreviewSection />
         <ServicesCTASection />
       </div>
-    </ReducedMotionProvider>
+    </>
   );
 }

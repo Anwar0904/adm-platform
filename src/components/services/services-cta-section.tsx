@@ -1,19 +1,13 @@
 
-"use client";
-
 import Link from "@/components/layout/PublicRouteLink";
 import { ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function ServicesCTASection() {
   return (
     <section className="relative overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.18),transparent_25%),linear-gradient(135deg,#020b17_0%,#071a2d_35%,#0c2342_100%)] py-28">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent_40%)] opacity-10" />
 
-      <motion.div
-        initial={{ opacity: 0, scale: .95 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true }}
+      <div
         className="relative mx-auto max-w-5xl px-6 text-center text-white"
       >
         <span className="rounded-full border border-white/20 bg-white/8 px-4 py-2 text-sm font-semibold backdrop-blur">
@@ -51,7 +45,7 @@ export default function ServicesCTASection() {
             Contact Our Team
           </Link>
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }

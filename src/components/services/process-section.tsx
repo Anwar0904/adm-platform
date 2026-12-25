@@ -1,8 +1,5 @@
 // src/components/public/services/process-section.tsx
 
-"use client";
-
-import { motion } from "framer-motion";
 import {
   Search,
   PenTool,
@@ -48,10 +45,7 @@ export default function ProcessSection() {
   return (
     <section className="bg-slate-950 py-24 text-white">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+        <div
           className="mx-auto mb-20 max-w-3xl text-center"
         >
           <span className="rounded-full border border-blue-500/40 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-200">
@@ -69,7 +63,7 @@ export default function ProcessSection() {
             Every successful digital product follows a proven process that
             minimizes risk while maximizing business impact.
           </p>
-        </motion.div>
+        </div>
 
         <div className="relative">
           <div className="absolute left-1/2 top-0 hidden h-full w-1 -translate-x-1/2 rounded-full bg-slate-800 lg:block" />
@@ -80,15 +74,8 @@ export default function ProcessSection() {
               const reverse = index % 2 === 1;
 
               return (
-                <motion.div
+                <div
                   key={step.title}
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{
-                    duration: 0.6,
-                    delay: index * 0.1,
-                  }}
                   className={`grid items-center gap-10 lg:grid-cols-2 ${reverse ? "lg:[&>*:first-child]:order-2" : ""
                     }`}
                 >
@@ -122,7 +109,7 @@ export default function ProcessSection() {
                       {index + 1}
                     </div>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>

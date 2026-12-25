@@ -40,6 +40,14 @@ async function expectNoDocumentOverflow(page: Page) {
   expect(dimensions.body, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport);
 }
 
+function apiJson(status: number, data: unknown, message = "ok") {
+  return {
+    status,
+    contentType: "application/json",
+    body: JSON.stringify({ success: status < 400, message, data }),
+  };
+}
+
 test.describe("Public route responsive layout", () => {
   for (const route of publicRoutes) {
     test(`${route} renders without document overflow at required widths`, async ({ page }) => {
@@ -121,6 +129,52 @@ test("industry cards use the verified Education image and responsive image sizes
   const imageSource = await educationImage.getAttribute("src");
   expect(imageSource).toContain("1509062522246");
   expect(imageSource).not.toContain("1523050854058");
+});
+
+test("service capability links have descriptive visible names on mobile and desktop", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const capability of ["Technology", "Marketing", "AI", "Data"]) {
+      const link = page.getByRole("link", { name: `Explore ${capability} services` }).first();
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", `/services/${capability.toLowerCase()}`);
+    }
+  }
+});
+
+test("contact form retains service choices, idempotency, and retryable error state", async ({ page }) => {
+  const idempotencyKeys: string[] = [];
+  let submissions = 0;
+  await page.route("**/api/public/services", (route) => route.fulfill(apiJson(200, [{ title: "Technology" }, { title: "Data" }])));
+  await page.route("**/api/public/contact", async (route) => {
+    submissions += 1;
+    idempotencyKeys.push(route.request().headers()["idempotency-key"] ?? "");
+    if (submissions === 1) {
+      await route.fulfill(apiJson(200, { reference: "isolated-contact-reference" }, "Inquiry received."));
+      return;
+    }
+    await route.fulfill(apiJson(503, null, "Temporary fixture failure."));
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contact", { waitUntil: "domcontentloaded" });
+  await page.locator("#contact-full-name").fill("Isolated Contact");
+  await page.locator("#contact-email").fill("isolated@example.test");
+  await page.getByLabel("Technology", { exact: true }).check();
+  await page.locator("#contact-message").fill("This is an isolated contact workflow test.");
+  await page.getByRole("button", { name: "Send Inquiry" }).click();
+  await expect(page.getByRole("status")).toContainText("Your inquiry has been received");
+  expect(idempotencyKeys[0]).toBeTruthy();
+
+  await page.locator("#contact-full-name").fill("Isolated Contact Retry");
+  await page.locator("#contact-email").fill("isolated@example.test");
+  await page.locator("#contact-message").fill("This is a retry after an isolated fixture failure.");
+  await page.getByRole("button", { name: "Send Inquiry" }).click();
+  await expect(page.getByText(/We couldn't send your inquiry/i)).toBeVisible();
+  expect(idempotencyKeys).toHaveLength(2);
+  expect(idempotencyKeys[1]).not.toBe(idempotencyKeys[0]);
 });
 
 test("published industry cards navigate through their full card area on mobile and desktop", async ({ browser, baseURL }) => {
