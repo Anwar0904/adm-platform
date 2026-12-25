@@ -252,10 +252,163 @@ test("mobile navigation opens, exposes its dialog links, closes on Escape, and r
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Capabilities" })).toBeVisible();
   await dialog.getByRole("button", { name: "Capabilities" }).click();
-  await expect(dialog.getByRole("link", { name: "View All Services" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Explore All Services" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test("capabilities mega menu supports desktop keyboard, pointer, dismissal, and verified destinations", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const trigger = page.getByRole("button", { name: "Capabilities" });
+  const panel = page.locator('[id="desktop-capabilities-submenu"]');
+  await trigger.focus();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toHaveAttribute("aria-hidden", "false");
+  await expect.poll(() => panel.evaluate((element) => getComputedStyle(element).transitionProperty)).toBe("none");
+
+  await expect(panel.getByRole("heading", { name: "Our Capabilities" })).toBeVisible();
+  const expected = [
+    ["Technology", "/services/technology"], ["Marketing", "/services/marketing"],
+    ["Artificial Intelligence", "/services/ai"], ["Data & Intelligence", "/services/data"],
+  ] as const;
+  for (const [title, href] of expected) {
+    await expect(panel.getByRole("link", { name: title, exact: true })).toHaveAttribute("href", href);
+  }
+  const futureCapabilities = [
+    ["Marketing Technology & Automation", "Customer platforms, campaign systems, and marketing automation workflows."],
+    ["Enterprise Solutions", "Enterprise applications, connected business systems, and platform integration."],
+    ["Media & Creative", "Brand identity, visual design, and creative content for digital experiences."],
+    ["Cloud & Cybersecurity", "Cloud infrastructure, platform resilience, and cybersecurity practices."],
+    ["Digital Commerce", "Commerce platforms and digital storefronts for online customer journeys."],
+    ["Research & Innovation", "Research and strategy to explore opportunities, technologies, and new ideas."],
+  ];
+  for (const [title, overview] of futureCapabilities) {
+    const capability = panel.getByRole("button", { name: title, exact: true });
+    await expect(capability).toHaveAttribute("aria-expanded", "false");
+    await capability.click();
+    await expect(capability).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.getByRole("region", { name: title })).toContainText(overview);
+    await expect(panel.getByRole("link", { name: "Discuss this capability" })).toHaveAttribute("href", "/consultation");
+  }
+  await expect(panel.getByText(/Coming soon/i)).toHaveCount(0);
+  await expect(panel.getByRole("heading", { name: /Core Capabilities|Specialized Solutions/ })).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: /Explore All Services/ })).toHaveAttribute("href", "/services");
+  await expect(panel.getByRole("link", { name: /Discuss Your Project/ })).toHaveAttribute("href", "/consultation");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await page.getByRole("button", { name: "About" }).click();
+  await expect(page.locator('[id="desktop-about-submenu"]')).toBeVisible();
+  await expect(panel).toHaveAttribute("aria-hidden", "true");
+
+  await trigger.hover();
+  await expect(panel).toHaveAttribute("aria-hidden", "false");
+  await page.mouse.click(20, 300);
+  await expect(panel).toHaveAttribute("aria-hidden", "true");
+});
+
+test("capabilities menu remains usable without overflow at required mobile, tablet, and desktop widths", async ({ page }) => {
+  test.setTimeout(90_000);
+  const viewports = [[320, 568], [360, 800], [375, 812], [390, 844], [414, 896], [430, 932], [640, 900], [768, 1024], [820, 900], [1024, 768], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]] as const;
+  const captureDirectory = process.env.ADM_023_CAPTURE_DIR ?? join(tmpdir(), "adm-023-capabilities-captures");
+  await mkdir(captureDirectory, { recursive: true });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    if (width >= 1024) {
+      const trigger = page.getByRole("button", { name: "Capabilities" });
+      await trigger.click();
+      const panel = page.locator('[id="desktop-capabilities-submenu"]');
+      await expect(panel).toHaveAttribute("aria-hidden", "false");
+      await expect(panel.getByRole("heading", { name: "Our Capabilities" })).toBeVisible();
+      await expect(panel.getByText(/Coming soon/i)).toHaveCount(0);
+      const panelBounds = await panel.boundingBox();
+      expect(panelBounds).not.toBeNull();
+      expect(panelBounds!.x).toBeGreaterThanOrEqual(8);
+      expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(width - 8);
+      if (width === 1366) {
+        console.log(`ADM-023 desktop dropdown at ${width}x${height}: ${Math.round(panelBounds!.width)}x${Math.round(panelBounds!.height)}px`);
+      }
+      await expectNoDocumentOverflow(page);
+      if ([1024, 1280, 1366, 1536, 1920].includes(width)) {
+        await page.screenshot({ path: join(captureDirectory, `capabilities-desktop-${width}.png`) });
+      }
+      await page.keyboard.press("Escape");
+    } else {
+      await page.getByRole("button", { name: "Open navigation menu" }).click();
+      const dialog = page.getByRole("dialog", { name: "Mobile navigation" });
+      await dialog.getByRole("button", { name: "Capabilities" }).click();
+      await expect(dialog.getByRole("heading", { name: "Our Capabilities" })).toBeVisible();
+      for (const title of [
+        "Technology", "Marketing", "Artificial Intelligence", "Data & Intelligence",
+        "Marketing Technology & Automation", "Enterprise Solutions", "Media & Creative",
+        "Cloud & Cybersecurity", "Digital Commerce", "Research & Innovation",
+      ]) {
+        await expect(dialog.getByRole(title === "Technology" || title === "Marketing" || title === "Artificial Intelligence" || title === "Data & Intelligence" ? "link" : "button", { name: title, exact: true })).toBeVisible();
+      }
+      await expect(dialog.getByText(/Coming soon/i)).toHaveCount(0);
+      const enterprise = dialog.getByRole("button", { name: "Enterprise Solutions" });
+      await enterprise.click();
+      await expect(enterprise).toHaveAttribute("aria-expanded", "true");
+      await expect(dialog.getByRole("region", { name: "Enterprise Solutions" })).toContainText("Enterprise applications");
+      const mobileNavigation = dialog.getByRole("navigation", { name: "Mobile navigation" });
+      await mobileNavigation.evaluate((element) => { element.scrollTop = 0; });
+      const exploreServices = dialog.getByRole("link", { name: "Explore All Services" });
+      if ([320, 390, 430, 768].includes(width)) {
+        await page.screenshot({ path: join(captureDirectory, `capabilities-mobile-${width}.png`) });
+      }
+      await exploreServices.scrollIntoViewIfNeeded();
+      await expect(exploreServices).toBeInViewport();
+      await expectNoDocumentOverflow(page);
+      await dialog.getByRole("button", { name: "Close navigation" }).click();
+    }
+  }
+
+  await page.setViewportSize({ width: 1366, height: 540 });
+  await page.getByRole("button", { name: "Capabilities" }).click();
+  const shortDesktopPanel = page.locator('[id="desktop-capabilities-submenu"]');
+  const discussProject = shortDesktopPanel.getByRole("link", { name: /Discuss Your Project/ });
+  await discussProject.scrollIntoViewIfNeeded();
+  await expect(discussProject).toBeInViewport();
+  const shortDesktopBounds = await shortDesktopPanel.boundingBox();
+  expect(shortDesktopBounds).not.toBeNull();
+  expect(shortDesktopBounds!.y + shortDesktopBounds!.height).toBeLessThanOrEqual(540);
+  await expectNoDocumentOverflow(page);
+  await page.keyboard.press("Escape");
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  const landscapeDialog = page.getByRole("dialog", { name: "Mobile navigation" });
+  await landscapeDialog.getByRole("button", { name: "Capabilities" }).click();
+  const landscapeAction = landscapeDialog.getByRole("link", { name: "Discuss Your Project" });
+  await landscapeAction.scrollIntoViewIfNeeded();
+  await expect(landscapeAction).toBeInViewport();
+  await expectNoDocumentOverflow(page);
+  await landscapeDialog.getByRole("button", { name: "Close navigation" }).click();
+});
+
+test("mobile capability navigation closes after selecting an action and supports keyboard disclosure", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const openButton = page.getByRole("button", { name: "Open navigation menu" });
+  await openButton.click();
+  const dialog = page.getByRole("dialog", { name: "Mobile navigation" });
+  const capabilityTrigger = dialog.getByRole("button", { name: "Capabilities" });
+  await capabilityTrigger.focus();
+  await page.keyboard.press("Space");
+  await expect(capabilityTrigger).toHaveAttribute("aria-expanded", "true");
+  await expect(dialog.getByRole("link", { name: "Technology", exact: true })).toHaveAttribute("href", "/services/technology");
+  await dialog.getByRole("link", { name: "Discuss Your Project" }).click();
+  await expect(page).toHaveURL(/\/consultation$/);
+  await expect(dialog).toBeHidden();
 });
 
 test("admin mobile sidebar is operable without document overflow", async ({ page }) => {

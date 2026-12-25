@@ -2,10 +2,11 @@
 
 import Link from "@/components/layout/PublicRouteLink";
 import Image from "next/image";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { navigation, type NavigationChild } from "./menu";
+import { capabilityColumns, capabilityMenuEntries, type CapabilityMenuEntry } from "./capabilities";
 
 function NavLogo({ compact = false }: { compact?: boolean }) {
     return (
@@ -92,16 +93,186 @@ function MegaMenu({
     );
 }
 
+function CapabilityEntry({
+    item,
+    expanded = false,
+    onNavigate,
+    onToggle,
+    mobile = false,
+}: {
+    item: CapabilityMenuEntry;
+    expanded?: boolean;
+    onNavigate?: () => void;
+    onToggle?: (id: string) => void;
+    mobile?: boolean;
+}) {
+    const Icon = item.icon;
+    const content = (
+        <>
+            <Icon aria-hidden="true" className="shrink-0 text-cyan-300" size={20} strokeWidth={1.8} />
+            <span id={`${mobile ? "mobile" : "desktop"}-capability-title-${item.id}`} className="min-w-0 flex-1 text-base font-medium leading-5 text-white">
+                {item.title}
+            </span>
+            <ChevronRight
+                aria-hidden="true"
+                className={`shrink-0 text-slate-500 transition duration-150 group-hover:translate-x-0.5 group-hover:text-cyan-300 motion-reduce:transition-none ${expanded ? "rotate-90 text-cyan-300" : ""}`}
+                size={17}
+            />
+        </>
+    );
+
+    const className = `${mobile ? "min-h-12" : "min-h-[52px]"} group flex w-full items-center gap-3 rounded-md px-2.5 py-2.5 text-left transition-colors duration-150 hover:bg-cyan-300/[.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none`;
+
+    if (item.routeReady) {
+        return (
+            <Link href={item.href} prefetch={false} onClick={onNavigate} className={className}>
+                {content}
+            </Link>
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={`${mobile ? "mobile" : "desktop"}-capability-detail-${item.id}`}
+            onClick={() => onToggle?.(item.id)}
+            className={className}
+        >
+            {content}
+        </button>
+    );
+}
+
+function CapabilityDetails({ item, mobile = false, onNavigate }: { item: CapabilityMenuEntry; mobile?: boolean; onNavigate: () => void }) {
+    if (!item.overview) return null;
+
+    return (
+        <div
+            id={`${mobile ? "mobile" : "desktop"}-capability-detail-${item.id}`}
+            role="region"
+            aria-labelledby={`${mobile ? "mobile" : "desktop"}-capability-title-${item.id}`}
+            className="ml-[2.75rem] pb-2 pr-2 text-sm leading-5 text-slate-300"
+        >
+            <p>{item.overview}</p>
+            <Link
+                href="/consultation"
+                prefetch={false}
+                onClick={onNavigate}
+                className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            >
+                Discuss this capability <ArrowRight aria-hidden="true" className="text-cyan-300 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" size={16} />
+            </Link>
+        </div>
+    );
+}
+
+function CapabilitiesMegaMenu({ id, open, onDismiss, onNavigate }: { id: string; open: boolean; onDismiss: (restoreFocus?: boolean) => void; onNavigate: () => void }) {
+    const [selectedCapability, setSelectedCapability] = useState<string | null>(null);
+
+    const toggleCapability = (capabilityId: string) => {
+        setSelectedCapability((selected) => selected === capabilityId ? null : capabilityId);
+    };
+
+    return (
+        <section
+            id={id}
+            aria-hidden={!open}
+            inert={!open}
+            onKeyDown={(event) => {
+                if (event.key === "Escape" && open) {
+                    event.preventDefault();
+                    setSelectedCapability(null);
+                    onDismiss(true);
+                }
+            }}
+            onBlur={(event) => {
+                if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+                    onDismiss();
+                }
+            }}
+            className={`absolute left-1/2 top-full z-[60] hidden max-h-[calc(100dvh-5rem)] w-[min(64rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-[18px] border border-cyan-200/15 bg-slate-950 shadow-[0_20px_50px_rgba(2,6,23,0.48)] transition-[opacity,transform] duration-180 ease-out lg:block ${open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"} motion-reduce:transition-none`}
+        >
+            <div className="p-7 lg:p-8">
+                <h2 id={`${id}-heading`} className="mb-3 px-2 text-[13px] font-semibold tracking-wide text-cyan-300">Our Capabilities</h2>
+                <nav aria-label="Our Capabilities">
+                    <div className="grid grid-cols-2">
+                        {capabilityColumns.map((column, columnIndex) => (
+                            <ul key={columnIndex} className={columnIndex === 0 ? "pr-6" : "border-l border-white/10 pl-6"}>
+                                {column.map((item) => {
+                                    const expanded = selectedCapability === item.id;
+                                    return (
+                                        <li key={item.id}>
+                                            <CapabilityEntry item={item} expanded={expanded} onToggle={toggleCapability} onNavigate={onNavigate} />
+                                            {!item.routeReady && (
+                                                <div hidden={!expanded}>
+                                                    <CapabilityDetails item={item} onNavigate={onNavigate} />
+                                                </div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ))}
+                    </div>
+                </nav>
+                <div className="mt-3 flex min-h-[56px] items-center justify-between gap-3 border-t border-white/10 px-2">
+                    <Link href="/services" prefetch={false} onClick={onNavigate} className="group inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-white transition-colors hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none">
+                        Explore All Services <ArrowRight aria-hidden="true" className="text-cyan-300 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" size={16} />
+                    </Link>
+                    <Link href="/consultation" prefetch={false} onClick={onNavigate} className="group inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-white transition-colors hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none">
+                        Discuss Your Project <ArrowRight aria-hidden="true" className="text-cyan-300 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none" size={16} />
+                    </Link>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function MobileCapabilitiesContent({ id, onNavigate }: { id: string; onNavigate: () => void }) {
+    const [selectedCapability, setSelectedCapability] = useState<string | null>(null);
+    const toggleCapability = (capabilityId: string) => {
+        setSelectedCapability((selected) => selected === capabilityId ? null : capabilityId);
+    };
+
+    return (
+        <div id={id} className="ml-3 mt-1 border-l border-white/10 pl-3">
+            <h3 className="px-2 pb-2 pt-3 text-[13px] font-semibold tracking-wide text-cyan-300">Our Capabilities</h3>
+            <ul className="space-y-0.5">
+                {capabilityMenuEntries.map((item) => {
+                    const expanded = selectedCapability === item.id;
+                    return (
+                        <li key={item.id}>
+                            <CapabilityEntry item={item} mobile expanded={expanded} onToggle={toggleCapability} onNavigate={onNavigate} />
+                            {!item.routeReady && (
+                                <div hidden={!expanded}>
+                                    <CapabilityDetails item={item} mobile onNavigate={onNavigate} />
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 border-t border-white/10 pt-2">
+                <Link href="/services" prefetch={false} onClick={onNavigate} className="inline-flex min-h-12 items-center gap-2 rounded-sm px-2.5 font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Explore All Services <ArrowRight aria-hidden="true" size={16} className="text-cyan-300" /></Link>
+                <Link href="/consultation" prefetch={false} onClick={onNavigate} className="inline-flex min-h-12 items-center gap-2 rounded-sm px-2.5 font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Discuss Your Project <ArrowRight aria-hidden="true" size={16} className="text-cyan-300" /></Link>
+            </div>
+        </div>
+    );
+}
+
 export default function Navbar() {
     const [open, setOpen] = useState(false);
     const [aboutOpen, setAboutOpen] = useState(false);
     const [servicesOpen, setServicesOpen] = useState(false);
     const [desktopOpenMenu, setDesktopOpenMenu] = useState<string | null>(null);
     const [scrolled, setScrolled] = useState(false);
+    const headerRef = useRef<HTMLElement>(null);
+    const desktopCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const pointerOpenedMenu = useRef<string | null>(null);
     const desktopTriggerRefs = useRef<Record<string, HTMLElement | null>>({});
     const mobileTriggerRef = useRef<HTMLButtonElement>(null);
     const mobilePanelRef = useRef<HTMLDivElement>(null);
-    const suppressDesktopFocusOpen = useRef(false);
     const previousBodyOverflow = useRef("");
     const primaryNavigationItem = navigation.find(
         (item) => "primary" in item && item.primary
@@ -119,6 +290,22 @@ export default function Navbar() {
         window.addEventListener("scroll", onScroll, { passive: true });
 
         return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
+    useEffect(() => {
+        if (!desktopOpenMenu) return;
+        const onPointerDown = (event: PointerEvent) => {
+            if (!headerRef.current?.contains(event.target as Node)) {
+                pointerOpenedMenu.current = null;
+                setDesktopOpenMenu(null);
+            }
+        };
+        document.addEventListener("pointerdown", onPointerDown);
+        return () => document.removeEventListener("pointerdown", onPointerDown);
+    }, [desktopOpenMenu]);
+
+    useEffect(() => () => {
+        if (desktopCloseTimer.current) clearTimeout(desktopCloseTimer.current);
     }, []);
 
     const closeMenu = () => {
@@ -190,7 +377,21 @@ export default function Navbar() {
     }, [open]);
 
     return (
-        <header className={`site-nav sticky top-0 z-50 w-full bg-slate-950/60 transition-all duration-300 ${scrolled ? "shadow-[0_20px_50px_rgba(8,15,30,0.45)] backdrop-blur-md" : "shadow-none"}`}>
+        <header
+            ref={headerRef}
+            onMouseEnter={() => { if (desktopCloseTimer.current) clearTimeout(desktopCloseTimer.current); }}
+            onMouseLeave={() => {
+                if (desktopOpenMenu) {
+                    desktopCloseTimer.current = setTimeout(() => {
+                        if (!headerRef.current?.contains(document.activeElement)) {
+                            pointerOpenedMenu.current = null;
+                            setDesktopOpenMenu(null);
+                        }
+                    }, 140);
+                }
+            }}
+            className={`site-nav sticky top-0 z-50 w-full bg-slate-950/60 transition-all duration-300 ${scrolled ? "shadow-[0_20px_50px_rgba(8,15,30,0.45)] backdrop-blur-md" : "shadow-none"}`}
+        >
             <div className={`mx-auto flex w-full max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-5 lg:px-8 ${scrolled ? "h-13 sm:h-16 lg:h-16" : "h-18 sm:h-14 lg:h-18"}`}>
                 <div className="shrink-0">
                     <NavLogo compact={scrolled} />
@@ -212,33 +413,25 @@ export default function Navbar() {
                                 key={item.title}
                                 className="group relative flex h-20 items-center"
                                 onMouseEnter={() => {
+                                    if (desktopCloseTimer.current) clearTimeout(desktopCloseTimer.current);
                                     if (hasMegaMenu) {
+                                        pointerOpenedMenu.current = item.title;
                                         setDesktopOpenMenu(item.title);
                                     }
                                 }}
                                 onMouseLeave={(event) => {
                                     if (
                                         !hasMegaMenu ||
-                                        event.currentTarget.contains(document.activeElement)
+                                        event.currentTarget.contains(document.activeElement) ||
+                                        (item.title === "Capabilities" && event.relatedTarget instanceof Node && document.getElementById("desktop-capabilities-submenu")?.contains(event.relatedTarget))
                                     ) {
                                         return;
                                     }
 
-                                    setDesktopOpenMenu((activeMenu) =>
-                                        activeMenu === item.title ? null : activeMenu
-                                    );
-                                }}
-                                onFocus={() => {
-                                    if (!hasMegaMenu) {
-                                        return;
-                                    }
-
-                                    if (suppressDesktopFocusOpen.current) {
-                                        suppressDesktopFocusOpen.current = false;
-                                        return;
-                                    }
-
-                                    setDesktopOpenMenu(item.title);
+                                    desktopCloseTimer.current = setTimeout(() => {
+                                        pointerOpenedMenu.current = null;
+                                        setDesktopOpenMenu((activeMenu) => activeMenu === item.title ? null : activeMenu);
+                                    }, 140);
                                 }}
                                 onBlur={(event) => {
                                     const nextTarget = event.relatedTarget;
@@ -246,7 +439,8 @@ export default function Navbar() {
                                     if (
                                         !hasMegaMenu ||
                                         (nextTarget instanceof Node &&
-                                            event.currentTarget.contains(nextTarget))
+                                            (event.currentTarget.contains(nextTarget) ||
+                                                (item.title === "Capabilities" && document.getElementById("desktop-capabilities-submenu")?.contains(nextTarget))))
                                     ) {
                                         return;
                                     }
@@ -265,71 +459,38 @@ export default function Navbar() {
                                     }
 
                                     event.preventDefault();
+                                    pointerOpenedMenu.current = null;
                                     setDesktopOpenMenu(null);
                                     const trigger = desktopTriggerRefs.current[item.title];
 
                                     if (trigger && document.activeElement !== trigger) {
-                                        suppressDesktopFocusOpen.current = true;
                                         trigger.focus();
                                     }
                                 }}
                             >
                                 {hasMegaMenu ? (
                                     <>
-                                        {item.href ? (
-                                            <Link
-                                                ref={(element) => {
-                                                    desktopTriggerRefs.current[item.title] = element;
-                                                }}
-                                                href={item.href}
-                                                aria-expanded={submenuOpen}
-                                                aria-controls={submenuId}
-                                                className="site-nav-link flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
-                                            >
-                                                <span>{item.title}</span>
-                                                <ChevronDown
-                                                    aria-hidden="true"
-                                                    size={15}
-                                                    strokeWidth={2}
-                                                    className={`transition-transform duration-200 ${
-                                                        submenuOpen ? "rotate-180" : ""
-                                                    }`}
-                                                />
-                                            </Link>
-                                        ) : (
-                                            <button
-                                                ref={(element) => {
-                                                    desktopTriggerRefs.current[item.title] = element;
-                                                }}
-                                                type="button"
-                                                aria-expanded={submenuOpen}
-                                                aria-controls={submenuId}
-                                                onClick={(event) => {
-                                                    if (event.detail === 0 && submenuOpen) {
-                                                        setDesktopOpenMenu(null);
-                                                    } else {
-                                                        setDesktopOpenMenu(item.title);
-                                                    }
-                                                }}
-                                                className="site-nav-link flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
-                                            >
-                                                <span>{item.title}</span>
-                                                <ChevronDown
-                                                    aria-hidden="true"
-                                                    size={15}
-                                                    strokeWidth={2}
-                                                    className={`transition-transform duration-200 ${
-                                                        submenuOpen ? "rotate-180" : ""
-                                                    }`}
-                                                />
-                                            </button>
+                                        <button
+                                            ref={(element) => { desktopTriggerRefs.current[item.title] = element; }}
+                                            type="button"
+                                            aria-expanded={submenuOpen}
+                                            aria-controls={submenuId}
+                                            onClick={() => {
+                                                if (pointerOpenedMenu.current === item.title) {
+                                                    pointerOpenedMenu.current = null;
+                                                    setDesktopOpenMenu(item.title);
+                                                } else {
+                                                    setDesktopOpenMenu((active) => active === item.title ? null : item.title);
+                                                }
+                                            }}
+                                            className="site-nav-link flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+                                        >
+                                            <span>{item.title}</span>
+                                            <ChevronDown aria-hidden="true" size={15} strokeWidth={2} className={`transition-transform duration-200 ${submenuOpen ? "rotate-180" : ""}`} />
+                                        </button>
+                                        {item.title !== "Capabilities" && (
+                                            <MegaMenu id={submenuId} items={item.items} open={submenuOpen} onNavigate={() => { pointerOpenedMenu.current = null; setDesktopOpenMenu(null); }} />
                                         )}
-                                        <MegaMenu
-                                            id={submenuId}
-                                            items={item.items}
-                                            open={submenuOpen}
-                                            onNavigate={() => setDesktopOpenMenu(null)}
-                                        />
                                     </>
                                 ) : (
                                     <Link
@@ -364,12 +525,24 @@ export default function Navbar() {
                         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
                         aria-expanded={open}
                         onClick={() => (open ? closeMenu() : setOpen(true))}
-                        className="relative z-[70] inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text shadow-sm transition hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-brand-500/20 lg:hidden"
+                        className={`${open ? "z-40" : "z-[70]"} relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text shadow-sm transition hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-brand-500/20 lg:hidden`}
                     >
                         {open ? <X size={21} strokeWidth={2} /> : <Menu size={21} strokeWidth={2} />}
                     </button>
                 </div>
             </div>
+
+            <CapabilitiesMegaMenu
+                key={desktopOpenMenu === "Capabilities" ? "open" : "closed"}
+                id="desktop-capabilities-submenu"
+                open={desktopOpenMenu === "Capabilities"}
+                onDismiss={(restoreFocus = false) => {
+                    pointerOpenedMenu.current = null;
+                    setDesktopOpenMenu(null);
+                    if (restoreFocus) desktopTriggerRefs.current.Capabilities?.focus();
+                }}
+                onNavigate={() => { pointerOpenedMenu.current = null; setDesktopOpenMenu(null); }}
+            />
 
             {open && (
                 <div className="fixed inset-0 z-[60] lg:hidden">
@@ -404,7 +577,7 @@ export default function Navbar() {
 
                         <nav
                             aria-label="Mobile navigation"
-                            className="flex-1 overflow-y-auto px-5 py-6 sm:px-6"
+                            className="flex-1 overflow-y-auto px-5 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6"
                         >
                             <div className="space-y-1">
                                 {navigation.map((item) => {
@@ -426,22 +599,8 @@ export default function Navbar() {
                                             <div key={item.title}>
                                                 {item.href ? (
                                                     <div className="flex items-center">
-                                                        <Link
-                                                            href={item.href}
-                                                            onClick={closeMenu}
-                                                            className="flex min-h-12 flex-1 items-center rounded-xl px-3 text-base font-semibold text-text transition hover:bg-surface-alt focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                                                        >
+                                                        <button type="button" aria-expanded={isExpanded} aria-controls={submenuId} onClick={toggleSubmenu} className="flex min-h-12 flex-1 items-center justify-between rounded-xl px-3 text-left text-base font-semibold text-text transition hover:bg-surface-alt focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                                                             {item.title}
-                                                        </Link>
-
-                                                        <button
-                                                            type="button"
-                                                            aria-label={`Toggle ${item.title} submenu`}
-                                                            aria-expanded={isExpanded}
-                                                            aria-controls={submenuId}
-                                                            onClick={toggleSubmenu}
-                                                            className="flex h-11 w-11 items-center justify-center rounded-xl text-text-soft transition hover:bg-surface-alt focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                                                        >
                                                             <ChevronDown
                                                                 aria-hidden="true"
                                                                 size={19}
@@ -475,7 +634,9 @@ export default function Navbar() {
                                                     hidden={!isExpanded}
                                                     className="ml-3 mt-1 space-y-1 border-l border-white/10 pl-3"
                                                 >
-                                                    {item.items.map((child) => {
+                                                    {item.title === "Capabilities" ? (
+                                                        <MobileCapabilitiesContent id={`${submenuId}-content`} onNavigate={closeMenu} />
+                                                    ) : item.items.map((child) => {
                                                         const Icon = child.icon;
 
                                                         return (
