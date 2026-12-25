@@ -20,7 +20,7 @@ function NavLogo({ compact = false }: { compact?: boolean }) {
                     <div className="absolute inset-0 bg-white/10" />
 
                     <Image
-                        src="/logo-blue.png"
+                        src="/logo.png"
                         alt="ADM logo"
                         width={36}
                         height={36}
