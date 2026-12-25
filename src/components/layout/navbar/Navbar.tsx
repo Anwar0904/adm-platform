@@ -93,25 +93,21 @@ function MegaMenu({
     );
 }
 
-function CapabilityEntry({ item, onNavigate, mobile = false }: { item: CapabilityMenuEntry; onNavigate?: () => void; mobile?: boolean }) {
+function CapabilityEntry({ item, onNavigate, mobile = false, featured = false }: { item: CapabilityMenuEntry; onNavigate?: () => void; mobile?: boolean; featured?: boolean }) {
     const Icon = item.icon;
     const content = (
         <>
-            <span className={`${mobile ? "h-9 w-9" : "h-10 w-10"} mt-0.5 flex shrink-0 items-center justify-center rounded-lg bg-cyan-300/10 text-cyan-300`}>
-                <Icon aria-hidden="true" size={mobile ? 19 : 22} strokeWidth={1.8} />
-            </span>
+            <Icon aria-hidden="true" className="mt-0.5 shrink-0 text-cyan-300" size={mobile ? 18 : featured ? 21 : 18} strokeWidth={1.8} />
             <span className="min-w-0 flex-1">
-                <span className={`${mobile ? "text-sm" : "text-[15px]"} block font-semibold leading-5 text-white`}>{item.title}</span>
-                <span className="mt-1 block text-[13px] leading-5 text-slate-300">{item.description}</span>
+                <span className={`${mobile ? "text-sm" : featured ? "text-[15px]" : "text-sm"} block font-semibold leading-5 text-white`}>{item.title}</span>
+                <span className={`${mobile ? "mt-1" : "mt-0.5"} block text-[13px] leading-5 text-slate-300`}>{item.description}</span>
             </span>
-            {item.availability === "coming-soon" && (
-                <span className="mt-1 shrink-0 rounded-full border border-white/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Coming soon</span>
-            )}
+            {item.availability === "active" && <ChevronDown aria-hidden="true" className="-rotate-90 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-cyan-300" size={15} />}
         </>
     );
 
     if (!item.href || item.availability !== "active") {
-        return <div className={`${mobile ? "min-h-16" : "min-h-[76px]"} flex items-start gap-3 rounded-xl border border-transparent px-3 py-3`}>{content}</div>;
+        return <div className={`${mobile ? "min-h-14" : "min-h-12"} flex items-start gap-3 rounded-lg px-2.5 py-2.5`}>{content}</div>;
     }
 
     return (
@@ -119,44 +115,43 @@ function CapabilityEntry({ item, onNavigate, mobile = false }: { item: Capabilit
             href={item.href}
             prefetch={false}
             onClick={onNavigate}
-            className={`${mobile ? "min-h-16" : "min-h-[76px]"} group flex items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition-colors duration-150 hover:border-blue-400/20 hover:bg-blue-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}
+            className={`${mobile ? "min-h-14" : featured ? "min-h-[88px]" : "min-h-12"} group flex items-start gap-3 rounded-lg px-2.5 py-2.5 transition-colors duration-150 hover:bg-blue-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${featured ? "bg-white/[.035]" : ""}`}
         >
             {content}
-            {!mobile && <ArrowRight aria-hidden="true" size={16} className="mt-1 shrink-0 text-cyan-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
         </Link>
     );
 }
 
 function CapabilitiesMegaMenu({ id, open, onNavigate }: { id: string; open: boolean; onNavigate: () => void }) {
+    const allSpecializedUnavailable = !specializedSolutions.some((item: CapabilityMenuEntry) => item.availability === "active");
     return (
         <div
             id={id}
             aria-hidden={!open}
             inert={!open}
-            className={`absolute left-1/2 top-full z-[60] max-h-[calc(100dvh-5rem)] w-[min(68.75rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-[18px] border border-cyan-200/15 bg-slate-950 p-5 shadow-[0_28px_65px_rgba(2,6,23,0.58)] transition-[opacity,transform] duration-200 ease-out sm:p-6 lg:p-7 ${open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"} motion-reduce:transition-none`}
+            className={`absolute left-1/2 top-full z-[60] hidden max-h-[calc(100dvh-5rem)] w-[min(75rem,calc(100vw-2rem))] -translate-x-1/2 overflow-y-auto rounded-[18px] border border-cyan-200/15 bg-slate-950 p-5 shadow-[0_28px_65px_rgba(2,6,23,0.58)] transition-[opacity,transform] duration-180 ease-out sm:p-6 lg:block lg:p-7 ${open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"} motion-reduce:transition-none`}
         >
-            <div className="grid gap-7 lg:grid-cols-[0.92fr_1.65fr] lg:gap-8">
-                <section aria-labelledby={`${id}-core-heading`} className="lg:border-r lg:border-white/10 lg:pr-7">
-                    <h2 id={`${id}-core-heading`} className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-300">Core Capabilities</h2>
-                    <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
-                        {coreCapabilities.map((item) => <CapabilityEntry key={item.id} item={item} onNavigate={onNavigate} />)}
-                    </div>
-                </section>
-                <section aria-labelledby={`${id}-specialized-heading`}>
-                    <h2 id={`${id}-specialized-heading`} className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-300">Specialized Solutions</h2>
-                    <div className="grid gap-1 sm:grid-cols-2">
-                        {specializedSolutions.map((item) => <CapabilityEntry key={item.id} item={item} onNavigate={onNavigate} />)}
-                    </div>
-                </section>
-            </div>
-            <div className="mt-5 grid gap-2 border-t border-white/10 pt-4 sm:grid-cols-2 sm:gap-4">
-                <Link href="/services" prefetch={false} onClick={onNavigate} className="group flex min-h-16 items-center justify-between gap-3 rounded-xl px-3 py-2 transition hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
-                    <span><span className="block text-sm font-semibold text-white">Explore All Services</span><span className="mt-1 block text-xs text-slate-300">Discover our complete service portfolio.</span></span>
-                    <ArrowRight aria-hidden="true" size={18} className="shrink-0 text-cyan-300 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+            <section aria-labelledby={`${id}-core-heading`}>
+                <h2 id={`${id}-core-heading`} className="mb-3 px-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-300">Core Capabilities</h2>
+                <div className="grid grid-cols-2 gap-2 xl:grid-cols-4 xl:gap-3">
+                    {coreCapabilities.map((item) => <CapabilityEntry key={item.id} item={item} onNavigate={onNavigate} featured />)}
+                </div>
+            </section>
+            <section aria-labelledby={`${id}-specialized-heading`} className="mt-5 border-t border-white/10 pt-4">
+                <div className="mb-2 flex items-center gap-3 px-2.5">
+                    <h2 id={`${id}-specialized-heading`} className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-300">Specialized Solutions</h2>
+                    {allSpecializedUnavailable && <span className="text-[11px] text-slate-400">Coming soon</span>}
+                </div>
+                <div className="grid grid-cols-2 gap-x-5 gap-y-1 xl:grid-cols-3 xl:gap-x-7">
+                    {specializedSolutions.map((item) => <CapabilityEntry key={item.id} item={item} onNavigate={onNavigate} />)}
+                </div>
+            </section>
+            <div className="mt-3 flex min-h-[54px] items-center justify-between gap-3 border-t border-white/10 px-2.5">
+                <Link href="/services" prefetch={false} onClick={onNavigate} className="group inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-white transition-colors hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none">
+                    Explore All Services <ArrowRight aria-hidden="true" size={16} className="text-cyan-300 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
                 </Link>
-                <Link href="/consultation" prefetch={false} onClick={onNavigate} className="group flex min-h-16 items-center justify-between gap-3 rounded-xl px-3 py-2 transition hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
-                    <span><span className="block text-sm font-semibold text-white">Discuss Your Project</span><span className="mt-1 block text-xs text-slate-300">Connect with our team.</span></span>
-                    <ArrowRight aria-hidden="true" size={18} className="shrink-0 text-cyan-300 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+                <Link href="/consultation" prefetch={false} onClick={onNavigate} className="group inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-white transition-colors hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none">
+                    Discuss Your Project <ArrowRight aria-hidden="true" size={16} className="text-cyan-300 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
                 </Link>
             </div>
         </div>
@@ -164,19 +159,25 @@ function CapabilitiesMegaMenu({ id, open, onNavigate }: { id: string; open: bool
 }
 
 function MobileCapabilitiesContent({ id, onNavigate }: { id: string; onNavigate: () => void }) {
+    const [specializedOpen, setSpecializedOpen] = useState(false);
+    const allSpecializedUnavailable = !specializedSolutions.some((item: CapabilityMenuEntry) => item.availability === "active");
     return (
         <div id={id} className="ml-3 mt-1 border-l border-white/10 pl-3">
             <h3 className="px-3 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-cyan-300">Core Capabilities</h3>
             <div className="grid gap-1 sm:grid-cols-2">
                 {coreCapabilities.map((item) => <CapabilityEntry key={item.id} item={item} mobile onNavigate={onNavigate} />)}
             </div>
-            <h3 className="px-3 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-cyan-300">Specialized Solutions</h3>
-            <div className="grid gap-1 sm:grid-cols-2">
-                {specializedSolutions.map((item) => <CapabilityEntry key={item.id} item={item} mobile />)}
+            <button type="button" aria-expanded={specializedOpen} aria-controls={`${id}-specialized`} onClick={() => setSpecializedOpen((value) => !value)} className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">
+                <ChevronDown aria-hidden="true" className={`text-cyan-300 transition-transform motion-reduce:transition-none ${specializedOpen ? "rotate-180" : ""}`} size={16} />
+                <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.15em] text-cyan-300">Specialized Solutions</span>
+                {allSpecializedUnavailable && <span className="whitespace-nowrap text-[10px] text-slate-400">Coming soon</span>}
+            </button>
+            <div id={`${id}-specialized`} hidden={!specializedOpen} className="grid gap-1 sm:grid-cols-2">
+                {specializedSolutions.map((item) => <CapabilityEntry key={item.id} item={item} mobile onNavigate={onNavigate} />)}
             </div>
-            <div className="mt-3 border-t border-white/10 pt-2">
-                <Link href="/services" prefetch={false} onClick={onNavigate} className="flex min-h-12 items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold text-white transition hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none">Explore All Services <ArrowRight aria-hidden="true" size={17} className="text-cyan-300" /></Link>
-                <Link href="/consultation" prefetch={false} onClick={onNavigate} className="flex min-h-12 items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold text-white transition hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none">Discuss Your Project <ArrowRight aria-hidden="true" size={17} className="text-cyan-300" /></Link>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 border-t border-white/10 pt-2">
+                <Link href="/services" prefetch={false} onClick={onNavigate} className="inline-flex min-h-12 items-center gap-2 rounded-md px-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Explore All Services <ArrowRight aria-hidden="true" size={16} className="text-cyan-300" /></Link>
+                <Link href="/consultation" prefetch={false} onClick={onNavigate} className="inline-flex min-h-12 items-center gap-2 rounded-md px-2.5 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Discuss Your Project <ArrowRight aria-hidden="true" size={16} className="text-cyan-300" /></Link>
             </div>
         </div>
     );
@@ -298,7 +299,21 @@ export default function Navbar() {
     }, [open]);
 
     return (
-        <header ref={headerRef} className={`site-nav sticky top-0 z-50 w-full bg-slate-950/60 transition-all duration-300 ${scrolled ? "shadow-[0_20px_50px_rgba(8,15,30,0.45)] backdrop-blur-md" : "shadow-none"}`}>
+        <header
+            ref={headerRef}
+            onMouseEnter={() => { if (desktopCloseTimer.current) clearTimeout(desktopCloseTimer.current); }}
+            onMouseLeave={() => {
+                if (desktopOpenMenu) {
+                    desktopCloseTimer.current = setTimeout(() => {
+                        if (!headerRef.current?.contains(document.activeElement)) {
+                            pointerOpenedMenu.current = null;
+                            setDesktopOpenMenu(null);
+                        }
+                    }, 140);
+                }
+            }}
+            className={`site-nav sticky top-0 z-50 w-full bg-slate-950/60 transition-all duration-300 ${scrolled ? "shadow-[0_20px_50px_rgba(8,15,30,0.45)] backdrop-blur-md" : "shadow-none"}`}
+        >
             <div className={`mx-auto flex w-full max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-5 lg:px-8 ${scrolled ? "h-13 sm:h-16 lg:h-16" : "h-18 sm:h-14 lg:h-18"}`}>
                 <div className="shrink-0">
                     <NavLogo compact={scrolled} />
@@ -329,7 +344,8 @@ export default function Navbar() {
                                 onMouseLeave={(event) => {
                                     if (
                                         !hasMegaMenu ||
-                                        event.currentTarget.contains(document.activeElement)
+                                        event.currentTarget.contains(document.activeElement) ||
+                                        (item.title === "Capabilities" && event.relatedTarget instanceof Node && document.getElementById("desktop-capabilities-submenu")?.contains(event.relatedTarget))
                                     ) {
                                         return;
                                     }
@@ -393,9 +409,7 @@ export default function Navbar() {
                                             <span>{item.title}</span>
                                             <ChevronDown aria-hidden="true" size={15} strokeWidth={2} className={`transition-transform duration-200 ${submenuOpen ? "rotate-180" : ""}`} />
                                         </button>
-                                        {item.title === "Capabilities" ? (
-                                            <CapabilitiesMegaMenu id={submenuId} open={submenuOpen} onNavigate={() => { pointerOpenedMenu.current = null; setDesktopOpenMenu(null); }} />
-                                        ) : (
+                                        {item.title !== "Capabilities" && (
                                             <MegaMenu id={submenuId} items={item.items} open={submenuOpen} onNavigate={() => { pointerOpenedMenu.current = null; setDesktopOpenMenu(null); }} />
                                         )}
                                     </>
@@ -438,6 +452,12 @@ export default function Navbar() {
                     </button>
                 </div>
             </div>
+
+            <CapabilitiesMegaMenu
+                id="desktop-capabilities-submenu"
+                open={desktopOpenMenu === "Capabilities"}
+                onNavigate={() => { pointerOpenedMenu.current = null; setDesktopOpenMenu(null); }}
+            />
 
             {open && (
                 <div className="fixed inset-0 z-[60] lg:hidden">

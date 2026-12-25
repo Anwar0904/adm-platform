@@ -249,13 +249,13 @@ test("capabilities mega menu supports desktop keyboard, pointer, dismissal, and 
 
 test("capabilities menu remains usable without overflow at required mobile, tablet, and desktop widths", async ({ page }) => {
   test.setTimeout(90_000);
-  const widths = [320, 360, 375, 390, 414, 640, 768, 820, 1024, 1280, 1366, 1440, 1536, 1920];
+  const viewports = [[320, 568], [360, 800], [375, 812], [390, 844], [414, 896], [430, 932], [640, 900], [768, 1024], [820, 900], [1024, 768], [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080]] as const;
   const captureDirectory = process.env.ADM_023_CAPTURE_DIR ?? join(tmpdir(), "adm-023-capabilities-captures");
   await mkdir(captureDirectory, { recursive: true });
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: width >= 1024 ? 760 : 844 });
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
     if (width >= 1024) {
       const trigger = page.getByRole("button", { name: "Capabilities" });
       await trigger.click();
@@ -266,8 +266,11 @@ test("capabilities menu remains usable without overflow at required mobile, tabl
       expect(panelBounds).not.toBeNull();
       expect(panelBounds!.x).toBeGreaterThanOrEqual(8);
       expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(width - 8);
+      if (width === 1366) {
+        console.log(`ADM-023 desktop dropdown at ${width}x${height}: ${Math.round(panelBounds!.width)}x${Math.round(panelBounds!.height)}px`);
+      }
       await expectNoDocumentOverflow(page);
-      if ([1366, 1920].includes(width)) {
+      if ([1024, 1280, 1366, 1536, 1920].includes(width)) {
         await page.screenshot({ path: join(captureDirectory, `capabilities-desktop-${width}.png`) });
       }
       await page.keyboard.press("Escape");
@@ -276,11 +279,15 @@ test("capabilities menu remains usable without overflow at required mobile, tabl
       const dialog = page.getByRole("dialog", { name: "Mobile navigation" });
       await dialog.getByRole("button", { name: "Capabilities" }).click();
       await expect(dialog.getByRole("heading", { name: "Core Capabilities" })).toBeVisible();
-      await expect(dialog.getByRole("heading", { name: "Specialized Solutions" })).toBeVisible();
+      const specializedToggle = dialog.getByRole("button", { name: /Specialized Solutions/ });
+      await expect(specializedToggle).toBeVisible();
+      await specializedToggle.click();
+      await expect(specializedToggle).toHaveAttribute("aria-expanded", "true");
+      await expect(dialog.getByText("Research & Innovation", { exact: true })).toBeVisible();
       const mobileNavigation = dialog.getByRole("navigation", { name: "Mobile navigation" });
       await mobileNavigation.evaluate((element) => { element.scrollTop = 0; });
       const exploreServices = dialog.getByRole("link", { name: "Explore All Services" });
-      if ([390, 768].includes(width)) {
+      if ([320, 390, 430, 768].includes(width)) {
         await page.screenshot({ path: join(captureDirectory, `capabilities-mobile-${width}.png`) });
       }
       await exploreServices.scrollIntoViewIfNeeded();
@@ -323,7 +330,7 @@ test("mobile capability navigation closes after selecting an action and supports
   await capabilityTrigger.focus();
   await page.keyboard.press("Space");
   await expect(capabilityTrigger).toHaveAttribute("aria-expanded", "true");
-  await expect(dialog.getByRole("link", { name: "Technology Software, applications and digital platforms" })).toHaveAttribute("href", "/services/technology");
+  await expect(dialog.getByRole("link", { name: "Technology Web, mobile & software" })).toHaveAttribute("href", "/services/technology");
   await dialog.getByRole("link", { name: "Discuss Your Project" }).click();
   await expect(page).toHaveURL(/\/consultation$/);
   await expect(dialog).toBeHidden();
