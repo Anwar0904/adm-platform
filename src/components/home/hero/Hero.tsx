@@ -86,6 +86,8 @@ export default function Hero() {
               alt="Modern glass building at dusk"
               fill
               sizes="(max-width: 640px) 80vw, (max-width: 1024px) 60vw, 30vw"
+              loading="eager"
+              fetchPriority="high"
               className="object-cover"
             />
           </div>

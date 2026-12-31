@@ -231,6 +231,13 @@ test("service hero remains visible without JavaScript and prioritizes its above-
   await context.close();
 });
 
+test("homepage LCP hero image is requested eagerly at high priority", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const heroImage = page.getByRole("img", { name: "Modern glass building at dusk" });
+  await expect(heroImage).toHaveAttribute("loading", "eager");
+  await expect(heroImage).toHaveAttribute("fetchpriority", "high");
+});
+
 test("contact hero content and actions remain visible without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 812 } });
   const page = await context.newPage();
