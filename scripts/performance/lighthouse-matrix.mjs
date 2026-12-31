@@ -35,6 +35,7 @@ function parseArguments(args) {
     baseUrl: process.env.ADM_LIGHTHOUSE_BASE_URL ?? "https://www.arazidigitalmedia.com",
     runs: 3,
     outDir: join(tmpdir(), `adm-lighthouse-${new Date().toISOString().replaceAll(":", "-")}`),
+    extraHeadersFile: null,
   };
 
   for (const arg of args) {
@@ -43,6 +44,7 @@ function parseArguments(args) {
     if (key === "--base-url" && value) options.baseUrl = value;
     else if (key === "--runs" && value) options.runs = Number(value);
     else if (key === "--out-dir" && value) options.outDir = value;
+    else if (key === "--extra-headers-file" && value) options.extraHeadersFile = value;
     else throw new Error(`Unsupported argument: ${arg}`);
   }
 
@@ -66,10 +68,11 @@ Options:
   --base-url=https://host   HTTPS site or localhost production server
   --runs=3                  1 to 5 sequential runs per route and device
   --out-dir=PATH            Report directory (defaults to OS temp)
+  --extra-headers-file=PATH Local JSON headers file for protected Preview
 
 The benchmark does not submit forms or modify site data. Protected
-Preview deployments need an authorized browser or extra headers supplied
-through a locally managed Lighthouse setup; this runner sends no cookies.
+Preview runs can pass an owner-managed header file; keep that file and
+generated reports local because they may contain session information.
 `;
 
 try {
@@ -82,6 +85,16 @@ try {
   await mkdir(options.outDir, { recursive: true });
   const summaries = [];
   const npx = process.platform === "win32" ? "npx.cmd" : "npx";
+  const extraHeadersFlag = options.extraHeadersFile
+    ? `--extra-headers=${options.extraHeadersFile}`
+    : null;
+
+  if (options.extraHeadersFile) {
+    const headerValues = JSON.parse(await readFile(options.extraHeadersFile, "utf8"));
+    if (!headerValues || typeof headerValues !== "object" || Array.isArray(headerValues)) {
+      throw new Error("The extra headers file must contain a JSON object.");
+    }
+  }
 
   for (const route of routes) {
     for (const device of ["mobile", "desktop"]) {
@@ -101,6 +114,7 @@ try {
           ...deviceFlags,
           "--output=json",
           `--output-path=${reportPath}`,
+          ...(extraHeadersFlag ? [extraHeadersFlag] : []),
           "--quiet",
         ], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
 
