@@ -109,6 +109,7 @@ Options:
   --lighthouse-version=13.6.0   Pinned CLI version (13.9.1 is cached here)
   --out-dir=PATH                Report directory (stable OS-temp default)
   --extra-headers-file=PATH     Owner-managed local JSON headers for Preview
+  ADM_LIGHTHOUSE_CHROME_FLAGS   Optional flags for the isolated benchmark browser
   ADM_LIGHTHOUSE_REQUIRE_FIXTURES=1 rejects empty CMS fallback pages
 
 The runner validates that each route is an ADM page before measuring. It
@@ -231,6 +232,7 @@ async function runMeasurement({ options, lighthouseVersion, route, device, run }
       `--output-path=${attemptPath}`,
       "--save-assets",
       "--quiet",
+      ...(process.env.ADM_LIGHTHOUSE_CHROME_FLAGS ? [`--chrome-flags=${process.env.ADM_LIGHTHOUSE_CHROME_FLAGS}`] : []),
       ...(extraHeadersFile ? [`--extra-headers=${extraHeadersFile}`] : []),
     ];
 

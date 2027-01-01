@@ -142,6 +142,7 @@ jobs:
     env:
       ADM_LIGHTHOUSE_FIXTURES: "1"
       ADM_LIGHTHOUSE_REQUIRE_FIXTURES: "1"
+      ADM_LIGHTHOUSE_CHROME_FLAGS: --no-sandbox
       MONGODB_URI: mongodb://mongodb:27017/adm-lighthouse-fixtures?directConnection=true
       MONGODB_DB: adm-lighthouse-fixtures
       NEXT_PUBLIC_SITE_URL: https://adm-lighthouse-preview.invalid
