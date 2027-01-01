@@ -161,15 +161,22 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --include=dev
-      - name: Install isolated Chromium and resolve Lighthouse
+      - name: Verify Chrome debugging and resolve Lighthouse
         run: |
-          npx playwright install --with-deps chromium
-          chrome_path=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+          chrome_path=$(command -v google-chrome)
+          "$chrome_path" --version
           echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+          profile=$(mktemp -d)
+          "$chrome_path" --headless=new --disable-dev-shm-usage --remote-debugging-port=0 --user-data-dir="$profile" about:blank > "$RUNNER_TEMP/chrome-err.log" 2>&1 &
+          chrome_pid=$!
+          trap 'kill "$chrome_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if [ -s "$profile/DevToolsActivePort" ]; then break; fi
+            sleep 1
+          done
+          port=$(head -n1 "$profile/DevToolsActivePort")
+          curl --fail --silent --show-error "http://127.0.0.1:$port/json/version" > /dev/null
           npm exec --yes --package=lighthouse@13.6.0 -- lighthouse --version
-      - name: Verify the isolated headless browser can launch
-        run: |
-          node -e 'const { chromium } = require("playwright"); (async () => { const browser = await chromium.launch({ headless: true }); console.log(`Chromium ${browser.version()} launched.`); await browser.close(); })().catch((error) => { console.error(error.message); process.exitCode = 1; });'
       - name: Seed synthetic CMS fixtures in disposable MongoDB
         run: npx tsx scripts/performance/seed-lighthouse-fixtures.ts
       - name: Build production app with isolated fixture data
@@ -189,6 +196,7 @@ jobs:
             exit 1
           fi
           npm run performance:audit -- --base-url=http://127.0.0.1:3000 --runs=3 --out-dir="$RUNNER_TEMP/adm-024-lighthouse-reports"
+          node -e 'for (const {route,device,median} of require(process.argv[1]).results) console.log("ADM median", route, device, JSON.stringify(median))' "$RUNNER_TEMP/adm-024-lighthouse-reports/summary.json"
       - name: Capture Chrome launch diagnostics on failure
         if: failure()
         run: find "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$HOME" -type f -name chrome-err.log -print -exec cat {} \; || true
