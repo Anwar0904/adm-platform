@@ -168,6 +168,8 @@ jobs:
           chrome_path=$(node -e 'console.log(require("playwright").chromium.executablePath())')
           echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
           npm exec --yes --package=lighthouse@13.6.0 -- lighthouse --version
+      - name: Verify the isolated headless browser can launch
+        run: node -e 'const { chromium } = require("playwright"); (async () => { const browser = await chromium.launch({ headless: true }); console.log(`Chromium ${browser.version()} launched.`); await browser.close(); })().catch((error) => { console.error(error.message); process.exitCode = 1; });'
       - name: Seed synthetic CMS fixtures in disposable MongoDB
         run: npx tsx scripts/performance/seed-lighthouse-fixtures.ts
       - name: Build production app with isolated fixture data
@@ -187,6 +189,9 @@ jobs:
             exit 1
           fi
           npm run performance:audit -- --base-url=http://127.0.0.1:3000 --runs=3 --out-dir="$RUNNER_TEMP/adm-024-lighthouse-reports"
+      - name: Capture Chrome launch diagnostics on failure
+        if: failure()
+        run: find "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$HOME" -type f -name chrome-err.log -print -exec cat {} \; || true
       - name: Upload reports and server log
         if: always()
         uses: actions/upload-artifact@v4
