@@ -1,0 +1,84 @@
+name: ADM-024 Lighthouse matrix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adm-024-lighthouse-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lighthouse:
+    name: Isolated production Lighthouse matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27018:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      ADM_LIGHTHOUSE_FIXTURES: "1"
+      ADM_LIGHTHOUSE_REQUIRE_FIXTURES: "1"
+      MONGODB_URI: mongodb://127.0.0.1:27018/adm-lighthouse-fixtures?directConnection=true
+      MONGODB_DB: adm-lighthouse-fixtures
+      NEXT_PUBLIC_SITE_URL: https://adm-lighthouse-preview.invalid
+      JWT_ACCESS_SECRET: adm-lighthouse-fixture-access-secret-not-for-deployment-00001
+      JWT_REFRESH_SECRET: adm-lighthouse-fixture-refresh-secret-not-for-deployment-00001
+      UPSTASH_REDIS_REST_URL: https://redis-lighthouse-fixture.invalid
+      UPSTASH_REDIS_REST_TOKEN: local-lighthouse-fixture-token
+      AUTH_RATE_LIMIT_KEY_SECRET: adm-lighthouse-fixture-rate-limit-key-more-than-thirty-two-bytes
+      BLOB_READ_WRITE_TOKEN: local-lighthouse-fixture-blob-token
+      EMAIL_NOTIFICATIONS_ENABLED: "false"
+      VERCEL_ENV: preview
+      PORT: "3000"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install isolated Chromium and resolve Lighthouse
+        run: |
+          npx playwright install --with-deps chromium
+          chrome_path=$(node -e 'console.log(require("playwright").chromium.executablePath())')
+          echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
+          npm exec --yes --package=lighthouse@13.6.0 -- lighthouse --version
+      - name: Seed synthetic CMS fixtures in the disposable database
+        run: npx tsx scripts/performance/seed-lighthouse-fixtures.ts
+      - name: Build production application with isolated fixture data
+        run: npm run build
+      - name: Run all 30 sequential Lighthouse measurements
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/adm-lighthouse-next.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:3000/contact > /dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat "$RUNNER_TEMP/adm-lighthouse-next.log"
+            exit 1
+          fi
+          npm run performance:audit -- --base-url=http://127.0.0.1:3000 --runs=3 --out-dir="$RUNNER_TEMP/adm-024-lighthouse-reports"
+      - name: Upload reports and Next.js server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adm-024-lighthouse-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/adm-024-lighthouse-reports/
+            ${{ runner.temp }}/adm-lighthouse-next.log
+          if-no-files-found: warn
+          retention-days: 14

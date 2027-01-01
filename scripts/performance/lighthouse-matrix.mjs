@@ -11,6 +11,12 @@ const routeTextMinimums = new Map([
   ["/blogs", 500],
   ["/contact", 400],
 ]);
+const fixtureMarkers = new Map([
+  ["/", "adm lighthouse fixture service"],
+  ["/services", "adm lighthouse fixture service"],
+  ["/industries", "adm lighthouse fixture industry"],
+  ["/blogs", "adm lighthouse fixture insight"],
+]);
 const fallbackVersion = "13.9.1";
 
 function sumDetails(report, auditId, getValue) {
@@ -103,6 +109,7 @@ Options:
   --lighthouse-version=13.6.0   Pinned CLI version (13.9.1 is cached here)
   --out-dir=PATH                Report directory (stable OS-temp default)
   --extra-headers-file=PATH     Owner-managed local JSON headers for Preview
+  ADM_LIGHTHOUSE_REQUIRE_FIXTURES=1 rejects empty CMS fallback pages
 
 The runner validates that each route is an ADM page before measuring. It
 retries failed browser runs up to three times and reuses valid reports in
@@ -150,6 +157,10 @@ function validatePageHtml({ route, responseUrl, status, html, baseUrl }) {
   if (!/<h1\b/i.test(mainHtml)) throw new Error(`${route} has no main heading.`);
   if (visibleText.length < (routeTextMinimums.get(route) ?? 300)) {
     throw new Error(`${route} has only ${visibleText.length} characters of main content; refusing a sparse/fallback measurement.`);
+  }
+  const marker = fixtureMarkers.get(route);
+  if (process.env.ADM_LIGHTHOUSE_REQUIRE_FIXTURES === "1" && marker && !visibleText.toLowerCase().includes(marker)) {
+    throw new Error(`${route} did not render the expected isolated CMS fixture marker; refusing an empty fallback measurement.`);
   }
 
   return { route, status, title, mainTextCharacters: visibleText.length, finalPath: finalUrl.pathname };
