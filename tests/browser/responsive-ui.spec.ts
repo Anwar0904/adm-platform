@@ -781,7 +781,9 @@ test("homepage cards, project goals and consultation work at both widths", async
       const description = card.locator("p").first();
       await expect(description).toBeVisible();
       expect(await description.evaluate(p => p.scrollHeight <= p.clientHeight + 1 && parseFloat(getComputedStyle(p).fontSize) >= 16)).toBe(true);
-      if (width > 1200) expect((await card.boundingBox())?.width).toBeGreaterThan(350);
+      const box = await card.boundingBox();
+      if (width > 1200) expect(box?.width).toBeGreaterThan(350);
+      expect(box?.height).toBeLessThan(width > 1200 ? 340 : 400);
     }
     await expect(page.locator("[data-footer-consultation]")).toBeHidden();
     await expect(page.locator("#home-consultation a")).toHaveCount(2);
@@ -790,4 +792,19 @@ test("homepage cards, project goals and consultation work at both widths", async
   await goal.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator('details[name="project-goals"][open] a')).toHaveAttribute("href", "/services/marketing");
+});
+
+test("homepage motion respects reduced motion and keyboard focus", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const card = page.locator("article#technology");
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await expect(card).toHaveCSS("transform", "none");
+  await expect(card.locator("img")).toHaveCSS("transform", "none");
+  await card.locator("a").focus();
+  await expect(card.locator("a")).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await card.hover();
+  await expect(card).not.toHaveCSS("transform", "none");
 });

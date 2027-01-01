@@ -26,7 +26,7 @@ export function Specialties() {
         <div>
           <span className={ui.label}>Specialized solutions</span>
           <h2 id="specialties-heading">When the brief crosses departments.</h2>
-          <div className="relative mt-10 aspect-[4/3] overflow-hidden rounded-3xl md:aspect-video lg:aspect-[4/3]">
+          <div data-reveal className="relative mt-8 h-[190px] overflow-hidden rounded-2xl lg:h-[310px]">
             <Image src="/home/team.jpeg" alt="" fill sizes="(min-width: 1200px) 500px, (min-width: 900px) 40vw, 90vw" className="object-cover" />
           </div>
         </div>

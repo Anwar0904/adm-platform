@@ -69,9 +69,9 @@ export default async function LatestBlogsSection() {
             const compact = blogs.length === 3 && index > 0;
             const date = formatDate(blog.publishedAt ?? blog.createdAt);
             return (
-              <article key={blog.slug} className={blogs.length === 3 && !index ? "lg:row-span-2" : ""}>
+              <article data-reveal key={blog.slug} className={blogs.length === 3 && !index ? "lg:row-span-2" : ""}>
                 <Link href={`/blogs/${encodeURIComponent(blog.slug)}`} className={`group grid items-center gap-6 ${blogs.length === 1 && image ? "md:grid-cols-2" : ""} ${compact && image ? "sm:grid-cols-[30%_1fr]" : ""}`}>
-                  {image && <div className={`relative aspect-video overflow-hidden rounded-2xl ${compact ? "sm:aspect-square" : ""}`}>
+                  {image && <div className={`relative overflow-hidden rounded-2xl ${compact ? "h-[140px] sm:h-[110px]" : "h-[165px] md:h-[215px]"}`}>
                     <CmsMediaImage src={image} alt="" fill loading="lazy" sizes={compact ? "(min-width: 640px) 25vw, 100vw" : "(min-width: 1280px) 650px, (min-width: 1024px) 55vw, 100vw"} className="object-cover" />
                   </div>}
                   <div>

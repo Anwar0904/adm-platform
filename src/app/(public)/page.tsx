@@ -1,3 +1,4 @@
+import HomeMotion from "@/components/home/HomeMotion";
 import { connection } from "next/server";
 import { createPublicMetadata } from "@/lib/seo/metadata";
 import CallToActionSection from "@/components/home/CallToActionSection";
@@ -28,20 +29,22 @@ export default async function HomePage() {
     <>
       <Hero />
       {publicProofVisibility.homepageClientLogos && <TrustedCompanies />}
-      <ServicesSection />
-      <FeaturedCmsServices />
-      {publicProofVisibility.homepageMetrics && <StatsSection />}
-      <Specialties />
-      <Goals />
-      <Industries />
-      <PortfolioSection />
-      <ProcessSection />
-      <Technology />
-      <People />
-      {publicProofVisibility.homepageTestimonials && <TestimonialsSection />}
-      <LatestBlogsSection />
-      <FaqSection />
-      <CallToActionSection />
+      <HomeMotion>
+        <ServicesSection />
+        <FeaturedCmsServices />
+        {publicProofVisibility.homepageMetrics && <StatsSection />}
+        <Specialties />
+        <Goals />
+        <Industries />
+        <PortfolioSection />
+        <ProcessSection />
+        <Technology />
+        <People />
+        {publicProofVisibility.homepageTestimonials && <TestimonialsSection />}
+        <LatestBlogsSection />
+        <FaqSection />
+        <CallToActionSection />
+      </HomeMotion>
     </>
   );
 }
