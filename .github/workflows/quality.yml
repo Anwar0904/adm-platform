@@ -142,6 +142,7 @@ jobs:
       ADM_LIGHTHOUSE_FIXTURES: "1"
       ADM_LIGHTHOUSE_REQUIRE_FIXTURES: "1"
       NODE_ENV: production
+      ADM_LIGHTHOUSE_CHROME_FLAGS: "--headless=new --disable-dev-shm-usage"
       MONGODB_URI: mongodb://127.0.0.1:27018/adm-lighthouse-fixtures?directConnection=true
       MONGODB_DB: adm-lighthouse-fixtures
       NEXT_PUBLIC_SITE_URL: https://adm-lighthouse-preview.invalid
@@ -159,7 +160,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --include=dev
       - name: Install isolated Chromium and resolve Lighthouse
         run: |
           npx playwright install --with-deps chromium
@@ -167,7 +168,8 @@ jobs:
           echo "CHROME_PATH=$chrome_path" >> "$GITHUB_ENV"
           npm exec --yes --package=lighthouse@13.6.0 -- lighthouse --version
       - name: Verify the isolated headless browser can launch
-        run: node -e 'const { chromium } = require("playwright"); (async () => { const browser = await chromium.launch({ headless: true }); console.log(`Chromium ${browser.version()} launched.`); await browser.close(); })().catch((error) => { console.error(error.message); process.exitCode = 1; });'
+        run: |
+          node -e 'const { chromium } = require("playwright"); (async () => { const browser = await chromium.launch({ headless: true }); console.log(`Chromium ${browser.version()} launched.`); await browser.close(); })().catch((error) => { console.error(error.message); process.exitCode = 1; });'
       - name: Seed synthetic CMS fixtures in disposable MongoDB
         run: npx tsx scripts/performance/seed-lighthouse-fixtures.ts
       - name: Build production app with isolated fixture data
