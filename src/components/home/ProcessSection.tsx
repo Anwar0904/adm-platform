@@ -23,7 +23,7 @@ export default function ProcessSection() {
           <ol className={ui.rows}>
             {steps.map(([step, detail], i) => (
               <li key={step} className="flex gap-5">
-                <span className="tabular-nums text-cyan-300" aria-hidden="true">0{i + 1}</span>
+                <span className="shrink-0 whitespace-nowrap tabular-nums text-cyan-300" aria-hidden="true">0{i + 1}</span>
                 <div><strong className="text-[19px]">{step}</strong><p>{detail}</p></div>
               </li>
             ))}

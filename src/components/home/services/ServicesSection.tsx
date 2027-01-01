@@ -338,7 +338,7 @@ function ServiceCard({
           href={`/services/${service.slug}`}
           className="
             group/link
-            mt-auto pt-6
+            mt-auto pt-5
             inline-flex
             min-h-10
             w-fit
@@ -351,7 +351,6 @@ function ServiceCard({
             transition-all
             duration-200
             hover:text-cyan-200
-            sm:mt-6
             sm:text-base
           "
         >
@@ -439,7 +438,7 @@ export default function ServicesSection() {
           className="
             mx-auto
             mb-10
-            max-w-3xl
+            max-w-[900px]
             text-center
             sm:mb-14
             md:mb-16
@@ -473,13 +472,13 @@ export default function ServicesSection() {
           <h2
             className="
               section-title
-              max-w-2xl
+              text-balance
               text-white
             "
           >
-            Technology, Marketing, AI
-            <span className="text-cyan-300">
-              {" "}&amp; Data
+            Technology, Marketing,{" "}
+            <span className="whitespace-nowrap text-cyan-300">
+              AI &amp; Data
             </span>
           </h2>
 
@@ -513,8 +512,6 @@ export default function ServicesSection() {
               gap-5
               sm:grid-cols-2
               sm:gap-6
-              lg:grid-cols-2
-
               lg:gap-8
             "
           >

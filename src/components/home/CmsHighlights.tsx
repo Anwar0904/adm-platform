@@ -15,14 +15,23 @@ export async function Industries() {
     <section className={ui.band} aria-labelledby="industry-heading">
       <div className={ui.wrap}>
         <span className={ui.label}>Industries</span>
-        <h2 id="industry-heading">What does that look like in your field?</h2>
-        <div className={`mt-10 grid gap-x-10 ${industries.length > 1 ? "md:grid-cols-2" : ""}`}>
-          {industries.map(({ title, shortDescription, slug }) => (
-            <Link key={slug} href={`/industries/${encodeURIComponent(slug)}`} className="group flex items-center justify-between gap-4 border-t border-white/15 py-7">
+        <h2 id="industry-heading">Explore your industry.</h2>
+        <div className={`mt-10 grid gap-x-10 ${industries.length === 3 ? "lg:grid-cols-3" : industries.length > 1 ? "md:grid-cols-2" : ""}`}>
+          {industries.map(({ title, shortDescription, slug, featuredImage }, index) => {
+            const image = featuredImage && typeof featuredImage === "object" && "url" in featuredImage && typeof featuredImage.url === "string" ? featuredImage.url : null;
+            const wide = index === 0 && industries.length % 2 === 1 && industries.length !== 3;
+            return (
+            <Link key={slug} href={`/industries/${encodeURIComponent(slug)}`} className={`group flex flex-col gap-5 border-t border-white/15 py-7 ${wide ? "md:col-span-full md:flex-row md:items-center" : ""}`}>
+              {image && <div className={`relative aspect-[2.2] w-full shrink-0 overflow-hidden rounded-2xl ${wide ? "md:w-2/5" : ""}`}>
+                <CmsMediaImage src={image} alt="" fill loading="lazy" sizes="(max-width: 768px) 90vw, (max-width: 1280px) 48vw, 586px" className="object-cover" />
+              </div>}
+              <div className="flex w-full items-start justify-between gap-4">
               <div><h3 className="group-hover:text-cyan-300">{title}</h3><p>{shortDescription}</p></div>
               <span aria-hidden="true" className="text-2xl text-cyan-300">↗</span>
+              </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
         <Link className={ui.link} href="/industries">View all industries <span aria-hidden="true">→</span></Link>
       </div>

@@ -7,7 +7,7 @@ const specialties = [
   ["Media & Creative", "Give a campaign a consistent look across landing pages, ads and social posts."],
   ["Cloud & Cybersecurity", "Plan hosting, access controls and recovery around the systems your team relies on."],
   ["Digital Commerce", "Make it easier to compare products, check out and follow an order."],
-  ["Marketing Technology", "Connect campaign forms to the right customer record and follow-up sequence."],
+  ["Marketing Technology & Automation", "Connect campaign forms to the right customer record and follow-up sequence."],
   ["Research & Innovation", "Test a product idea with a small prototype before committing to a full build."],
 ];
 
@@ -45,7 +45,7 @@ export function Goals() {
         <div>
           <span className={ui.label}>Start with a goal</span>
           <h2 id="goals-heading">What would you like to change?</h2>
-          <p>Choose the question closest to yours to see where we’d start.</p>
+          <p>Choose a goal to see where we’d start.</p>
         </div>
         <div className={ui.rows}>{goals.map(([title, detail, slug], i) => (
           <details name="project-goals" key={title} open={i === 0}>
