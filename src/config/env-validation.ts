@@ -83,9 +83,14 @@ export function validateDeploymentEnvironment(values: EnvironmentValues): string
 
   const mongoUri = getValue(values, "MONGODB_URI");
   const mongoHosts = mongoUri ? getMongoHosts(mongoUri) : null;
+  const isolatedLighthouseFixtures = values.ADM_LIGHTHOUSE_FIXTURES === "1" &&
+    getValue(values, "MONGODB_DB") === "adm-lighthouse-fixtures" &&
+    getValue(values, "NODE_ENV") === "production" &&
+    !getValue(values, "VERCEL") &&
+    !getValue(values, "VERCEL_ENV");
   if (mongoUri && !mongoHosts) {
     issues.push("MONGODB_URI must use a valid mongodb:// or mongodb+srv:// connection string.");
-  } else if (mongoHosts?.some(isLoopbackHost)) {
+  } else if (mongoHosts?.some(isLoopbackHost) && !isolatedLighthouseFixtures) {
     issues.push("MONGODB_URI must not use a loopback MongoDB host in Preview or Production.");
   }
 

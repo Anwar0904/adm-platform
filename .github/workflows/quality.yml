@@ -127,7 +127,6 @@ jobs:
     name: Isolated production Lighthouse matrix
     if: github.ref == 'refs/heads/fix/adm-024-platform-quality-foundation' || (github.event_name == 'pull_request' && github.head_ref == 'fix/adm-024-platform-quality-foundation')
     runs-on: ubuntu-latest
-    container: node:22-bookworm
     timeout-minutes: 90
     services:
       mongodb:
@@ -142,8 +141,8 @@ jobs:
     env:
       ADM_LIGHTHOUSE_FIXTURES: "1"
       ADM_LIGHTHOUSE_REQUIRE_FIXTURES: "1"
-      ADM_LIGHTHOUSE_CHROME_FLAGS: --no-sandbox --disable-dev-shm-usage
-      MONGODB_URI: mongodb://mongodb:27017/adm-lighthouse-fixtures?directConnection=true
+      NODE_ENV: production
+      MONGODB_URI: mongodb://127.0.0.1:27018/adm-lighthouse-fixtures?directConnection=true
       MONGODB_DB: adm-lighthouse-fixtures
       NEXT_PUBLIC_SITE_URL: https://adm-lighthouse-preview.invalid
       JWT_ACCESS_SECRET: adm-lighthouse-fixture-access-secret-not-for-deployment-00001
@@ -153,7 +152,6 @@ jobs:
       AUTH_RATE_LIMIT_KEY_SECRET: adm-lighthouse-fixture-rate-limit-key-more-than-thirty-two-bytes
       BLOB_READ_WRITE_TOKEN: local-lighthouse-fixture-blob-token
       EMAIL_NOTIFICATIONS_ENABLED: "false"
-      VERCEL_ENV: preview
       PORT: "3000"
     steps:
       - uses: actions/checkout@v7
