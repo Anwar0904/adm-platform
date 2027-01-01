@@ -88,41 +88,48 @@ const blogRows: Document[] = [1, 2, 3, 4, 5, 6].map((index) => {
   };
 });
 
-try {
-  await client.connect();
-  const db = client.db(expectedDatabase);
-  const mediaRows = imageIds.map((id, index) => ({
-    _id: id,
-    name: `Lighthouse fixture image ${index + 1}`,
-    originalName: index === 0 ? "laptop.jpeg" : "building.jpeg",
-    url: index === 0 ? "/home/laptop.jpeg" : "/home/building.jpeg",
-    type: "image",
-    mimeType: "image/jpeg",
-    size: 100_000,
-    width: 1600,
-    height: 900,
-    alt: `Synthetic performance fixture image ${index + 1}`,
-    folder: "lighthouse-fixture",
-    isDeleted: false,
-    createdAt: now,
-    updatedAt: now,
-  }));
-  const upsert = async (collection: string, rows: Document[]) => {
-    for (const row of rows) {
-      await db.collection(collection).updateOne({ _id: row._id }, { $set: row }, { upsert: true });
-    }
-  };
+async function seedFixtures() {
+  try {
+    await client.connect();
+    const db = client.db(expectedDatabase);
+    const mediaRows = imageIds.map((id, index) => ({
+      _id: id,
+      name: `Lighthouse fixture image ${index + 1}`,
+      originalName: index === 0 ? "laptop.jpeg" : "building.jpeg",
+      url: index === 0 ? "/home/laptop.jpeg" : "/home/building.jpeg",
+      type: "image",
+      mimeType: "image/jpeg",
+      size: 100_000,
+      width: 1600,
+      height: 900,
+      alt: `Synthetic performance fixture image ${index + 1}`,
+      folder: "lighthouse-fixture",
+      isDeleted: false,
+      createdAt: now,
+      updatedAt: now,
+    }));
+    const upsert = async (collection: string, rows: Document[]) => {
+      for (const row of rows) {
+        await db.collection(collection).updateOne({ _id: row._id }, { $set: row }, { upsert: true });
+      }
+    };
 
-  await upsert("media", mediaRows);
-  await upsert("users", [{ _id: authorId, firstName: "Lighthouse", lastName: "Fixture", email: "lighthouse-fixture@example.invalid", avatar: null }]);
-  await upsert("categories", [{ _id: categoryId, name: "Lighthouse Fixture", slug: "lighthouse-fixture", description: "Synthetic category used only in isolated performance tests.", status: "published", isDeleted: false }]);
-  await upsert("services", serviceRows);
-  await upsert("industries", industryRows);
-  await upsert("blogs", blogRows);
+    await upsert("media", mediaRows);
+    await upsert("users", [{ _id: authorId, firstName: "Lighthouse", lastName: "Fixture", email: "lighthouse-fixture@example.invalid", avatar: null }]);
+    await upsert("categories", [{ _id: categoryId, name: "Lighthouse Fixture", slug: "lighthouse-fixture", description: "Synthetic category used only in isolated performance tests.", status: "published", isDeleted: false }]);
+    await upsert("services", serviceRows);
+    await upsert("industries", industryRows);
+    await upsert("blogs", blogRows);
 
-  const counts = await Promise.all(["services", "industries", "blogs"].map((collection) => db.collection(collection).countDocuments({ status: "published", isDeleted: false, slug: /^adm-lighthouse-fixture-/ })));
-  if (counts.some((count) => count === 0)) throw new Error("Lighthouse fixture verification found an empty published CMS collection.");
-  process.stdout.write(`Seeded isolated fixtures: services=${counts[0]}, industries=${counts[1]}, insights=${counts[2]}, media=${mediaRows.length}.\n`);
-} finally {
-  await client.close();
+    const counts = await Promise.all(["services", "industries", "blogs"].map((collection) => db.collection(collection).countDocuments({ status: "published", isDeleted: false, slug: /^adm-lighthouse-fixture-/ })));
+    if (counts.some((count) => count === 0)) throw new Error("Lighthouse fixture verification found an empty published CMS collection.");
+    process.stdout.write(`Seeded isolated fixtures: services=${counts[0]}, industries=${counts[1]}, insights=${counts[2]}, media=${mediaRows.length}.\n`);
+  } finally {
+    await client.close();
+  }
 }
+
+seedFixtures().catch((error: unknown) => {
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.exitCode = 1;
+});
