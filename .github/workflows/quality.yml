@@ -3,7 +3,7 @@ name: Quality gates
 on:
   pull_request:
   push:
-    branches: [main, fix/adm-024-platform-quality-foundation]
+    branches: [main]
 
 permissions:
   contents: read
@@ -125,7 +125,7 @@ jobs:
 
   adm-024-lighthouse:
     name: Isolated production Lighthouse matrix
-    if: github.ref == 'refs/heads/fix/adm-024-platform-quality-foundation' || (github.event_name == 'pull_request' && github.head_ref == 'fix/adm-024-platform-quality-foundation')
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/adm-024-platform-quality-foundation'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     services:
