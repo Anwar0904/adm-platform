@@ -1,98 +1,51 @@
-import {
-  Search,
-  PenTool,
-  Code2,
-  Rocket,
-  TrendingUp,
-} from "lucide-react";
+import ui from "./editorial.module.css";
 
 const steps = [
-  {
-    icon: Search,
-    title: "Discover",
-    description:
-      "We understand your business, goals, users, and challenges before writing a single line of code.",
-  },
-  {
-    icon: PenTool,
-    title: "Design",
-    description:
-      "We create intuitive UI/UX prototypes with modern interaction design focused on real user needs.",
-  },
-  {
-    icon: Code2,
-    title: "Develop",
-    description:
-      "We build robust full-stack solutions using modern technologies, AI-assisted engineering, and scalable architecture.",
-  },
-  {
-    icon: Rocket,
-    title: "Deploy",
-    description:
-      "We take your product to production with reliable deployment, cloud infrastructure, monitoring, and optimization.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Scale",
-    description:
-      "We continuously optimize performance, analyze results, and improve features as your business grows.",
-  },
+  ["Discover", "We agree on the problem, who it affects and how we’ll know we’ve solved it. You get a brief everyone can refer to."],
+  ["Design", "Try the key screens in a prototype and tell us what feels awkward while changes are still inexpensive."],
+  ["Develop", "Review working features as they take shape, including the handoffs between your site and existing tools."],
+  ["Deploy", "Check the journeys customers depend on, agree on a release plan and walk through the controls your team will use."],
+  ["Improve", "Compare real usage with the original brief. Choose the next change based on where people still need help."],
 ];
 
 export default function ProcessSection() {
   return (
-    <section className="section-shell">
-      <div className="section-content">
-        {/* Heading */}
-        <div className="mx-auto mb-14 max-w-3xl text-center sm:mb-16 lg:mb-20">
-          <span className="section-kicker">
-            ADM Methodology
-          </span>
-
-          <h2 className="section-title">
-            Our Execution Blueprint
-          </h2>
-
-          <p className="section-copy">
-            Every successful digital product follows a structured process.
-            Here&apos;s how ADM transforms ideas into intelligent solutions.
-          </p>
+    <section className={ui.band} aria-labelledby="process-heading">
+      <div className={`${ui.wrap} ${ui.split}`}>
+        <div>
+          <span className={ui.label}>Why Arazi Digital Media</span>
+          <h2 id="process-heading">One brief, from first sketch to launch.</h2>
+          <p>When a campaign brings someone to a booking page, the ad, the form and the confirmation email all have to make the same promise. We plan them together.</p>
+          <p>You can review the journey yourself, see what changed and decide what matters for the next release.</p>
         </div>
+        <div>
+          <h3 className="mb-6">How we work</h3>
+          <ol className={ui.rows}>
+            {steps.map(([step, detail], i) => (
+              <li key={step} className="flex gap-5">
+                <span className="tabular-nums text-cyan-300" aria-hidden="true">0{i + 1}</span>
+                <div><strong className="text-[19px]">{step}</strong><p>{detail}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-        {/* Process */}
-        <div className="relative">
-          {/* Desktop connecting line */}
-          <div className="absolute left-[10%] right-[10%] top-8 hidden h-px bg-slate-200 lg:block" />
-
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6 xl:gap-10">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-
-              return (
-                <article
-                  key={step.title}
-                  className="group relative rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:p-6 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:hover:translate-y-0 lg:hover:shadow-none"
-                >
-                  {/* Icon */}
-                  <div className="relative z-10 mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg transition-transform duration-300 group-hover:scale-105 sm:h-16 sm:w-16">
-                    <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
-                  </div>
-
-                  <div className="mb-2 text-xs font-bold tracking-wider text-blue-600 sm:text-sm">
-                    STEP {String(index + 1).padStart(2, "0")}
-                  </div>
-
-                  <h3 className="mb-3 text-xl font-bold text-slate-900 sm:text-2xl">
-                    {step.title}
-                  </h3>
-
-                  <p className="text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
-                    {step.description}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
+export function Technology() {
+  return (
+    <section className={`${ui.band} bg-slate-950`} aria-labelledby="tools-heading">
+      <div className={ui.wrap}>
+        <span className={ui.label}>Technology in practice</span>
+        <h2 id="tools-heading">A look inside this website.</h2>
+        <div className="mt-10 grid gap-9 md:grid-cols-3">
+          {[
+            ["The pages you read", "Next.js and React let us serve the page content first and add interaction where you need it, like the navigation menu."],
+            ["The stories we publish", "Our editors manage services, articles and team profiles in a content library backed by MongoDB."],
+            ["The enquiry you send", "We save the enquiry before sending email through Resend. If email is delayed, the team can still find your message."],
+          ].map(([title, detail]) => <div key={title} className="border-t border-white/20 pt-6"><h3>{title}</h3><p>{detail}</p></div>)}
         </div>
       </div>
     </section>

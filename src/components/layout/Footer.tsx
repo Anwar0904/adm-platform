@@ -44,6 +44,10 @@ const company = [
         href: publicRoutes.careers,
     },
     {
+        name: "FAQs",
+        href: "/faqs",
+    },
+    {
         name: "Insights",
         href: "/blogs",
     },
@@ -67,7 +71,7 @@ export default function Footer() {
 
                 {/* CTA */}
 
-                <section className="border-b border-white/10">
+                <section data-footer-consultation className="border-b border-white/10">
 
                     <div className="container mx-auto flex flex-col items-center justify-between gap-6 px-4 py-12 sm:gap-8 sm:px-6 sm:py-16 lg:flex-row lg:py-20">
 
@@ -140,10 +144,7 @@ export default function Footer() {
 
                             <p className="max-w-md leading-8 text-slate-300">
 
-                                ADM helps businesses grow through
-                                premium digital platforms, AI-powered
-                                intelligent systems, UI/UX design, branding,
-                                and digital transformation.
+                                Building what&apos;s next for the digital economy.
 
                             </p>
 

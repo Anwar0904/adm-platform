@@ -1,22 +1,26 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-
-const disciplines = [
-  { no: "01", title: "Technology", detail: "Products, platforms and integrations" },
-  { no: "02", title: "Marketing", detail: "Digital journeys and communication" },
-  { no: "03", title: "Artificial intelligence", detail: "Useful, carefully scoped applications" },
-  { no: "04", title: "Data", detail: "Clearer signals for better decisions" },
-];
+import Link from "@/components/layout/PublicRouteLink";
+import ui from "./editorial.module.css";
 
 export default function PortfolioSection() {
   return (
-    <section className="section-shell light-panel">
-      <div className="section-content">
-        <div className="grid gap-10 border-b border-slate-700/50 pb-10 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
-          <div><span className="section-kicker">Selected Work</span><h2 className="section-title max-w-3xl">Complex challenges need connected thinking.</h2></div>
-          <div className="max-w-xl lg:justify-self-end"><p className="section-copy mt-0">ADM works across Technology, Marketing, AI and Data. Public project examples are shared only when publication permissions allow.</p><Link href="/portfolio" className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">View selected work<ArrowUpRight size={17} aria-hidden="true"/></Link></div>
+    <section className={`${ui.band} ${ui.spotlight}`} aria-labelledby="example-heading">
+      <div className={`${ui.wrap} ${ui.split} items-center`}>
+        <div>
+          <span className={ui.label}>A worked example</span>
+          <h2 id="example-heading">What happens after someone clicks send?</h2>
+          <p>A busy team can lose a good enquiry between an inbox, a spreadsheet and a colleague’s calendar. Here’s how we’d bring those steps together.</p>
+          <p>The website captures the request. An assistant drafts a brief for the team to check. The sales lead sees which enquiries still need a reply.</p>
+          <Link className={ui.link} href="/consultation">Discuss a workflow <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="mt-8 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-4">{disciplines.map((item) => <div key={item.no} className="flex gap-4 border-b border-slate-700/40 py-5 xl:border-b-0"><span className="pt-1 font-mono text-xs text-cyan-300">{item.no}</span><div><h3 className="font-semibold text-white">{item.title}</h3><p className="mt-1 text-sm text-slate-400">{item.detail}</p></div></div>)}</div>
+        <div className={ui.sheet}>
+          <strong className="text-[12px] uppercase tracking-[.14em] text-blue-700">Sample enquiry · Website</strong>
+          <blockquote>“We have three locations. Can customers book online and choose their nearest branch?”</blockquote>
+          <ol>
+            <li><strong>01　Capture the request</strong><p>Online booking · Three locations · Branch selection</p></li>
+            <li><strong>02　Suggest a follow-up</strong><p>Do the branches share a calendar or manage availability separately?</p></li>
+            <li><strong>03　Assign the next step</strong><p>A project lead reviews the question and replies. The enquiry stays open until then.</p></li>
+          </ol>
+        </div>
       </div>
     </section>
   );

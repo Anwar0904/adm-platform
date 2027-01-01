@@ -378,3 +378,8 @@ select {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* The homepage already ends with its own invitation. */
+main:has(#home-consultation) + footer [data-footer-consultation] {
+    display: none;
+}

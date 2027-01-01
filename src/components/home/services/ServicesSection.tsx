@@ -57,7 +57,7 @@ const capabilities: PublicService[] = [
     title: "Technology",
     slug: "technology",
     shortDescription:
-      "Web and software development, mobile applications, digital platforms, UI/UX and integrations shaped around business needs.",
+      "Give customers a place to book, buy or manage an account, on the web or in an app.",
     icon: "Code2",
     featuredImage:
       "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
@@ -69,7 +69,7 @@ const capabilities: PublicService[] = [
     title: "Marketing",
     slug: "marketing",
     shortDescription:
-      "SEO, paid media, social media, content marketing and campaign strategy connected to audience needs and business goals.",
+      "Reach people searching for what you offer, then help them take the next step.",
     icon: "Megaphone",
     featuredImage:
       "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80",
@@ -81,7 +81,7 @@ const capabilities: PublicService[] = [
     title: "AI",
     slug: "ai",
     shortDescription:
-      "AI applications, knowledge assistants, workflow automation and language-model integrations with attention to data handling and human oversight.",
+      "Turn a long request into a short brief, with the original message beside it for review.",
     icon: "BrainCircuit",
     featuredImage:
       "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=80",
@@ -93,7 +93,7 @@ const capabilities: PublicService[] = [
     title: "Data",
     slug: "data",
     shortDescription:
-      "Business intelligence, data analytics, data science and reporting to help teams understand performance and make informed decisions.",
+      "See which campaigns lead to conversations, proposals and sales in one report.",
     icon: "BarChart3",
     featuredImage:
       "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80",
@@ -101,6 +101,13 @@ const capabilities: PublicService[] = [
     sortOrder: 4,
   },
 ];
+
+const examples: Record<string, string[]> = {
+  technology: ["Web development", "Mobile apps", "UX design", "API integration"],
+  marketing: ["Search optimization", "Paid media", "Social campaigns", "Content strategy"],
+  ai: ["AI assistants", "Document search", "Workflow automation", "Model integration"],
+  data: ["Business intelligence", "Data pipelines", "Analytics", "Reporting"],
+};
 
 const capabilityIcons: Record<string, typeof Box> = {
   BarChart3,
@@ -178,7 +185,7 @@ function ServiceCard({
           overflow-hidden
           bg-slate-100
           sm:h-56
-          lg:h-60
+          lg:h-[250px]
         "
       >
         {image ? (
@@ -188,8 +195,8 @@ function ServiceCard({
             fill
             sizes="
               (max-width: 640px) 100vw,
-              (max-width: 1024px) 50vw,
-              33vw
+              (max-width: 1264px) 50vw,
+              576px
             "
             className="
               object-cover
@@ -302,14 +309,14 @@ function ServiceCard({
       >
         <h3
           className="
-            line-clamp-2
+
             text-lg
             font-black
             leading-tight
             tracking-tight
             text-white
             sm:text-xl
-            lg:text-2xl
+            lg:text-[30px]
           "
         >
           {service.title}
@@ -318,23 +325,20 @@ function ServiceCard({
         <p
           className="
             mt-3
-            line-clamp-3
-            text-sm
-            leading-6
-            text-slate-300
-            sm:text-base
-            sm:leading-7
+            text-[16px] leading-[1.6] text-slate-300
           "
         >
           {description}
         </p>
 
-        {/* Learn More */}
+        <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/10 pt-5 text-[15px] leading-snug text-slate-200">
+          {examples[service.slug]?.map(item => <li key={item}>{item}</li>)}
+        </ul>
         <Link
           href={`/services/${service.slug}`}
           className="
             group/link
-            mt-5
+            mt-auto pt-6
             inline-flex
             min-h-10
             w-fit
@@ -424,7 +428,7 @@ export default function ServicesSection() {
           z-10
           mx-auto
           w-full
-          max-w-7xl
+          max-w-[1264px]
           px-4
           sm:px-6
           lg:px-8
@@ -496,7 +500,7 @@ export default function ServicesSection() {
               md:leading-8
             "
           >
-            ADM brings four connected capabilities together to help organizations create demand, build digital products, understand performance and scale with confidence.
+            Start with the part of your business you want to improve.
           </p>
         </div>
 
@@ -510,7 +514,7 @@ export default function ServicesSection() {
               sm:grid-cols-2
               sm:gap-6
               lg:grid-cols-2
-              xl:grid-cols-4
+
               lg:gap-8
             "
           >

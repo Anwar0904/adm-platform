@@ -770,3 +770,24 @@ test("authorized isolated lead and consultation fixtures cover View, Add Note, M
   expect(calls).toContainEqual({ method: "DELETE", path: `/api/leads/${leadId}` });
   await expectNoDocumentOverflow(page);
 });
+
+test("homepage cards, project goals and consultation work at both widths", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  for (const width of [320, 1363]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = page.locator("main article").filter({ has: page.getByRole("link", { name: /^Explore (Technology|Marketing|AI|Data) services$/ }) });
+    await expect(cards).toHaveCount(4);
+    for (const card of await cards.all()) {
+      const description = card.locator("p").first();
+      await expect(description).toBeVisible();
+      expect(await description.evaluate(p => p.scrollHeight <= p.clientHeight + 1 && parseFloat(getComputedStyle(p).fontSize) >= 16)).toBe(true);
+      if (width > 1200) expect((await card.boundingBox())?.width).toBeGreaterThan(350);
+    }
+    await expect(page.locator("[data-footer-consultation]")).toBeHidden();
+    await expect(page.locator("#home-consultation a")).toHaveCount(2);
+  }
+  const goal = page.getByText("Reach the right customers", { exact: true });
+  await goal.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('details[name="project-goals"][open] a')).toHaveAttribute("href", "/services/marketing");
+});

@@ -35,8 +35,7 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
-            Arazi Digital Media brings together technology, marketing, applied AI and data to help
-            organizations build platforms, reach customers, improve workflows and make more informed decisions.
+            Arazi Digital Media builds websites and apps, helps customers find them, and connects the tools your team uses to follow up, learn and improve.
           </p>
 
           <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -49,10 +48,10 @@ export default function Hero() {
             </Link>
 
             <Link
-              href="/portfolio"
+              href="/consultation" prefetch={false}
               className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-semibold text-slate-100 transition-colors hover:bg-white/10"
             >
-              See Our Work
+              Discuss Your Project
             </Link>
           </div>
 
