@@ -822,9 +822,14 @@ test("campaign art, format, motion and consultation grid", async ({ page }) => {
   await expect(studio.getByText("Stay for the stars.")).toBeVisible();
   await studio.getByRole("button", { name: "Social story" }).click();
   await expect(studio.locator("[data-story=true]")).toBeVisible();
-  await expect(studio.locator("svg g").first()).not.toHaveCSS("transition-duration", "0s");
+  const sunDurationMs = () => studio.locator("svg g").first().evaluate((sun) => {
+    const duration = getComputedStyle(sun).transitionDuration;
+    return parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
+  });
+  await expect.poll(sunDurationMs).toBeGreaterThan(100);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(studio.locator("svg g").first()).toHaveCSS("transition-duration", "0s");
+  // Global reduced-motion styles use 0.01ms, serialized as 1e-05s in Chromium.
+  await expect.poll(sunDurationMs).toBeLessThanOrEqual(0.01);
   await expect(page.locator("#home-consultation > div[aria-hidden=true]")).toHaveCSS("background-image", /linear-gradient/);
   await page.setViewportSize({ width: 320, height: 800 });
   await studio.getByRole("button", { name: "Alpine" }).click();
