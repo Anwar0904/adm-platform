@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   // Allows validation builds to avoid colliding with an active .next dev server.
   distDir: process.env.ADM_NEXT_DIST_DIR || ".next",
   images: {
+    qualities: [65, 75],
     remotePatterns: imageRemotePatterns,
   },
   turbopack: {

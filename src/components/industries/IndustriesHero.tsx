@@ -67,7 +67,8 @@ export default function IndustriesHero() {
                                 alt="Industries"
                                 width={900}
                                 height={700}
-                                sizes="(min-width: 1024px) 50vw, 100vw"
+                                sizes="(min-width: 1024px) 50vw, calc(100vw - 2rem)"
+                                quality={65}
                                 loading="eager"
                                 fetchPriority="high"
                                 className="h-[600px] w-full object-cover"
