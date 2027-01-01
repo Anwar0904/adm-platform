@@ -119,7 +119,7 @@ function Portrait({ member }: { member: DirectoryMember }) {
     const [failedSource, setFailedSource] = useState<string>();
 
     return (
-        <div className="relative aspect-[4/4.6] overflow-hidden bg-[#0b1a2c]">
+        <div className="relative mx-auto aspect-[4/5] w-full max-w-[320px] overflow-hidden md:mx-0 md:max-w-[360px] bg-[#0b1a2c]">
             {source && source !== failedSource ? (
                 <Image
                     src={source}
@@ -128,10 +128,10 @@ function Portrait({ member }: { member: DirectoryMember }) {
                         `${member.name}, ${member.designation}`
                     }
                     fill
-                    sizes="(max-width: 767px) calc(100vw - 2.5rem), (max-width: 1280px) 38vw, 430px"
+                    sizes="(max-width: 359px) calc(100vw - 2.5rem), (max-width: 767px) 320px, (max-width: 1060px) 36vw, 360px"
                     unoptimized
                     onError={() => setFailedSource(source)}
-                    className="object-cover"
+                    className="object-contain object-center"
                 />
             ) : (
                 <div
