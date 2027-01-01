@@ -60,6 +60,20 @@ test("rejects loopback MongoDB, insecure Redis, and a short rate-limit key", () 
   assert.ok(issues.some((issue) => issue.includes("at least 32 UTF-8 bytes")));
 });
 
+test("allows loopback MongoDB only for the explicit isolated production Lighthouse fixture", () => {
+  const issues = validateDeploymentEnvironment({
+    ...validDeploymentEnvironment,
+    MONGODB_URI: "mongodb://127.0.0.1:27018/adm-lighthouse-fixtures",
+    MONGODB_DB: "adm-lighthouse-fixtures",
+    ADM_LIGHTHOUSE_FIXTURES: "1",
+    NODE_ENV: "production",
+    VERCEL: undefined,
+    VERCEL_ENV: undefined,
+  });
+
+  assert.ok(!issues.some((issue) => issue.includes("loopback MongoDB")));
+});
+
 test("requires Vercel to expose its deployment environment for Preview protections", () => {
   const issues = validateDeploymentEnvironment({
     ...validDeploymentEnvironment,

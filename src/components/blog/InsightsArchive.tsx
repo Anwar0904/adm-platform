@@ -31,6 +31,7 @@ function formatDate(value?: string) {
 
 export default function InsightsArchive({ blogs, page, totalPages, error }: InsightsArchiveProps) {
   const pagination = getBlogPaginationHrefs(page, totalPages);
+  const priorityImageIndex = blogs.findIndex((blog) => Boolean(blog.featuredImage));
   return (
     <section className="section-shell bg-slate-950/80">
       <div className="container px-4 sm:px-6 lg:px-8">
@@ -60,7 +61,7 @@ export default function InsightsArchive({ blogs, page, totalPages, error }: Insi
                   <Link href={`/blogs/${blog.slug}`} className="block" aria-label={`Read ${blog.title}`}>
                     <div className="relative h-44 overflow-hidden sm:h-48 lg:h-52">
                       {blog.featuredImage ? (
-                        <Image src={blog.featuredImage} alt={blog.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} className="object-cover transition duration-700 group-hover:scale-105" />
+                        <Image src={blog.featuredImage} alt={blog.title} fill sizes="(max-width: 640px) calc(100vw - 3.5rem), (max-width: 1024px) 50vw, 33vw" loading={index === priorityImageIndex ? "eager" : "lazy"} fetchPriority={index === priorityImageIndex ? "high" : undefined} className="object-cover transition duration-700 group-hover:scale-105" />
                       ) : (
                         <div aria-hidden="true" className="flex h-full items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950">
                           <Newspaper className="h-10 w-10 text-emerald-300/80" strokeWidth={1.4} />
