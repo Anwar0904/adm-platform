@@ -1,9 +1,11 @@
+import motion from "./studio.module.css";
 import Link from "@/components/layout/PublicRouteLink";
 import ui from "./editorial.module.css";
 
 export default function CallToActionSection() {
   return (
-    <section id="home-consultation" className={`${ui.band} ${ui.spotlight} text-center`}>
+    <section id="home-consultation" className={`${ui.band} ${motion.cta} text-center`}>
+      <div aria-hidden="true" className={motion.grid} />
       <h2>Let’s discuss your project.</h2>
       <p className="mx-auto">Tell us what you’re building or show us where things get difficult. A few sentences are enough to start.</p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-6">

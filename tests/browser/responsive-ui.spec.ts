@@ -788,10 +788,12 @@ test("homepage cards, project goals and consultation work at both widths", async
     await expect(page.locator("[data-footer-consultation]")).toBeHidden();
     await expect(page.locator("#home-consultation a")).toHaveCount(2);
   }
-  const goal = page.getByText("Reach the right customers", { exact: true });
-  await goal.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator('details[name="project-goals"][open] a')).toHaveAttribute("href", "/services/marketing");
+  const planner = page.locator("#project-brief");
+  await planner.getByRole("combobox").first().selectOption({ label: "Reach the right customers" });
+  await planner.getByRole("combobox").last().selectOption({ label: "An existing team" });
+  await expect(planner.locator("blockquote")).toContainText("My team needs help");
+  await expect(planner.locator("blockquote")).toContainText("search campaign");
+  await expect(planner.getByRole("link", { name: "Explore marketing" })).toHaveAttribute("href", "/services/marketing");
 });
 
 test("homepage motion respects reduced motion and keyboard focus", async ({ page }) => {
@@ -807,4 +809,25 @@ test("homepage motion respects reduced motion and keyboard focus", async ({ page
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await card.hover();
   await expect(card).not.toHaveCSS("transform", "none");
+});
+
+test("campaign art, format, motion and consultation grid", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const studio = page.getByRole("region", { name: /One campaign/ });
+  const twilight = studio.getByRole("button", { name: "Twilight" });
+  await twilight.focus();
+  await page.keyboard.press("Enter");
+  await expect(twilight).toHaveAttribute("aria-pressed", "true");
+  await expect(studio.getByText("Stay for the stars.")).toBeVisible();
+  await studio.getByRole("button", { name: "Social story" }).click();
+  await expect(studio.locator("[data-story=true]")).toBeVisible();
+  await expect(studio.locator("svg g").first()).not.toHaveCSS("transition-duration", "0s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(studio.locator("svg g").first()).toHaveCSS("transition-duration", "0s");
+  await expect(page.locator("#home-consultation > div[aria-hidden=true]")).toHaveCSS("background-image", /linear-gradient/);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await studio.getByRole("button", { name: "Alpine" }).click();
+  await expect(studio.getByText("A little further from the road.")).toBeVisible();
+  await expectNoDocumentOverflow(page);
 });

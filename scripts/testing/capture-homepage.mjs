@@ -24,6 +24,16 @@ try {
     assert.ok(await page.locator('main a[href^="/industries/"]').count() > 0);
     assert.ok(await page.locator('section[aria-labelledby="explore-services-heading"] article').count() > 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    // Record a real transition with motion enabled as well as the reduced-motion stills.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const studio = page.locator('section[aria-labelledby="example-heading"]');
+    await studio.getByRole("button", { name: "Twilight" }).click();
+    const moving = await studio.evaluate(node => node.getAnimations({ subtree: true }).length);
+    assert.ok(moving > 0, "Expected the artwork to animate");
+    await studio.getByRole("button", { name: "Social story" }).click();
+    await studio.evaluate(node => Promise.allSettled(node.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    await studio.screenshot({ path: join(directory, `twilight-${width}.png`) });
+    await page.locator("#home-consultation").screenshot({ path: join(directory, `grid-${width}.png`) });
     await page.close();
   }
 } finally {

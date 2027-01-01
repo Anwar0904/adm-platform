@@ -45,7 +45,7 @@ export function Technology() {
             ["The pages you read", "Next.js and React let us serve the page content first and add interaction where you need it, like the navigation menu."],
             ["The stories we publish", "Our editors manage services, articles and team profiles in a content library backed by MongoDB."],
             ["The enquiry you send", "We save the enquiry before sending email through Resend. If email is delayed, the team can still find your message."],
-          ].map(([title, detail]) => <div key={title} className="border-t border-white/20 pt-6"><h3>{title}</h3><p>{detail}</p></div>)}
+          ].map(([title, detail]) => <div data-reveal key={title} className="border-t border-white/20 pt-6"><h3>{title}</h3><p>{detail}</p></div>)}
         </div>
       </div>
     </section>

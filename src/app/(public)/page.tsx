@@ -31,17 +31,17 @@ export default async function HomePage() {
       {publicProofVisibility.homepageClientLogos && <TrustedCompanies />}
       <HomeMotion>
         <ServicesSection />
+        <PortfolioSection />
         <FeaturedCmsServices />
         {publicProofVisibility.homepageMetrics && <StatsSection />}
         <Specialties />
-        <Goals />
         <Industries />
-        <PortfolioSection />
         <ProcessSection />
         <Technology />
         <People />
         {publicProofVisibility.homepageTestimonials && <TestimonialsSection />}
         <LatestBlogsSection />
+        <Goals />
         <FaqSection />
         <CallToActionSection />
       </HomeMotion>

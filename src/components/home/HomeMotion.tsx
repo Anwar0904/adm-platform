@@ -20,15 +20,15 @@ export default function HomeMotion({ children }: { children: ReactNode }) {
         observer.unobserve(node);
         if (node.matches(":focus-within") || entry.boundingClientRect.top < 0) continue;
         const animation = node.animate(
-          [{ opacity: 0.45, translate: "0 14px" }, { opacity: 1, translate: "0 0" }],
-          { duration: 460, delay: Math.min(order++, 2) * 55, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }
+          [{ opacity: 0.25, translate: "0 26px" }, { opacity: 1, translate: "0 0" }],
+          { duration: 620, delay: Math.min(order++, 2) * 85, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }
         );
         active.add(animation);
         animation.onfinish = () => active.delete(animation);
       }
     }, { rootMargin: "0px 0px -24px 0px" });
 
-    container.querySelectorAll("[data-reveal], section h2").forEach(node => observer.observe(node));
+    container.querySelectorAll("[data-reveal], section h2, section ol > li").forEach(node => observer.observe(node));
     const stop = () => {
       observer.disconnect();
       active.forEach(animation => animation.cancel());
