@@ -137,6 +137,8 @@ test("service capability links have descriptive visible names on mobile and desk
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const capability of ["Technology", "Marketing", "AI", "Data"]) {
+      const name = capability === "AI" ? "Artificial Intelligence" : capability === "Data" ? "Data & Intelligence" : capability;
+      await page.locator('section[aria-labelledby="capabilities-title"]').getByRole("button", { name }).click();
       const link = page.getByRole("link", { name: `Explore ${capability} services` }).first();
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", `/services/${capability.toLowerCase()}`);
@@ -840,5 +842,8 @@ test("campaign art, format, motion and consultation grid", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await studio.getByRole("button", { name: "Alpine" }).click();
   await expect(studio.getByText("A little further from the road.")).toBeVisible();
+  const step = page.locator("[data-step]").filter({hasText:"Develop"});
+  await step.click();
+  await expect(step).toHaveAttribute("aria-pressed","true");
   await expectNoDocumentOverflow(page);
 });
