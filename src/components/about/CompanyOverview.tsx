@@ -1,8 +1,10 @@
 import Link from "@/components/layout/PublicRouteLink";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
 import CompanyVideo from "@/components/about/CompanyVideo";
 import {
+    corporateFilm,
     companyCapabilities,
     companyContent,
     companyMediaPoster,
@@ -50,17 +52,46 @@ export default function CompanyOverview() {
                     </div>
 
                     <div className="mt-10 grid items-center gap-8 sm:mt-14 lg:grid-cols-[1.45fr_0.75fr] lg:gap-16">
-                        <CompanyVideo
-                            poster={companyMediaPoster}
-                            label="Company overview"
-                        />
+                        <div id="corporate-film" className="relative aspect-video min-h-[200px] w-full min-w-0 overflow-hidden rounded-2xl bg-black ring-1 ring-white/15 focus-within:ring-2 focus-within:ring-cyan-300">
+                            {/* Keep the poster visible while the native click-to-play controls load. */}
+                            <Image
+                                src={corporateFilm.thumbnailUrl}
+                                alt={corporateFilm.posterAlt}
+                                fill
+                                unoptimized
+                                loading="lazy"
+                                className="object-cover"
+                            />
+                            <iframe
+                                className="absolute inset-0 h-full w-full border-0"
+                                title={corporateFilm.title}
+                                src={corporateFilm.embedUrl}
+                                loading="lazy"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                allow="encrypted-media; picture-in-picture; fullscreen"
+                                allowFullScreen
+                            />
+                        </div>
                         <div className="max-w-xl lg:py-8">
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-text-soft">
                                 Arazi Digital Media
                             </p>
-                            <p className="mt-5 text-lg leading-8 text-text-muted sm:text-xl sm:leading-9">
-                                {companyContent.overviewCompanyDescription}
+                            <h3 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                                Watch Our Corporate Film
+                            </h3>
+                            <p className="mt-5 text-lg leading-8 text-text-muted">
+                                {corporateFilm.description}
                             </p>
+                            <a
+                                className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-300 underline-offset-4 hover:underline focus-visible:outline-2"
+                                href={corporateFilm.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Watch on YouTube
+                                <ArrowUpRight size={18} aria-hidden="true" />
+                                <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
                         </div>
                     </div>
                 </div>

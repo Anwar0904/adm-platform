@@ -6,8 +6,6 @@ export const companyContent = {
     overviewHeading: "Building What's Next for the Digital Economy.",
     overviewDescription:
         "We bring technology, marketing, artificial intelligence and data together as connected capabilities to address evolving digital challenges.",
-    overviewCompanyDescription:
-        "Arazi Digital Media brings together Technology, Marketing, AI and Data as connected capabilities.",
     selectedWorkHeading: "IDEAS INTO ACTION",
     selectedWork:
         "Explore work published in ADM's portfolio. No unverified project outcomes, client claims or performance statistics are presented here.",
@@ -56,3 +54,14 @@ export const companyCapabilities = [
         mediaPosition: "right",
     },
 ] as const;
+
+const filmId = "M4c_lUHdhUQ";
+
+export const corporateFilm = {
+    title: "Arazi Digital Media — Official Corporate Brand Film",
+    description: "See how Arazi Digital Media brings technology, marketing, AI and data together to build what’s next for the digital economy.",
+    posterAlt: "Arazi Digital Media corporate film — Building What's Next for the Digital Economy",
+    url: `https://www.youtube.com/watch?v=${filmId}`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${filmId}?autoplay=0&controls=1&playsinline=1&cc_load_policy=1&cc_lang_pref=en&hl=en`,
+    thumbnailUrl: `https://i.ytimg.com/vi/${filmId}/hqdefault.jpg`,
+} as const;

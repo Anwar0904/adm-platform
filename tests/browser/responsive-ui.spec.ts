@@ -890,3 +890,42 @@ test("homepage scroll sequences pin, advance, reverse and release", async ({ pag
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator('[data-pinned="true"]')).toHaveCount(0);
 });
+
+test("Our Company embeds one paused film in Company Overview and publishes matching metadata", async ({ page }) => {
+  // Keep third-party playback and tracking out of CI.
+  await page.route("https://www.youtube-nocookie.com/**", route => route.fulfill({ contentType: "text/html", body: "<html></html>" }));
+  await page.route("https://i.ytimg.com/**", route => route.fulfill({ status: 204 }));
+  await page.goto("/about", { waitUntil: "domcontentloaded" });
+  const title = "Our Company | Technology, Marketing, AI & Data | ADM";
+  const description = "Discover Arazi Digital Media, bringing technology, marketing, AI and data together to build what's next for the digital economy.";
+  await expect(page).toHaveTitle(title);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", description);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description);
+  const overview = page.locator('section[aria-labelledby="company-overview-heading"]');
+  await expect(overview.getByRole("heading", { name: "Watch Our Corporate Film" })).toBeVisible();
+  await expect(page.locator('iframe[src*="M4c_lUHdhUQ"]')).toHaveCount(1);
+  const frame = overview.locator("iframe");
+  const name = "Arazi Digital Media — Official Corporate Brand Film";
+  await expect(frame).toHaveAttribute("title", name);
+  await expect(frame).toHaveAttribute("loading", "lazy");
+  const src = new URL((await frame.getAttribute("src"))!);
+  expect(src.origin + src.pathname).toBe("https://www.youtube-nocookie.com/embed/M4c_lUHdhUQ");
+  expect(src.searchParams.get("autoplay")).toBe("0");
+  expect(src.searchParams.get("cc_load_policy")).toBe("1");
+  expect(src.searchParams.get("cc_lang_pref")).toBe("en");
+  const url = "https://www.youtube.com/watch?v=M4c_lUHdhUQ";
+  await expect(overview.getByRole("link", {name: /Watch on YouTube/})).toHaveAttribute("href", url);
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const films = scripts.map(data => JSON.parse(data)).filter(data => data["@type"] === "VideoObject");
+  expect(films).toHaveLength(1);
+  expect(films[0]).toMatchObject({name, url, embedUrl:src.href, thumbnailUrl:"https://i.ytimg.com/vi/M4c_lUHdhUQ/hqdefault.jpg"});
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(frame).toBeVisible();
+    const box = await frame.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(200);
+    expect(box?.width).toBeGreaterThanOrEqual(200);
+    await expectNoDocumentOverflow(page);
+  }
+});
