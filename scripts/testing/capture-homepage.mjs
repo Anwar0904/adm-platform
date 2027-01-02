@@ -15,8 +15,14 @@ try {
     for (const section of await page.locator("main section").all()) {
       await section.scrollIntoViewIfNeeded();
     }
-    await page.evaluate(async () => {
-      await Promise.all([...document.images].map(image => image.decode().catch(() => null)));
+    // A card can be off the horizontal edge even after its section has scrolled into view.
+    // Request all thumbnails only in this screenshot context, separate from Lighthouse.
+    console.log("Preparing homepage capture at", width);
+    await page.evaluate(() => {
+      for (const image of document.images) image.loading = "eager";
+    });
+    await page.waitForFunction(() => Array.from(document.images).every(image => image.complete), null, {timeout: 20000});
+    await page.evaluate(() => {
       window.scrollTo(0, 0);
     });
     await page.screenshot({ path: join(directory, `home-${width}.png`), fullPage: true });
@@ -31,9 +37,19 @@ try {
     const moving = await studio.evaluate(node => node.getAnimations({ subtree: true }).length);
     assert.ok(moving > 0, "Expected the artwork to animate");
     await studio.getByRole("button", { name: "Social story" }).click();
-    await studio.evaluate(node => Promise.allSettled(node.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    await page.waitForFunction(() => {
+      const studio = document.querySelector('section[aria-labelledby="example-heading"]');
+      return studio && !studio.getAnimations({subtree:true}).some(a => a.playState === "running");
+    }, null, {timeout: 5000});
     await studio.screenshot({ path: join(directory, `twilight-${width}.png`) });
     await page.locator("#home-consultation").screenshot({ path: join(directory, `grid-${width}.png`) });
+    const gallery = page.getByRole("group", {name: "services", exact: true});
+    const next = gallery.getByRole("button", { name: "Next services" });
+    if (width === 390 && await next.isEnabled() && await next.isVisible()) {
+      await next.click();
+      await gallery.getByRole("button", {name:"Previous services"}).click({timeout:5000});
+    }
+    console.log("Captured homepage at", width);
     await page.close();
   }
 } finally {
