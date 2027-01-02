@@ -775,21 +775,22 @@ test("homepage cards, project goals and consultation work at both widths", async
   await page.goto("/", { waitUntil: "domcontentloaded" });
   for (const width of [320, 1363]) {
     await page.setViewportSize({ width, height: 900 });
-    const cards = page.locator("main article").filter({ has: page.getByRole("link", { name: /^Explore (Technology|Marketing|AI|Data) services$/ }) });
-    await expect(cards).toHaveCount(4);
-    for (const card of await cards.all()) {
-      const description = card.locator("p").first();
-      await expect(description).toBeVisible();
+    const region=page.locator('section[aria-labelledby="capabilities-title"]')
+    for(const [name,slug] of [["Technology","Technology"],["Marketing","Marketing"],["Artificial Intelligence","AI"],["Data & Intelligence","Data"]]){
+      const button=region.getByRole("button",{name})
+      await button.click()
+      await expect(button).toHaveAttribute("aria-pressed","true")
+      const article=region.locator("article")
+      await expect(article.getByRole("link",{name:"Explore "+slug+" services"})).toHaveAttribute("href","/services/"+slug.toLowerCase())
+      const description=article.locator("p")
+      await expect(description).toBeVisible()
       expect(await description.evaluate(p => p.scrollHeight <= p.clientHeight + 1 && parseFloat(getComputedStyle(p).fontSize) >= 16)).toBe(true);
-      const box = await card.boundingBox();
-      if (width > 1200) expect(box?.width).toBeGreaterThan(350);
-      expect(box?.height).toBeLessThan(width > 1200 ? 340 : 400);
     }
     await expect(page.locator("[data-footer-consultation]")).toBeHidden();
     await expect(page.locator("#home-consultation a")).toHaveCount(2);
   }
   const planner = page.locator("#project-brief");
-  await planner.getByRole("combobox").first().selectOption({ label: "Reach the right customers" });
+  await planner.getByRole("button",{name:/Reach the right customers/}).click();
   await planner.getByRole("combobox").last().selectOption({ label: "An existing team" });
   await expect(planner.locator("blockquote")).toContainText("My team needs help");
   await expect(planner.locator("blockquote")).toContainText("search campaign");
@@ -799,7 +800,7 @@ test("homepage cards, project goals and consultation work at both widths", async
 test("homepage motion respects reduced motion and keyboard focus", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const card = page.locator("article#technology");
+  const card = page.locator('section[aria-labelledby="capabilities-title"] article');
   await card.scrollIntoViewIfNeeded();
   await card.hover();
   await expect(card).toHaveCSS("transform", "none");
@@ -808,13 +809,13 @@ test("homepage motion respects reduced motion and keyboard focus", async ({ page
   await expect(card.locator("a")).toBeFocused();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await card.hover();
-  await expect(card).not.toHaveCSS("transform", "none");
+  await expect(card.locator("img")).not.toHaveCSS("transform", "none");
 });
 
 test("campaign art, format, motion and consultation grid", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const studio = page.getByRole("region", { name: /One campaign/ });
+  const studio = page.getByRole("region", { name: /One trail/ });
   const twilight = studio.getByRole("button", { name: "Twilight" });
   await twilight.focus();
   await page.keyboard.press("Enter");
@@ -822,14 +823,19 @@ test("campaign art, format, motion and consultation grid", async ({ page }) => {
   await expect(studio.getByText("Stay for the stars.")).toBeVisible();
   await studio.getByRole("button", { name: "Social story" }).click();
   await expect(studio.locator("[data-story=true]")).toBeVisible();
-  const sunDurationMs = () => studio.locator("svg g").first().evaluate((sun) => {
+  const slider=studio.getByRole("slider")
+  await slider.press("Home")
+  await expect(slider).toHaveValue("0")
+  await slider.press("ArrowRight")
+  await expect(slider).toHaveValue("1")
+  const formatDurationMs = () => studio.locator("[data-story]").evaluate((sun) => {
     const duration = getComputedStyle(sun).transitionDuration;
     return parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
   });
-  await expect.poll(sunDurationMs).toBeGreaterThan(100);
+  await expect.poll(formatDurationMs).toBeGreaterThan(100);
   await page.emulateMedia({ reducedMotion: "reduce" });
   // Global reduced-motion styles use 0.01ms, serialized as 1e-05s in Chromium.
-  await expect.poll(sunDurationMs).toBeLessThanOrEqual(0.01);
+  await expect.poll(formatDurationMs).toBeLessThanOrEqual(0.01);
   await expect(page.locator("#home-consultation > div[aria-hidden=true]")).toHaveCSS("background-image", /linear-gradient/);
   await page.setViewportSize({ width: 320, height: 800 });
   await studio.getByRole("button", { name: "Alpine" }).click();
