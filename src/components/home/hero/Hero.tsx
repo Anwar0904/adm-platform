@@ -1,3 +1,4 @@
+import motion from "../studio.module.css";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -35,13 +36,12 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
-            Arazi Digital Media brings together technology, marketing, applied AI and data to help
-            organizations build platforms, reach customers, improve workflows and make more informed decisions.
+            Arazi Digital Media builds websites and apps, helps customers find them, and connects the tools your team uses to follow up, learn and improve.
           </p>
 
           <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
             <Link
-              href="/services"
+              href="#capabilities-title"
               className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/30 transition-transform duration-200 hover:-translate-y-0.5"
             >
               Explore Our Capabilities
@@ -49,10 +49,10 @@ export default function Hero() {
             </Link>
 
             <Link
-              href="/portfolio"
+              href="#project-brief"
               className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-semibold text-slate-100 transition-colors hover:bg-white/10"
             >
-              See Our Work
+              Build a project brief
             </Link>
           </div>
 
@@ -62,7 +62,7 @@ export default function Hero() {
         </div>
 
         {/* ---------------- RIGHT: image collage ---------------- */}
-        <div className="relative mx-auto h-[470px] w-full max-w-[500px] sm:h-[560px] lg:mx-0 lg:h-[620px] lg:max-w-none">
+        <div className={`${motion.collage} relative mx-auto h-[470px] w-full max-w-[500px] sm:h-[560px] lg:mx-0 lg:h-[620px] lg:max-w-none`}>
           {/* dashed connector line */}
           <svg
             className="pointer-events-none absolute bottom-2 left-2 h-28 w-28 -z-10 opacity-80 sm:h-36 sm:w-36"
@@ -129,6 +129,7 @@ export default function Hero() {
           <FloatingCard
             className="left-[6%] top-[2%] w-[38%] sm:w-[38%]"
             icon={<Sparkles size={18} />}
+            href="/services/ai"
             title="AI Automation"
             subtitle="Smarter Workflows"
           />
@@ -137,6 +138,7 @@ export default function Hero() {
           <FloatingCard
             className="right-[-2%] top-[32%] w-[36%] sm:w-[36%]"
             icon={<BarChart3 size={18} />}
+            href="/services/data"
             title="Data Insights"
             subtitle="Informed Decisions"
           />
@@ -145,6 +147,7 @@ export default function Hero() {
           <FloatingCard
             className="bottom-[10%] left-[24%] w-[45%] sm:w-[46%]"
             icon={<Code2 size={18} />}
+            href="/services/technology"
             title="Custom Software"
             subtitle="Built for Scale"
           />
@@ -161,28 +164,29 @@ function FloatingCard({
   className = "",
   icon,
   title,
-  titleClassName = "text-slate-900",
+  href,
   subtitle,
 }: {
   className?: string;
   icon: React.ReactNode;
   title: string;
-  titleClassName?: string;
+  href: string;
   subtitle: string;
 }) {
   return (
-    <div
-      className={`absolute z-20 flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3.5 shadow-xl shadow-blue-900/30 backdrop-blur-md ${className}`}
+    <Link href={href} prefetch={false}
+      className={`${motion.tag} ${className}`}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-cyan-300">
+      <span aria-hidden="true">
         {icon}
       </span>
       <span className="min-w-0">
-        <span className={`block text-base font-bold leading-tight ${titleClassName}`}>
+        <span className="block font-semibold leading-tight">
           {title}
         </span>
-        <span className="block text-xs font-medium text-slate-300">{subtitle}</span>
+        <span className="mt-1 hidden text-xs font-medium text-slate-300 sm:block">{subtitle}</span>
       </span>
-    </div>
+      <ArrowRight aria-hidden="true" size={15} />
+    </Link>
   );
 }

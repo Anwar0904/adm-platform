@@ -1,98 +1,97 @@
-import {
-  Search,
-  PenTool,
-  Code2,
-  Rocket,
-  TrendingUp,
-} from "lucide-react";
+"use client";
+import { useEffect, useRef, useState } from "react";
+import css from "./interactive.module.css";
+import ui from "./editorial.module.css";
 
 const steps = [
-  {
-    icon: Search,
-    title: "Discover",
-    description:
-      "We understand your business, goals, users, and challenges before writing a single line of code.",
-  },
-  {
-    icon: PenTool,
-    title: "Design",
-    description:
-      "We create intuitive UI/UX prototypes with modern interaction design focused on real user needs.",
-  },
-  {
-    icon: Code2,
-    title: "Develop",
-    description:
-      "We build robust full-stack solutions using modern technologies, AI-assisted engineering, and scalable architecture.",
-  },
-  {
-    icon: Rocket,
-    title: "Deploy",
-    description:
-      "We take your product to production with reliable deployment, cloud infrastructure, monitoring, and optimization.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Scale",
-    description:
-      "We continuously optimize performance, analyze results, and improve features as your business grows.",
-  },
+  [
+    "Discover",
+    "We agree on the problem, who it affects and how we’ll know we’ve solved it. You get a brief everyone can refer to.",
+  ],
+  ["Define", "Agree on the first release, the decisions it depends on and how to measure success."],
+  [
+    "Design",
+    "Try the key screens in a prototype and tell us what feels awkward while changes are still inexpensive.",
+  ],
+  [
+    "Develop",
+    "Review working features as they take shape, including the handoffs between your site and existing tools.",
+  ],
+  [
+    "Launch",
+    "Check the journeys customers depend on, agree on a release plan and walk through the controls your team will use.",
+  ],
+  [
+    "Improve",
+    "Compare real usage with the original brief. Choose the next change based on where people still need help.",
+  ],
 ];
 
+const sketches = [
+  <g key="0">
+    <path d="M60 58h210M60 82h150M60 106h190M60 130h86" />
+  </g>,
+  <g key="1">
+    <path d="M140 45h60v30h-60zM170 75v20M70 115V95h200v20M170 95v20M40 115h60v30H40zM140 115h60v30h-60zM240 115h60v30h-60z" />
+  </g>,
+  <g key="2">
+    <path d="M24 48h125v100H24zM24 48l125 100M24 148 149 48M175 65h130M175 85h100M175 120h70v18h-70z" />
+  </g>,
+  <g key="3">
+    <path d="M121 64 81 100l40 35M220 64l40 36-40 35M184 53l-28 92" />
+  </g>,
+  <g key="4">
+    <circle cx="170" cy="99" r="53" />
+    <path d="M140 96l22 22 40-43" />
+  </g>,
+  <g key="5">
+    <path d="M35 55v88h270M45 129l54-43 66 20 62-52 42 16 35-24" />
+  </g>,
+];
 export default function ProcessSection() {
+  const [step, select] = useState(0);
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!list.current || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          if (e.isIntersecting && window.matchMedia("(min-width:900px)").matches)
+            select(Number(e.target.getAttribute("data-step")));
+      },
+      { rootMargin: "-38% 0px -40% 0px" },
+    );
+    list.current.querySelectorAll("button").forEach((b) => observer.observe(b));
+    return () => observer.disconnect();
+  }, []);
   return (
-    <section className="section-shell">
-      <div className="section-content">
-        {/* Heading */}
-        <div className="mx-auto mb-14 max-w-3xl text-center sm:mb-16 lg:mb-20">
-          <span className="section-kicker">
-            ADM Methodology
-          </span>
-
-          <h2 className="section-title">
-            Our Execution Blueprint
-          </h2>
-
-          <p className="section-copy">
-            Every successful digital product follows a structured process.
-            Here&apos;s how ADM transforms ideas into intelligent solutions.
-          </p>
-        </div>
-
-        {/* Process */}
-        <div className="relative">
-          {/* Desktop connecting line */}
-          <div className="absolute left-[10%] right-[10%] top-8 hidden h-px bg-slate-200 lg:block" />
-
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6 xl:gap-10">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-
-              return (
-                <article
-                  key={step.title}
-                  className="group relative rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:p-6 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:hover:translate-y-0 lg:hover:shadow-none"
-                >
-                  {/* Icon */}
-                  <div className="relative z-10 mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg transition-transform duration-300 group-hover:scale-105 sm:h-16 sm:w-16">
-                    <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
-                  </div>
-
-                  <div className="mb-2 text-xs font-bold tracking-wider text-blue-600 sm:text-sm">
-                    STEP {String(index + 1).padStart(2, "0")}
-                  </div>
-
-                  <h3 className="mb-3 text-xl font-bold text-slate-900 sm:text-2xl">
-                    {step.title}
-                  </h3>
-
-                  <p className="text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
-                    {step.description}
-                  </p>
-                </article>
-              );
-            })}
+    <section className={ui.band} aria-labelledby="process-heading">
+      <div className={`${ui.wrap} ${ui.split}`}>
+        <div className={css.sticky}>
+          <span className={ui.label}>How we work</span>
+          <h2 id="process-heading">From first sketch to launch.</h2>
+          <div className={css.drawing}>
+            <svg viewBox="0 0 340 175" fill="none" stroke="#7adfff" strokeWidth="2" aria-hidden="true">
+              <rect x="3" y="3" width="334" height="169" rx="9" />
+              <path d="M4 26h332M14 15h4m5 0h4m5 0h4" />
+              <g key={step}>{sketches[step]}</g>
+            </svg>
           </div>
+        </div>
+        <div ref={list}>
+          {steps.map(([name, description], i) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={i === step}
+              className={css.step}
+              data-step={i}
+              onClick={() => select(i)}
+            >
+              <strong>{name}</strong>
+              <span>{description}</span>
+            </button>
+          ))}
         </div>
       </div>
     </section>

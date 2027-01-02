@@ -125,7 +125,7 @@ jobs:
 
   adm-024-lighthouse:
     name: Isolated production Lighthouse matrix
-    if: github.event_name == 'pull_request' && github.head_ref == 'fix/adm-024-platform-quality-foundation'
+    if: github.event_name == 'pull_request' && (github.head_ref == 'fix/adm-024-platform-quality-foundation' || github.head_ref == 'feat/adm-025-homepage')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     services:
@@ -181,6 +181,21 @@ jobs:
         run: npx tsx scripts/performance/seed-lighthouse-fixtures.ts
       - name: Build production app with isolated fixture data
         run: npm run build
+      - name: Check the homepage with published fixtures
+        if: github.head_ref == 'feat/adm-025-homepage'
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3104 > "$RUNNER_TEMP/homepage.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 12 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://127.0.0.1:3104/ > /dev/null
+          node scripts/testing/capture-homepage.mjs
+      - name: Save responsive homepage previews
+        if: github.head_ref == 'feat/adm-025-homepage' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepage-previews
+          path: ${{ runner.temp }}/homepage-previews/
+          retention-days: 14
       - name: Run all 30 sequential Lighthouse measurements
         run: |
           npm run start -- --hostname 127.0.0.1 --port 3000 > "$RUNNER_TEMP/adm-lighthouse-next.log" 2>&1 &

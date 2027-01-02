@@ -1,29 +1,105 @@
+import { Gallery } from "../Discovery";
+import Image from "next/image";
+import css from "../interactive.module.css";
+import ui from "../editorial.module.css";
 import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CmsMediaImage } from "@/components/media/CmsMediaImage";
 import { connectDB } from "@/lib/db";
 import PublicContentService from "@/services/public-content.service";
 
 export default async function FeaturedCmsServices() {
-  let services: Array<{ title: string; slug: string; shortDescription: string; featuredImage?: { url?: string; alt?: string } | null }> = [];
+  let services: Array<{
+    title: string;
+    slug: string;
+    shortDescription: string;
+    featuredImage?: { url?: string; alt?: string } | null;
+  }> = [];
   let unavailable = false;
   try {
     await connectDB();
-    services = await PublicContentService.getFeaturedServices(6) as unknown as typeof services;
+    services = (await PublicContentService.getFeaturedServices(6)) as unknown as typeof services;
   } catch {
     unavailable = true;
   }
 
-  return <section aria-labelledby="explore-services-heading" className="bg-slate-950 px-4 py-16 text-white sm:px-6 sm:py-20 lg:px-8">
-    <div className="mx-auto max-w-7xl">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-sm font-bold uppercase tracking-[.16em] text-cyan-300">Published services</p><h2 id="explore-services-heading" className="mt-3 text-3xl font-black sm:text-4xl">Explore Our Services</h2><p className="mt-3 max-w-2xl leading-7 text-slate-300">Browse services from ADM&apos;s Technology, Marketing, Artificial Intelligence and Data capabilities.</p></div>
-        <Link href="/services#all-services" className="inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-cyan-300 hover:text-cyan-200">View All Services <ArrowRight aria-hidden="true" size={18} /></Link>
+  return (
+    <section aria-labelledby="explore-services-heading" className={`${ui.band} bg-slate-950`}>
+      <div className={ui.wrap}>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className={ui.label}>Featured services</span>
+            <h2 id="explore-services-heading">What can we build for you?</h2>
+          </div>
+          <Link
+            href="/services#all-services"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 font-semibold text-cyan-300 hover:text-cyan-200"
+          >
+            View All Services <ArrowRight aria-hidden="true" size={18} />
+          </Link>
+        </div>
+        {services.length ? (
+          <Gallery label="services">
+            {services.map((service) => (
+              <article key={service.slug} data-reveal>
+                <div className={css.photo}>
+                  {service.featuredImage?.url ? (
+                    <CmsMediaImage
+                      src={service.featuredImage.url}
+                      alt={service.featuredImage.alt || ""}
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 640px) 80vw, 380px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <Image
+                      alt=""
+                      src={`/home/studio/${service.slug.includes("marketing") ? "d1" : service.slug.includes("app") ? "d0" : "d3"}.webp`}
+                      fill
+                      sizes="(max-width:640px) 80vw, 380px"
+                      className="object-cover"
+                    />
+                  )}
+                </div>
+                <div>
+                  <h3>
+                    <Link href={`/services/${encodeURIComponent(service.slug)}`} className={css.coverLink}>
+                      {service.title} <ArrowRight aria-hidden="true" size={19} />
+                    </Link>
+                  </h3>
+                  <p>{service.shortDescription}</p>
+                </div>
+              </article>
+            ))}
+            {services.length >= 3 && (
+              <article>
+                <div className={css.photo}>
+                  <Image src="/home/studio/d2.webp" alt="" fill sizes="335px" className="object-cover" />
+                </div>
+                <h3>
+                  <Link href="/services#all-services" className={css.coverLink}>
+                    All services
+                  </Link>
+                </h3>
+                <p>Browse the full service catalogue.</p>
+              </article>
+            )}
+          </Gallery>
+        ) : (
+          <div className="mt-9 rounded-2xl border border-dashed border-white/20 p-6 text-slate-300">
+            {unavailable
+              ? "Published services are temporarily unavailable."
+              : "Find a service by the work you need done."}{" "}
+            <Link
+              href="/services#all-services"
+              className="ml-1 font-semibold text-cyan-300 underline underline-offset-4"
+            >
+              View All Services
+            </Link>
+          </div>
+        )}
       </div>
-      {services.length ? <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{services.map((service) => <article key={service.slug} className="overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70">
-        <div className="relative aspect-[16/9] bg-gradient-to-br from-blue-950 via-slate-800 to-cyan-950">{service.featuredImage?.url ? <CmsMediaImage src={service.featuredImage.url} alt={service.featuredImage.alt || service.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" /> : <div className="flex h-full items-center justify-center"><BriefcaseBusiness aria-hidden="true" className="h-12 w-12 text-cyan-200" /></div>}</div>
-        <div className="p-6"><h3 className="text-xl font-bold">{service.title}</h3><p className="mt-3 line-clamp-3 leading-7 text-slate-300">{service.shortDescription}</p><Link href={`/services/${encodeURIComponent(service.slug)}`} className="mt-5 inline-flex min-h-11 items-center font-semibold text-cyan-300 underline-offset-4 hover:underline">Explore {service.title}</Link></div>
-      </article>)}</div> : <div className="mt-9 rounded-2xl border border-dashed border-white/20 p-6 text-slate-300">{unavailable ? "Published services are temporarily unavailable." : "Explore the complete service directory to see ADM’s published offerings."} <Link href="/services#all-services" className="ml-1 font-semibold text-cyan-300 underline underline-offset-4">View All Services</Link></div>}
-    </div>
-  </section>;
+    </section>
+  );
 }

@@ -1,22 +1,76 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+"use client";
+import Image from "next/image";
+import motion from "./interactive.module.css";
+import { useState } from "react";
+import ui from "./editorial.module.css";
+import css from "./studio.module.css";
 
-const disciplines = [
-  { no: "01", title: "Technology", detail: "Products, platforms and integrations" },
-  { no: "02", title: "Marketing", detail: "Digital journeys and communication" },
-  { no: "03", title: "Artificial intelligence", detail: "Useful, carefully scoped applications" },
-  { no: "04", title: "Data", detail: "Clearer signals for better decisions" },
+const directions = [
+  { name: "Sunrise", line: "Beat the sun to the summit.", color: "#ff9965" },
+  { name: "Alpine", line: "A little further from the road.", color: "#66d9bb" },
+  { name: "Twilight", line: "Stay for the stars.", color: "#aca4ff" },
 ];
 
 export default function PortfolioSection() {
+  const [choice, choose] = useState(0);
+  const [story, setStory] = useState(false);
+  const [position, setPosition] = useState(24);
+  const direction = directions[choice];
   return (
-    <section className="section-shell light-panel">
-      <div className="section-content">
-        <div className="grid gap-10 border-b border-slate-700/50 pb-10 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
-          <div><span className="section-kicker">Selected Work</span><h2 className="section-title max-w-3xl">Complex challenges need connected thinking.</h2></div>
-          <div className="max-w-xl lg:justify-self-end"><p className="section-copy mt-0">ADM works across Technology, Marketing, AI and Data. Public project examples are shared only when publication permissions allow.</p><Link href="/portfolio" className="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-cyan-200 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">View selected work<ArrowUpRight size={17} aria-hidden="true"/></Link></div>
+    <section className={`${ui.band} ${css.studio}`} aria-labelledby="example-heading">
+      <div className={`${ui.wrap} ${ui.split} items-center`}>
+        <div>
+          <span className={ui.label}>Interactive concept · Outdoor travel</span>
+          <h2 id="example-heading">
+            One trail.
+            <br />
+            Three stories.
+          </h2>
+          <p>
+            Imagine a local guide launching a new walking tour. Choose a mood, then drag the divider to
+            compare the photograph with the finished design.
+          </p>
+          <div className={css.controls} role="group" aria-label="Art direction">
+            {directions.map(({ name, color }, i) => (
+              <button type="button" key={name} aria-pressed={choice === i} onClick={() => choose(i)}>
+                <i aria-hidden="true" style={{ background: color }} />
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className={css.formats} role="group" aria-label="Campaign format">
+            <button type="button" aria-pressed={!story} onClick={() => setStory(false)}>
+              Website
+            </button>
+            <button type="button" aria-pressed={story} onClick={() => setStory(true)}>
+              Social story
+            </button>
+          </div>
         </div>
-        <div className="mt-8 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-4">{disciplines.map((item) => <div key={item.no} className="flex gap-4 border-b border-slate-700/40 py-5 xl:border-b-0"><span className="pt-1 font-mono text-xs text-cyan-300">{item.no}</span><div><h3 className="font-semibold text-white">{item.title}</h3><p className="mt-1 text-sm text-slate-400">{item.detail}</p></div></div>)}</div>
+
+        <div className={motion.mat} data-reveal>
+          <div className={motion.poster} data-story={story}>
+            <Image
+              key={choice}
+              className={motion.swap}
+              alt=""
+              fill
+              sizes="(min-width:900px) 600px,90vw"
+              src={`/home/studio/p${choice}.webp`}
+            />
+            <div className={motion.finish} style={{ clipPath: `inset(0 0 0 ${position}%)` }}>
+              <b>RIDGELINE</b>
+              <strong aria-live="polite">{direction.line}</strong>
+            </div>
+            <span aria-hidden="true" className={motion.divider} style={{ left: position + "%" }} />
+            <input
+              aria-label="Compare original photo and campaign"
+              type="range"
+              value={position}
+              onChange={(e) => setPosition(e.target.valueAsNumber)}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );

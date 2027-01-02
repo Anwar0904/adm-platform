@@ -137,6 +137,8 @@ test("service capability links have descriptive visible names on mobile and desk
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const capability of ["Technology", "Marketing", "AI", "Data"]) {
+      const name = capability === "AI" ? "Artificial Intelligence" : capability === "Data" ? "Data & Intelligence" : capability;
+      await page.locator('section[aria-labelledby="capabilities-title"]').getByRole("button", { name }).click();
       const link = page.getByRole("link", { name: `Explore ${capability} services` }).first();
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", `/services/${capability.toLowerCase()}`);
@@ -769,4 +771,122 @@ test("authorized isolated lead and consultation fixtures cover View, Add Note, M
   expect(calls).toContainEqual({ method: "PATCH", path: `/api/leads/contacted/${leadId}` });
   expect(calls).toContainEqual({ method: "DELETE", path: `/api/leads/${leadId}` });
   await expectNoDocumentOverflow(page);
+});
+
+test("homepage cards, project goals and consultation work at both widths", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  for (const width of [320, 1363]) {
+    await page.setViewportSize({ width, height: 900 });
+    const region=page.locator('section[aria-labelledby="capabilities-title"]')
+    for(const [name,slug] of [["Technology","Technology"],["Marketing","Marketing"],["Artificial Intelligence","AI"],["Data & Intelligence","Data"]]){
+      const button=region.getByRole("button",{name})
+      await button.click()
+      await expect(button).toHaveAttribute("aria-pressed","true")
+      const article=region.locator("article")
+      await expect(article.getByRole("link",{name:"Explore "+slug+" services"})).toHaveAttribute("href","/services/"+slug.toLowerCase())
+      const description=article.locator("p")
+      await expect(description).toBeVisible()
+      expect(await description.evaluate(p => p.scrollHeight <= p.clientHeight + 1 && parseFloat(getComputedStyle(p).fontSize) >= 16)).toBe(true);
+    }
+    await expect(page.locator("[data-footer-consultation]")).toBeHidden();
+    await expect(page.locator("#home-consultation a")).toHaveCount(2);
+  }
+  const planner = page.locator("#project-brief");
+  await planner.getByRole("button",{name:/Reach the right customers/}).click();
+  await planner.getByRole("combobox").last().selectOption({ label: "An existing team" });
+  await expect(planner.locator("blockquote")).toContainText("My team needs help");
+  await expect(planner.locator("blockquote")).toContainText("search campaign");
+  await expect(planner.getByRole("link", { name: "Explore marketing" })).toHaveAttribute("href", "/services/marketing");
+});
+
+test("homepage motion respects reduced motion and keyboard focus", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const card = page.locator('section[aria-labelledby="capabilities-title"] article');
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  await expect(card).toHaveCSS("transform", "none");
+  await expect(card.locator("img")).toHaveCSS("transform", "none");
+  await card.locator("a").focus();
+  await expect(card.locator("a")).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await card.hover();
+  await expect(card.locator("img")).not.toHaveCSS("transform", "none");
+});
+
+test("campaign art, format, motion and consultation grid", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const studio = page.getByRole("region", { name: /One trail/ });
+  const twilight = studio.getByRole("button", { name: "Twilight" });
+  await twilight.focus();
+  await page.keyboard.press("Enter");
+  await expect(twilight).toHaveAttribute("aria-pressed", "true");
+  await expect(studio.getByText("Stay for the stars.")).toBeVisible();
+  await studio.getByRole("button", { name: "Social story" }).click();
+  await expect(studio.locator("[data-story=true]")).toBeVisible();
+  const slider=studio.getByRole("slider")
+  await slider.press("Home")
+  await expect(slider).toHaveValue("0")
+  await slider.press("ArrowRight")
+  await expect(slider).toHaveValue("1")
+  const formatDurationMs = () => studio.locator("[data-story]").evaluate((sun) => {
+    const duration = getComputedStyle(sun).transitionDuration;
+    return parseFloat(duration) * (duration.endsWith("ms") ? 1 : 1000);
+  });
+  await expect.poll(formatDurationMs).toBeGreaterThan(100);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Global reduced-motion styles use 0.01ms, serialized as 1e-05s in Chromium.
+  await expect.poll(formatDurationMs).toBeLessThanOrEqual(0.01);
+  await expect(page.locator("#home-consultation > div[aria-hidden=true]")).toHaveCSS("background-image", /linear-gradient/);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await studio.getByRole("button", { name: "Alpine" }).click();
+  await expect(studio.getByText("A little further from the road.")).toBeVisible();
+  const step = page.locator("[data-step]").filter({hasText:"Develop"});
+  await step.click();
+  await expect(step).toHaveAttribute("aria-pressed","true");
+  await expectNoDocumentOverflow(page);
+});
+
+test("homepage scroll sequences pin, advance, reverse and release", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  for (const width of [390, 1363]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [id, count] of [
+      ["capabilities-title", 4],
+      ["specialties-heading", 6],
+    ] as const) {
+      const section = page.locator(`section[aria-labelledby="${id}"]`);
+      await expect(section).toHaveAttribute("data-pinned", "true");
+      const panel = section.locator(":scope > div").first();
+      const buttons = section.getByRole("button");
+      await expect(buttons).toHaveCount(count);
+      const { start, distance, top } = await section.evaluate((el) => {
+        const pin = el.firstElementChild as HTMLElement;
+        const top = parseFloat(getComputedStyle(pin).top);
+        return {
+          start: el.getBoundingClientRect().top + scrollY - top,
+          distance: el.clientHeight - pin.offsetHeight,
+          top,
+        };
+      });
+      expect(distance).toBeGreaterThan(0);
+      for (const i of [...Array.from({ length: count }, (_, j) => j), count - 2, 0, count - 1]) {
+        await page.evaluate(
+          (y) => window.scrollTo({ top: y, behavior: "instant" }),
+          start + ((i + 0.5) * distance) / count,
+        );
+        await expect(buttons.nth(i)).toHaveAttribute("aria-pressed", "true");
+        const box = await panel.boundingBox();
+        expect(Math.abs((box?.y ?? 0) - top)).toBeLessThan(2);
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(846);
+      }
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), start + distance + 150);
+      await expect.poll(async () => (await panel.boundingBox())?.y).toBeLessThan(top - 100);
+      await expectNoDocumentOverflow(page);
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator('[data-pinned="true"]')).toHaveCount(0);
 });

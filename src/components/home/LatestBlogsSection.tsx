@@ -1,9 +1,9 @@
-"use client";
-
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, CalendarDays, Loader2, Newspaper } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Topics } from "./Discovery";
+import Link from "@/components/layout/PublicRouteLink";
+import { CmsMediaImage } from "@/components/media/CmsMediaImage";
+import { connectDB } from "@/lib/db";
+import PublicContentService from "@/services/public-content.service";
+import ui from "./editorial.module.css";
 
 type Blog = {
   _id: string;
@@ -52,181 +52,71 @@ function formatDate(date?: string): string | null {
   });
 }
 
-export default function LatestBlogsSection() {
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-
-    async function loadBlogs() {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const response = await fetch("/api/public/blogs?page=1&limit=3", {
-          method: "GET",
-          cache: "no-store",
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || result?.success === false) {
-          throw new Error(result?.message ?? "Unable to load latest blogs.");
-        }
-
-        const data = result?.data;
-
-        const items = Array.isArray(data)
-          ? data
-          : Array.isArray(data?.blogs)
-            ? data.blogs
-            : Array.isArray(data?.posts)
-              ? data.posts
-              : Array.isArray(data?.items)
-                ? data.items
-                : [];
-
-        if (mounted) {
-          setBlogs(items.slice(0, 3));
-        }
-      } catch {
-        if (mounted) {
-          setError("Insights are temporarily unavailable. Please try again later.");
-        }
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    void loadBlogs();
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
+export default async function LatestBlogsSection() {
+  const result = await connectDB()
+    .then(() => PublicContentService.getBlogs({ page: 1, limit: 3 }))
+    .catch(() => null);
+  const blogs = (result?.blogs ?? []) as unknown as Blog[];
+  if (!blogs.length) return null;
 
   return (
-    <section className="section-shell bg-slate-950/80">
-      <div className="container px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-4 sm:mb-14 md:mb-16 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <span className="section-kicker">Latest Insights</span>
-            <h2 className="section-title mt-2 sm:mt-4">Insights &amp; Resources</h2>
-
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-300 sm:mt-2 sm:text-base sm:leading-7 md:text-lg md:leading-8">
-              Browse published ADM articles and perspectives across digital capabilities.
-            </p>
+    <section className={`${ui.band} bg-slate-950`} aria-labelledby="insights-heading">
+      <div className={ui.wrap}>
+        <div className="mb-9 flex flex-wrap items-end justify-between gap-x-6">
+          <div>
+            <span className={ui.label}>Insights · Field notes</span>
+            <h2 id="insights-heading">Ideas you can use.</h2>
           </div>
-
-            <Link
-              href="/blogs"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-slate-900/80 px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-blue-400/40 hover:bg-blue-500/10 hover:text-blue-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300 sm:w-fit sm:gap-3 sm:rounded-xl sm:px-6 sm:py-3 md:text-base"
-            >
-              View All Articles
-              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-            </Link>
+          <Link href="/blogs" className={ui.link}>
+            View all articles <span aria-hidden="true">→</span>
+          </Link>
         </div>
-
-        {loading && (
-          <div role="status" aria-live="polite" className="flex min-h-60 items-center justify-center rounded-3xl border border-white/10 bg-slate-900/80">
-            <div className="flex items-center gap-3 text-sm text-slate-300">
-              <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
-              Loading latest articles...
-            </div>
-          </div>
-        )}
-
-        {!loading && error && (
-          <div role="status" aria-live="polite" className="rounded-3xl border border-red-500/30 bg-red-500/10 p-8 text-center">
-            <p className="text-sm font-medium text-red-200">{error}</p>
-          </div>
-        )}
-
-        {!loading && !error && blogs.length === 0 && (
-          <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-12 text-center">
-            <h3 className="text-xl font-bold text-white">No articles available yet</h3>
-            <p className="mt-2 text-sm text-slate-300">Published articles will appear here when available.</p>
-          </div>
-        )}
-
-        {!loading && !error && blogs.length > 0 && (
-          <div className="grid gap-6 sm:gap-7 lg:grid-cols-3">
-            {blogs.map((blog) => {
-              const image = getImageUrl(blog.featuredImage);
-              const category = getCategory(blog.category);
-              const date = formatDate(blog.publishedAt ?? blog.createdAt);
-
-              return (
-                <article
-                  key={blog._id}
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/80 shadow-[0_18px_45px_rgba(2,6,23,0.5)] transition-all duration-500 hover:-translate-y-2 hover:border-blue-400/30 hover:shadow-[0_22px_55px_rgba(37,99,235,0.16)]"
+        <Topics categories={blogs.map((blog) => getCategory(blog.category))}>
+          {blogs.map((blog, index) => {
+            const image = getImageUrl(blog.featuredImage);
+            const compact = blogs.length === 3 && index > 0;
+            const date = formatDate(blog.publishedAt ?? blog.createdAt);
+            return (
+              <article
+                data-reveal
+                key={blog.slug}
+                className={blogs.length === 3 && !index ? "lg:row-span-2" : ""}
+              >
+                <Link
+                  href={`/blogs/${encodeURIComponent(blog.slug)}`}
+                  className={`group grid items-center gap-6 ${blogs.length === 1 && image ? "md:grid-cols-2" : ""} ${compact && image ? "sm:grid-cols-[30%_1fr]" : ""}`}
                 >
-                  <Link href={`/blogs/${blog.slug}`} className="block">
-                    <div className="relative h-44 overflow-hidden sm:h-48 lg:h-52">
-                      {image ? (
-                        <Image
-                          src={image}
-                          alt={blog.title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-cover transition duration-700 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div aria-hidden="true" className="flex h-full items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950">
-                          <Newspaper className="h-10 w-10 text-emerald-300/80" strokeWidth={1.4} />
-                        </div>
-                      )}
-
-                      <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  {image && (
+                    <div
+                      className={`relative overflow-hidden rounded-2xl ${compact ? "h-[140px] sm:h-[110px]" : "h-[165px] md:h-[215px]"}`}
+                    >
+                      <CmsMediaImage
+                        src={image}
+                        alt=""
+                        fill
+                        loading="lazy"
+                        sizes={
+                          compact
+                            ? "(min-width: 640px) 25vw, 100vw"
+                            : "(min-width: 1280px) 650px, (min-width: 1024px) 55vw, 100vw"
+                        }
+                        className="object-cover"
+                      />
                     </div>
-                  </Link>
-
-                  <div className="flex flex-1 flex-col space-y-4 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="rounded-full bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-200 sm:px-3 sm:text-xs">
-                        {category}
-                      </span>
-
-                      {date && (
-                        <time dateTime={blog.publishedAt ?? blog.createdAt} className="flex items-center gap-1.5 text-[11px] text-slate-400 sm:text-xs">
-                          <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          {date}
-                        </time>
-                      )}
-                    </div>
-
-                    <Link href={`/blogs/${blog.slug}`}>
-                      <h3 className="text-lg font-bold leading-snug text-white transition group-hover:text-blue-300 sm:text-xl">
-                        {blog.title}
-                      </h3>
-                    </Link>
-
-                    {blog.excerpt && (
-                      <p className="line-clamp-3 text-sm leading-6 text-slate-300 sm:text-[15px]">
-                        {blog.excerpt}
-                      </p>
-                    )}
-
-                    <div className="mt-auto pt-1">
-                      <Link
-                        href={`/blogs/${blog.slug}`}
-                        className="inline-flex items-center gap-2 text-sm font-semibold text-blue-300 transition-all group-hover:gap-3 sm:text-sm"
-                      >
-                        Read Article
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </div>
+                  )}
+                  <div>
+                    <span className="text-[14px] text-cyan-300">
+                      {getCategory(blog.category)}
+                      {date && ` · ${date}`}
+                    </span>
+                    <h3 className="mt-2 group-hover:underline">{blog.title}</h3>
+                    {!compact && blog.excerpt && <p>{blog.excerpt}</p>}
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-
+                </Link>
+              </article>
+            );
+          })}
+        </Topics>
       </div>
     </section>
   );
