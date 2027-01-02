@@ -919,7 +919,11 @@ test("Our Company embeds one paused film in Company Overview and publishes match
   const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
   const films = scripts.map(data => JSON.parse(data)).filter(data => data["@type"] === "VideoObject");
   expect(films).toHaveLength(1);
-  expect(films[0]).toMatchObject({name, url, embedUrl:src.href, thumbnailUrl:"https://i.ytimg.com/vi/M4c_lUHdhUQ/hqdefault.jpg"});
+  expect(films[0]).toMatchObject({
+    name, url, embedUrl: src.href,
+    thumbnailUrl: "https://i.ytimg.com/vi/M4c_lUHdhUQ/hqdefault.jpg",
+    uploadDate: "2027-01-01", duration: "PT2M", inLanguage: "en",
+  });
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(frame).toBeVisible();

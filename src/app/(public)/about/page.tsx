@@ -19,6 +19,9 @@ const video = {
     url: corporateFilm.url,
     embedUrl: corporateFilm.embedUrl,
     thumbnailUrl: corporateFilm.thumbnailUrl,
+    uploadDate: "2027-01-01",
+    duration: "PT2M",
+    inLanguage: "en",
     publisher: { "@id": `${CANONICAL_SITE_URL}/#organization` },
     isPartOf: { "@id": `${CANONICAL_SITE_URL}/about` },
 };

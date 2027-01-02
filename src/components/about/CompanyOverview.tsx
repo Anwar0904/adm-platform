@@ -74,7 +74,7 @@ export default function CompanyOverview() {
                         </div>
                         <div className="max-w-xl lg:py-8">
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-text-soft">
-                                Arazi Digital Media
+                                Arazi Digital Media · 2 min
                             </p>
                             <h3 className="mt-4 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                                 Watch Our Corporate Film
