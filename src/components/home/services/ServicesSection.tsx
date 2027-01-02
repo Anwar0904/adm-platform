@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import ScrollSequence from "../ScrollSequence";
 import ui from "../editorial.module.css";
 import css from "../interactive.module.css";
 import Image from "next/image";
@@ -86,49 +86,46 @@ const capabilities: PublicService[] = [
 ];
 
 export default function ServicesSection() {
-  const [selected, choose] = useState(0);
-  const service = capabilities[selected];
   return (
-    <section className={ui.band} aria-labelledby="capabilities-title">
-      <div className={`${ui.wrap} ${ui.split} items-center`}>
-        <div>
-          <span className={ui.label}>Our capabilities</span>
-          <h2 id="capabilities-title" className="scroll-mt-32">
-            Four disciplines.
-            <br />
-            One connected approach.
-          </h2>
-          <div className="mt-8">
-            {capabilities.map(({ slug }, i) => (
-              <button
-                key={slug}
-                type="button"
-                className={css.row}
-                aria-pressed={selected === i}
-                onClick={() => choose(i)}
-              >
-                {["Technology", "Marketing", "Artificial Intelligence", "Data & Intelligence"][i]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <article key={service.slug} className={css.feature} aria-live="polite">
-          <Image
-            src={`/home/studio/d${selected}.webp`}
-            alt=""
-            fill
-            sizes="(min-width:900px) 580px, 90vw"
-            className="object-cover"
-          />
-          <div>
-            <h3>{service.title}</h3>
-            <p>{service.shortDescription}</p>
-            <Link className={ui.link} href={`/services/${service.slug}`}>
-              Explore {service.title} services
-            </Link>
-          </div>
-        </article>
-      </div>
-    </section>
+    <ScrollSequence
+      heading="capabilities-title"
+      labels={["Technology", "Marketing", "Artificial Intelligence", "Data & Intelligence"]}
+    >
+      {(selected, navigation) => {
+        const service = capabilities[selected];
+        return (
+          <>
+            <div>
+              <span className={ui.label}>Our capabilities</span>
+              <h2 id="capabilities-title" className="scroll-mt-32">
+                Four disciplines.
+                <br />
+                One connected approach.
+              </h2>
+              {navigation}
+            </div>
+            <article className={css.feature} aria-live="polite">
+              <Image
+                key={service.slug}
+                src={`/home/studio/d${selected}.webp`}
+                alt=""
+                fill
+                sizes="(min-width:900px) 580px, 90vw"
+                className={css.swap}
+              />
+              <div>
+                <div key={service.slug} className={css.swap}>
+                  <h3>{service.title}</h3>
+                  <p>{service.shortDescription}</p>
+                </div>
+                <Link className={ui.link} href={`/services/${service.slug}`}>
+                  Explore {service.title} services
+                </Link>
+              </div>
+            </article>
+          </>
+        );
+      }}
+    </ScrollSequence>
   );
 }

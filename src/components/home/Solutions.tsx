@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import ScrollSequence from "./ScrollSequence";
+import styles from "./sequence.module.css";
 import css from "./interactive.module.css";
 import Image from "next/image";
 export { default as Goals } from "./BriefBuilder";
@@ -21,40 +22,35 @@ const specialties = [
 ];
 
 export function Specialties() {
-  const [active, setActive] = useState(0);
   return (
-    <section className={ui.band} aria-labelledby="specialties-heading">
-      <div className={`${ui.wrap} ${ui.split} items-center`}>
-        <div>
-          <span className={ui.label}>Specialized solutions</span>
-          <h2 id="specialties-heading">When the work crosses teams.</h2>
-          <div className="relative mt-8 h-56 overflow-hidden rounded-xl">
-            <Image
-              key={active}
-              src={`/home/studio/${["p5", "d1", "d2", "p6", "d3", "p4"][active]}.webp`}
-              fill
-              sizes="(min-width:900px) 510px,90vw"
-              className={css.swap}
-              alt=""
-            />
+    <ScrollSequence heading="specialties-heading" labels={specialties.map(([title]) => title)}>
+      {(active, navigation) => (
+        <>
+          <div>
+            <span className={ui.label}>Specialized solutions</span>
+            <h2 id="specialties-heading">When the work crosses teams.</h2>
+            <div className={styles.picture}>
+              <Image
+                key={active}
+                src={`/home/studio/${["p5", "d1", "d2", "p6", "d3", "p4"][active]}.webp`}
+                fill
+                sizes="(min-width:900px) 510px,90vw"
+                className={css.swap}
+                alt=""
+              />
+            </div>
+            <div className={styles.caption} aria-live="polite">
+              {specialties.map(([name, text], i) => (
+                <p key={name} aria-hidden={i !== active}>
+                  <span className="sr-only">{name}. </span>
+                  {text}
+                </p>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className={ui.rows}>
-          {specialties.map(([title, description], i) => (
-            <details
-              key={title}
-              name="specialties"
-              open={i === active}
-              onToggle={(e) => {
-                if (e.currentTarget.open) setActive(i);
-              }}
-            >
-              <summary>{title}</summary>
-              <p>{description}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+          {navigation}
+        </>
+      )}
+    </ScrollSequence>
   );
 }

@@ -847,3 +847,46 @@ test("campaign art, format, motion and consultation grid", async ({ page }) => {
   await expect(step).toHaveAttribute("aria-pressed","true");
   await expectNoDocumentOverflow(page);
 });
+
+test("homepage scroll sequences pin, advance, reverse and release", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  for (const width of [390, 1363]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [id, count] of [
+      ["capabilities-title", 4],
+      ["specialties-heading", 6],
+    ] as const) {
+      const section = page.locator(`section[aria-labelledby="${id}"]`);
+      await expect(section).toHaveAttribute("data-pinned", "true");
+      const panel = section.locator(":scope > div").first();
+      const buttons = section.getByRole("button");
+      await expect(buttons).toHaveCount(count);
+      const { start, distance, top } = await section.evaluate((el) => {
+        const pin = el.firstElementChild as HTMLElement;
+        const top = parseFloat(getComputedStyle(pin).top);
+        return {
+          start: el.getBoundingClientRect().top + scrollY - top,
+          distance: el.clientHeight - pin.offsetHeight,
+          top,
+        };
+      });
+      expect(distance).toBeGreaterThan(0);
+      for (const i of [...Array.from({ length: count }, (_, j) => j), count - 2, 0, count - 1]) {
+        await page.evaluate(
+          (y) => window.scrollTo({ top: y, behavior: "instant" }),
+          start + ((i + 0.5) * distance) / count,
+        );
+        await expect(buttons.nth(i)).toHaveAttribute("aria-pressed", "true");
+        const box = await panel.boundingBox();
+        expect(Math.abs((box?.y ?? 0) - top)).toBeLessThan(2);
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(846);
+      }
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), start + distance + 150);
+      await expect.poll(async () => (await panel.boundingBox())?.y).toBeLessThan(top - 100);
+      await expectNoDocumentOverflow(page);
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator('[data-pinned="true"]')).toHaveCount(0);
+});
